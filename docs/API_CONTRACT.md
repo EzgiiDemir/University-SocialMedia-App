@@ -190,8 +190,11 @@ Auth column: `Public` · `Auth` · `perm:{key}`.
 | Method | Path | Auth | Request | `data` |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/session` | Public | JSON `{ email, password }` | `{ user: User, token }` |
-| GET | `/api/v1/auth/entra/config` | Public | | `{ configured, tenantId, clientId, redirectUri }` (empty strings when unset) |
-| POST | `/api/v1/auth/entra` | Public | `{ idToken }` | `{ user, token }`; 501 `ENTRA_NOT_CONFIGURED`; 401 `ENTRA_TOKEN_INVALID` |
+| GET | `/api/v1/auth/entra/config` | Public | | `{ enabled, configured, tenantId, clientId, redirectUri, passwordEnabled, webEnabled, webStartUrl }` (empty strings when unset) |
+| POST | `/api/v1/auth/entra` | Public | `{ idToken }` | `{ user, token }`; 501 `ENTRA_NOT_CONFIGURED`; 401 `ENTRA_TOKEN_INVALID`; 403 `ENTRA_DISABLED` |
+| GET | `/api/v1/auth/entra/web/start` | Public (browser redirect) | | 302 to Microsoft; sets the short-lived `entra_web_state` cookie |
+| GET | `/api/v1/auth/entra/web/callback` | Public (browser redirect) | Microsoft's `code` + `state` | 302 to the app with `?entra_code=` (single use, 60 s) or `?entra_error=` |
+| POST | `/api/v1/auth/entra/web/exchange` | Public, `throttle:login` | `{ code }` | `{ user, token }`; 401 `ENTRA_CODE_INVALID`; 403 `ACCOUNT_BANNED` |
 | POST | `/api/v1/auth/logout` | Auth | — | `{ signedOut: true }` |
 | GET | `/api/v1/me` | Auth | — | `User` |
 | POST | `/api/v1/me/profile` | Auth | `{ department?, year?, university?, clubs?, achievements?, projects? }` | updated `User`; 400 `VALIDATION` |
@@ -753,6 +756,8 @@ GET /api/v1/appointments/{id}
 GET /api/v1/ask/conversations
 GET /api/v1/ask/conversations/{id}
 GET /api/v1/auth/entra/config
+GET /api/v1/auth/entra/web/callback
+GET /api/v1/auth/entra/web/start
 GET /api/v1/career/opportunities
 GET /api/v1/career/opportunities/{id}
 GET /api/v1/chat/groups
@@ -906,6 +911,7 @@ POST /api/v1/appointments
 POST /api/v1/appointments/{id}/cancel
 POST /api/v1/ask/conversations/{id}/delete
 POST /api/v1/auth/entra
+POST /api/v1/auth/entra/web/exchange
 POST /api/v1/auth/logout
 POST /api/v1/auth/session
 POST /api/v1/career/opportunities/{id}/apply

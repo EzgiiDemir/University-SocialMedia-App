@@ -1,3 +1,5 @@
+import 'package:url_launcher/url_launcher.dart';
+
 import '../network/api_client.dart';
 import '../services/contracts.dart';
 import 'entra_auth_provider.dart';
@@ -17,6 +19,7 @@ class RestAuthProvider implements AuthProvider {
     this.portal = 'student',
     this.entra,
     this.passwordSignInAvailable = true,
+    this.webStartUrl,
   });
 
   final ApiClient client;
@@ -30,12 +33,44 @@ class RestAuthProvider implements AuthProvider {
   final EntraAuthProvider? entra;
   final bool passwordSignInAvailable;
 
+  /// Server-side Microsoft sign-in for browsers (`/auth/entra/web/start`).
+  /// flutter_appauth cannot run on the web, so there the button leaves the
+  /// page and the server brings the user back with a one-time code.
+  final String? webStartUrl;
+
   String? _currentEmail;
 
   @override
   String? get currentEmail => _currentEmail;
 
-  bool get microsoftSignInAvailable => entra != null;
+  bool get microsoftSignInAvailable => entra != null || webStartUrl != null;
+
+  /// True when Microsoft sign-in is a browser redirect rather than an
+  /// in-app flow, so the caller must not treat the tap as a finished attempt.
+  bool get microsoftUsesRedirect => entra == null && webStartUrl != null;
+
+  Future<void> startMicrosoftRedirect() async {
+    final url = webStartUrl;
+    if (url == null) return;
+    await launchUrl(Uri.parse(url), webOnlyWindowName: '_self');
+  }
+
+  /// Trades the single-use code the server put on the return URL for a
+  /// normal session. The Sanctum token itself never travels in a URL.
+  Future<bool> completeWebSignIn(String code) async {
+    final response =
+        await client.post('/auth/entra/web/exchange', body: {'code': code});
+    final data = response['data'];
+    final token =
+        data is Map<String, dynamic> ? data['token'] as String? : null;
+    final user = data is Map<String, dynamic> ? data['user'] : null;
+    final email =
+        user is Map<String, dynamic> ? user['email'] as String? : null;
+    if (token == null || token.isEmpty) return false;
+    await SessionStore.save(token: token, email: email ?? '', portal: portal);
+    _currentEmail = email?.trim().toLowerCase();
+    return true;
+  }
 
   @override
   Future<bool> signIn() async {

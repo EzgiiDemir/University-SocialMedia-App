@@ -87,6 +87,6 @@ class ApiContractInventoryTest extends TestCase
         //     through buildings. The route was registered and reachable but
         //     had never been written down, which is the drift this gate is
         //     here to catch; it is now in the inventory above.
-        $this->assertCount(262, $fromLaravel);
+        $this->assertCount(265, $fromLaravel);
     }
 }

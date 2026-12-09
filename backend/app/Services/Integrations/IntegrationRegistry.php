@@ -71,7 +71,10 @@ class IntegrationRegistry
                 key: 'entra',
                 name: 'Microsoft Entra ID',
                 description: 'Kurumsal hesapla oturum açma (public client + PKCE).',
-                envKeys: ['ENTRA_TENANT_ID', 'ENTRA_CLIENT_ID', 'ENTRA_CLIENT_SECRET', 'ENTRA_REDIRECT_URI'],
+                envKeys: [
+                    'ENTRA_TENANT_ID', 'ENTRA_CLIENT_ID', 'ENTRA_CLIENT_SECRET', 'ENTRA_REDIRECT_URI',
+                    'ENTRA_WEB_REDIRECT_URI', 'ENTRA_WEB_RETURN_URL', 'ENTRA_ROLE_MAP',
+                ],
                 configured: fn () => filled($this->entraTenantId()) && filled($this->entraClientId()),
                 tester: fn () => $this->testEntra(),
                 // Tenant/client ids are public client identifiers, not
@@ -86,7 +89,7 @@ class IntegrationRegistry
                 envKeys: [
                     'AD_HOST', 'AD_PORT', 'AD_ENCRYPTION', 'AD_BASE_DN',
                     'AD_BIND_DN', 'AD_BIND_PASSWORD', 'AD_USER_FILTER',
-                    'AD_EMAIL_ATTRIBUTE', 'AD_NAME_ATTRIBUTE',
+                    'AD_EMAIL_ATTRIBUTE', 'AD_NAME_ATTRIBUTE', 'AD_ROLE_MAP',
                 ],
                 configured: fn () => app(ActiveDirectoryAuthenticator::class)->configured(),
                 tester: function () {

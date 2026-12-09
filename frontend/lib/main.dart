@@ -112,8 +112,13 @@ Future<void> _mountApp() async {
 class _ServerAuthConfig {
   final EntraAuthProvider? entra;
   final bool passwordEnabled;
+  final String? webStartUrl;
 
-  const _ServerAuthConfig({this.entra, required this.passwordEnabled});
+  const _ServerAuthConfig({
+    this.entra,
+    required this.passwordEnabled,
+    this.webStartUrl,
+  });
 }
 
 /// Server-authoritative login availability for Entra and Active Directory.
@@ -135,16 +140,21 @@ Future<_ServerAuthConfig> _authConfigFromServer(ApiClient client) async {
         .timeout(const Duration(seconds: 3));
     final data = cfg['data'];
     if (data is Map<String, dynamic>) {
-      final passwordEnabled = data['passwordEnabled'] == true;
+      // A server that predates the switches does not send the key; treat
+      // that as "password sign-in exists" so an older API never loses its
+      // only login form. Newer servers state it explicitly.
+      final passwordEnabled = data['passwordEnabled'] != false;
       if (data['configured'] != true) {
         return _ServerAuthConfig(passwordEnabled: passwordEnabled);
       }
+      final webUrl = (data['webStartUrl'] as String? ?? '').trim();
       final tenant = (data['tenantId'] as String? ?? '').trim();
       final clientId = (data['clientId'] as String? ?? '').trim();
       final redirect = (data['redirectUri'] as String? ?? '').trim();
       if (tenant.isNotEmpty && clientId.isNotEmpty && redirect.isNotEmpty) {
         return _ServerAuthConfig(
           passwordEnabled: passwordEnabled,
+          webStartUrl: webUrl.isEmpty ? null : webUrl,
           entra: EntraAuthProvider(
             tenantId: tenant,
             clientId: clientId,
@@ -152,12 +162,16 @@ Future<_ServerAuthConfig> _authConfigFromServer(ApiClient client) async {
           ),
         );
       }
-      return _ServerAuthConfig(passwordEnabled: passwordEnabled);
+      return _ServerAuthConfig(
+        passwordEnabled: passwordEnabled,
+        webStartUrl: webUrl.isEmpty ? null : webUrl,
+      );
     }
   } catch (_) {}
-  // A bootstrap failure must not re-enable a method the server may have
-  // disabled. Existing saved sessions can still restore normally.
-  return const _ServerAuthConfig(passwordEnabled: false);
+  // The server enforces every switch (a disabled method is rejected with
+  // 403 whatever the client shows), so a slow or failed bootstrap keeps the
+  // password form visible rather than leaving the user with no way in.
+  return const _ServerAuthConfig(passwordEnabled: true);
 }
 
 Future<void> _mountAppWithConfig({
@@ -193,6 +207,7 @@ Future<void> _mountAppWithConfig({
       portal: portal,
       entra: kIsWeb ? null : serverAuth.entra,
       passwordSignInAvailable: serverAuth.passwordEnabled,
+      webStartUrl: kIsWeb ? serverAuth.webStartUrl : null,
     );
     repository = RestCampusRepository(client: client);
   } else if (entraConfig.isConfigured) {

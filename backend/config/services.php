@@ -230,6 +230,18 @@ return [
         // web callback. Native/mobile PKCE does not read or require it.
         'client_secret' => env('ENTRA_CLIENT_SECRET'),
         'redirect_uri' => env('ENTRA_REDIRECT_URI'),
+        // Browser (web) sign-in is a server-side authorization-code flow:
+        // flutter_appauth has no web implementation. It needs the client
+        // secret above and a "Web" redirect URI registered in Azure that
+        // equals web_redirect_uri (default: <APP_URL>/api/v1/auth/entra/web/callback).
+        // web_return_url is the fixed app origin the browser is sent back to;
+        // it is never taken from the request.
+        'web_redirect_uri' => env('ENTRA_WEB_REDIRECT_URI'),
+        'web_return_url' => env('ENTRA_WEB_RETURN_URL'),
+        // Entra app-role value => app role. JSON in the env/admin panel.
+        // Unmapped users stay plain students; hand-made role_assignments
+        // are never overwritten (see ExternalRoleSync).
+        'role_map' => env('ENTRA_ROLE_MAP', '{"student":"student","staff":"teacher","admin":"platformAdmin"}'),
         'verify_ssl' => filter_var(
             env('ENTRA_VERIFY_SSL', env('APP_ENV') === 'local' ? 'false' : 'true'),
             FILTER_VALIDATE_BOOLEAN
@@ -249,6 +261,8 @@ return [
         'user_filter' => env('AD_USER_FILTER', '(|(mail={identity})(userPrincipalName={identity})(sAMAccountName={username}))'),
         'email_attribute' => env('AD_EMAIL_ATTRIBUTE', 'mail'),
         'name_attribute' => env('AD_NAME_ATTRIBUTE', 'displayName'),
+        // AD group name (CN) => app role, as JSON. Empty = nobody is elevated.
+        'role_map' => env('AD_ROLE_MAP', '{}'),
     ],
 
     'auth' => [

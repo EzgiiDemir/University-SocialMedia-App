@@ -12,7 +12,7 @@ use RuntimeException;
  */
 class ActiveDirectoryAuthenticator
 {
-    /** @return array{email:string,name:string}|null */
+    /** @return array{email:string,name:string,groups:list<string>}|null */
     public function authenticate(string $identifier, string $password): ?array
     {
         if (! $this->configured() || $password === '') {
@@ -31,7 +31,7 @@ class ActiveDirectoryAuthenticator
                 $connection,
                 $this->baseDn(),
                 $this->userFilter($identifier),
-                array_values(array_unique([$emailAttribute, $nameAttribute])),
+                array_values(array_unique([$emailAttribute, $nameAttribute, 'memberOf'])),
                 0,
                 2,
                 8,
@@ -59,6 +59,7 @@ class ActiveDirectoryAuthenticator
             return [
                 'email' => $email,
                 'name' => $name !== '' ? $name : (strstr($email, '@', true) ?: $email),
+                'groups' => $this->groupNames($entry),
             ];
         } finally {
             @ldap_unbind($connection);
@@ -139,6 +140,28 @@ class ActiveDirectoryAuthenticator
         $value = $entry[strtolower($name)][0] ?? $entry[$name][0] ?? '';
 
         return is_string($value) ? $value : '';
+    }
+
+    /**
+     * Common names of the groups the directory says the user belongs to,
+     * e.g. "CN=Staff,OU=Groups,DC=arucad,DC=edu,DC=tr" => "Staff".
+     *
+     * @param  array<string|int, mixed>  $entry
+     * @return list<string>
+     */
+    private function groupNames(array $entry): array
+    {
+        $names = [];
+        foreach ((array) ($entry['memberof'] ?? []) as $key => $dn) {
+            if ($key === 'count' || ! is_string($dn)) {
+                continue;
+            }
+            if (preg_match('/^CN=((?:\\\\.|[^,\\\\])+)/i', $dn, $m) === 1) {
+                $names[] = stripslashes($m[1]);
+            }
+        }
+
+        return $names;
     }
 
     private function bindDn(): string

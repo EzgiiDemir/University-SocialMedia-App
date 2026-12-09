@@ -42,9 +42,11 @@ class EntraIdTokenVerifier
     }
 
     /**
-     * @return array{oid: string, email: string, name: string, tid: string, sub: string}
+     * @param  ?string  $expectedNonce  required for the server-side web flow, where the
+     *                                  nonce binds the token to the request that started it
+     * @return array{oid: string, email: string, name: string, tid: string, sub: string, roles: list<string>}
      */
-    public function verify(string $idToken): array
+    public function verify(string $idToken, ?string $expectedNonce = null): array
     {
         $parts = explode('.', $idToken);
         if (count($parts) !== 3) {
@@ -76,6 +78,10 @@ class EntraIdTokenVerifier
         }
         if ($nbf > 0 && $now < $nbf) {
             throw new EntraTokenException('Token not yet valid.');
+        }
+
+        if ($expectedNonce !== null && ! hash_equals($expectedNonce, (string) ($payload['nonce'] ?? ''))) {
+            throw new EntraTokenException('Token nonce mismatch.');
         }
 
         $aud = $payload['aud'] ?? '';
@@ -120,6 +126,11 @@ class EntraIdTokenVerifier
             'tid' => $tid !== '' ? $tid : $tenant,
             'email' => $email,
             'name' => $name,
+            // App roles assigned to the user in Entra (signed, so trustworthy).
+            'roles' => array_values(array_filter(
+                (array) ($payload['roles'] ?? []),
+                'is_string',
+            )),
         ];
     }
 

@@ -8,6 +8,7 @@ use App\Http\Requests\CreateSessionRequest;
 use App\Models\User;
 use App\Services\ActiveDirectoryAuthenticator;
 use App\Services\AuthMethodPolicy;
+use App\Services\ExternalRoleSync;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -30,6 +31,7 @@ class AuthController extends Controller
         CreateSessionRequest $request,
         AuthMethodPolicy $policy,
         ActiveDirectoryAuthenticator $activeDirectory,
+        ExternalRoleSync $roles,
     ): JsonResponse
     {
         $email = (string) $request->input('email');
@@ -63,6 +65,7 @@ class AuthController extends Controller
                 ['email' => $identity['email']],
                 ['name' => $identity['name'], 'password' => Str::password(48), 'role' => 'student'],
             );
+            $roles->sync($user, $identity['groups'], config('services.active_directory.role_map'));
         } else {
             if (! $policy->localPasswordEnabled()) {
                 return $this->fail(

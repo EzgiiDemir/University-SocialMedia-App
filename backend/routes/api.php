@@ -92,6 +92,9 @@ Route::prefix('v1')->middleware(['throttle:api', 'sentry-context'])->group(funct
     Route::post('/auth/session', [AuthController::class, 'session'])->middleware('throttle:login');
     Route::get('/auth/entra/config', [EntraAuthController::class, 'config']);
     Route::post('/auth/entra', [EntraAuthController::class, 'session']);
+    Route::get('/auth/entra/web/start', [EntraAuthController::class, 'webStart']);
+    Route::get('/auth/entra/web/callback', [EntraAuthController::class, 'webCallback']);
+    Route::post('/auth/entra/web/exchange', [EntraAuthController::class, 'webExchange'])->middleware('throttle:login');
 });
 
 /*

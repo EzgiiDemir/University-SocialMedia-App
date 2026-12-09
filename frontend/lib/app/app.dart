@@ -317,6 +317,7 @@ class _DemoSessionState extends State<_DemoSession>
     try {
       final auth = widget.authProvider;
       if (auth is RestAuthProvider) {
+        if (await _completeMicrosoftRedirect(auth)) return;
         final biometricOn = await AppSettingsStore.biometricEnabled();
         final token = await SessionStore.token(portal: auth.portal);
         if (biometricOn && (token == null || token.isEmpty)) {
@@ -666,8 +667,40 @@ class _DemoSessionState extends State<_DemoSession>
       widget.authProvider is! RestAuthProvider ||
       (widget.authProvider as RestAuthProvider).passwordSignInAvailable;
 
-  Future<void> _signInWithMicrosoft() =>
-      _runSignIn('microsoft', () => widget.authProvider.signIn());
+  Future<void> _signInWithMicrosoft() {
+    final auth = widget.authProvider;
+    if (auth is RestAuthProvider && auth.microsoftUsesRedirect) {
+      // The browser leaves the app and the server returns it with a code;
+      // `_completeMicrosoftRedirect` finishes the sign-in on the way back.
+      return auth.startMicrosoftRedirect();
+    }
+    return _runSignIn('microsoft', () => auth.signIn());
+  }
+
+  /// Handles the return trip of the browser Microsoft flow. Returns true
+  /// when it signed the user in.
+  Future<bool> _completeMicrosoftRedirect(RestAuthProvider auth) async {
+    final query = Uri.base.queryParameters;
+    final code = query['entra_code'];
+    if (code != null && code.isNotEmpty) {
+      try {
+        if (await auth.completeWebSignIn(code) && mounted) {
+          await _finishSignIn('microsoft', true);
+          return true;
+        }
+      } on ApiClientException catch (e) {
+        if (mounted && e.code == 'ACCOUNT_BANNED') {
+          setState(() => error = e.displayMessage(AppLocale.of(context)));
+          return true;
+        }
+        // A reload re-presents an already used code: fall through to the
+        // normal session restore instead of showing an error.
+      }
+    } else if (query['entra_error'] != null && mounted) {
+      setState(() => error = AppLocale.of(context).t('login_failed'));
+    }
+    return false;
+  }
 
   Future<void> _signInWithBiometrics() {
     final s = AppLocale.of(context);

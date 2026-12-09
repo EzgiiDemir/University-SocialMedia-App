@@ -164,3 +164,25 @@ devre dışı Entra `403 ENTRA_DISABLED`, devre dışı AD ise parola girişini
 - `/auth/session` ayrıca `throttle:login` ile sınırlıdır (IP başına 10/dk, IP+hesap başına 5/dk)
   ki AD hesap kilitleme/parola püskürtme saldırısı yapılamasın.
 - Önerilen açılış sırası: ayarları kaydet → **Test** → AD'yi etkinleştir.
+
+### Web (tarayıcı) Microsoft girişi ve rol eşleme
+
+Mobil uygulama Entra'ya doğrudan bağlanır; tarayıcıda bu mümkün olmadığı için sunucu
+tarafı akış vardır: `GET /auth/entra/web/start` → Microsoft → `GET /auth/entra/web/callback`
+→ uygulamaya tek kullanımlık, 60 saniyelik kod → `POST /auth/entra/web/exchange`.
+Oturum token'ı hiçbir zaman adres çubuğuna girmez; state tarayıcıya çerezle bağlanır
+(login CSRF'e karşı), nonce ve PKCE sunucuda tutulur, dönüş adresi sabit yapılandırmadandır.
+
+Azure'da (ARUCAD IT): uygulama kaydında **Web** platformu ekleyip yönlendirme URI'si olarak
+`https://api-aruverse.arucad.edu.tr/api/v1/auth/entra/web/callback` kaydedin, bir
+**client secret** üretin ve yönetim panelinde *Client Secret* alanına girin (ayrıca
+`ENTRA_WEB_RETURN_URL=https://app-aruverse.arucad.edu.tr`).
+
+**Roller:** Azure'da uygulama rolleri tanımlayın (`Student`, `Staff`, `Admin`) ve kullanıcı
+ya da gruplara atayın. Giriş sırasında imzalı token'daki `roles` talebi `ENTRA_ROLE_MAP`
+ile uygulama rolüne çevrilir (varsayılan: Staff→teacher, Admin→platformAdmin,
+Student→öğrenci). Rolü olmayan öğrenci kalır. Elle verilmiş roller ezilmez; sistemin
+verdiği rol Entra'dan kaldırılınca bir sonraki girişte geri alınır. superAdmin
+otomatik verilmez; elle atanır. AD için aynı mantık `AD_ROLE_MAP` (grup adı→rol) ile işler.
+Uygulama kendiliğinden e-posta biçiminden rol tahmin etmez: tahmin edilebilir bir kalıp
+yetki sahteciliğine açık olurdu.
