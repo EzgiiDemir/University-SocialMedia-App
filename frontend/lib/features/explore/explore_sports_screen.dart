@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:arucad_campus_prototype/core/config/campus_service_l10n.dart';
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
@@ -110,7 +111,7 @@ class _ExploreSportsScreenState extends State<ExploreSportsScreen> {
               ),
               for (final facility in _facilities)
                 ListTile(
-                  title: Text(facility,
+                  title: Text(localizeSportFacility(facility, strings),
                       style: TextStyle(
                           fontWeight: _facility == facility
                               ? FontWeight.w800
@@ -222,7 +223,8 @@ class _ExploreSportsScreenState extends State<ExploreSportsScreen> {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: InputChip(
-                            label: Text(_facility!),
+                            label: Text(localizeSportFacility(
+                                _facility!, AppLocale.of(context))),
                             deleteIcon: const Icon(Icons.close, size: 16),
                             onDeleted: () => setState(() {
                               _facility = null;
@@ -337,11 +339,13 @@ class _SportCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(sport.name,
+                    Text(localizeSportName(sport, AppLocale.of(context)),
                         style: const TextStyle(
                             fontWeight: FontWeight.w900, fontSize: 15)),
                     const SizedBox(height: 4),
-                    Text(sport.facility,
+                    Text(
+                        localizeSportFacility(
+                            sport.facility, AppLocale.of(context)),
                         style: const TextStyle(
                             color: ArucadColors.muted, fontSize: 13)),
                   ],

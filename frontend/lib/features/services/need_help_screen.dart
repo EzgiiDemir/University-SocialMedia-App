@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:arucad_campus_prototype/core/config/campus_service_l10n.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
@@ -76,9 +77,13 @@ class _NeedHelpScreenState extends State<NeedHelpScreen> {
     return _services.where((s) {
       if (_category != null && s.category != _category) return false;
       if (q.isEmpty) return true;
+      final shown = localizeCampusService(s, AppLocale.of(context));
       return s.title.toLowerCase().contains(q) ||
           s.category.toLowerCase().contains(q) ||
-          s.description.toLowerCase().contains(q);
+          s.description.toLowerCase().contains(q) ||
+          shown.title.toLowerCase().contains(q) ||
+          shown.category.toLowerCase().contains(q) ||
+          shown.description.toLowerCase().contains(q);
     }).toList();
   }
 
@@ -113,7 +118,7 @@ class _NeedHelpScreenState extends State<NeedHelpScreen> {
               ),
               for (final cat in _categories)
                 ListTile(
-                  title: Text(cat,
+                  title: Text(localizeServiceCategory(cat, strings),
                       style: TextStyle(
                           fontWeight: _category == cat
                               ? FontWeight.w800
@@ -252,7 +257,8 @@ class _NeedHelpScreenState extends State<NeedHelpScreen> {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: InputChip(
-                            label: Text(_category!),
+                            label: Text(localizeServiceCategory(
+                                _category!, AppLocale.of(context))),
                             deleteIcon: const Icon(Icons.close, size: 16),
                             onDeleted: () => setState(() {
                               _category = null;
@@ -357,6 +363,7 @@ class _CampusServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final service = localizeCampusService(this.service, AppLocale.of(context));
     return Card(
       color: ArucadColors.paper,
       elevation: 0,

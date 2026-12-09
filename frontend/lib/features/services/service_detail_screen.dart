@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:arucad_campus_prototype/core/config/campus_service_l10n.dart';
 import 'package:arucad_campus_prototype/core/models/geo_point.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -253,9 +254,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         .whereType<String>()
         .join(', ');
 
+    final shown = localizeCampusService(_service, AppLocale.of(context));
     return Scaffold(
       appBar: AppBar(
-          title: Text(_service.title), leading: const CampusBackButton()),
+          title: Text(shown.title), leading: const CampusBackButton()),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
@@ -264,12 +266,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             decoration: BoxDecoration(
                 color: ArucadColors.primary.withValues(alpha: .1),
                 borderRadius: BorderRadius.circular(999)),
-            child: Text(_service.category,
+            child: Text(shown.category,
                 style: const TextStyle(
                     color: ArucadColors.primary, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(height: 14),
-          Text(_service.description,
+          Text(shown.description,
               style: const TextStyle(fontSize: 15, height: 1.4)),
           if (_service.body.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -283,7 +285,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _service.topics
+              children: shown.topics
                   .map((t) => Chip(
                         label: Text(t),
                         backgroundColor: ArucadColors.mist,
@@ -299,7 +301,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           _InfoRow(
             icon: Icons.schedule_outlined,
             label: AppLocale.of(context).t('sd_hours'),
-            value: _service.hours ?? AppLocale.of(context).t('sd_not_entered'),
+            value: shown.hours ?? AppLocale.of(context).t('sd_not_entered'),
             muted: _service.hours == null,
           ),
           _InfoRow(
@@ -310,11 +312,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 : AppLocale.of(context).t('sd_not_entered'),
             muted: location.isEmpty,
           ),
-          if (_service.contactPerson != null)
+          if (shown.contactPerson != null)
             _InfoRow(
               icon: Icons.person_outline,
               label: AppLocale.of(context).t('sd_contact_person'),
-              value: _service.contactPerson!,
+              value: shown.contactPerson!,
             ),
           _InfoRow(
             icon: Icons.mail_outline,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:collection/collection.dart';
 
+import 'package:arucad_campus_prototype/core/config/campus_service_l10n.dart';
 import 'package:arucad_campus_prototype/core/config/content_categories.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
@@ -227,7 +228,8 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                 Text(s.t('common_about'),
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
                 const SizedBox(height: 8),
-                Text(club.description, style: const TextStyle(fontSize: 15, height: 1.4)),
+                Text(localizeClubDescription(club, s),
+                    style: const TextStyle(fontSize: 15, height: 1.4)),
                 if (club.body.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   BlockRenderer(blocks: club.body),

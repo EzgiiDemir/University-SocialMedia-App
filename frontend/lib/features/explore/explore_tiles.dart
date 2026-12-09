@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:arucad_campus_prototype/core/config/campus_service_l10n.dart';
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
@@ -127,7 +128,7 @@ class ExploreClubTile extends StatelessWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
-                    Text(club.description,
+                    Text(localizeClubDescription(club, AppLocale.of(context)),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import 'package:arucad_campus_prototype/core/config/campus_service_l10n.dart';
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
 import 'package:arucad_campus_prototype/core/config/place_catalog.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
@@ -1014,7 +1015,8 @@ class _ServiceShortcut extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(service.title,
+              child: Text(
+                  localizeCampusService(service, AppLocale.of(context)).title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

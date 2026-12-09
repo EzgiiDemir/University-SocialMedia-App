@@ -3936,6 +3936,533 @@ class AppStrings {
       AppLanguage.en: 'All Services',
       AppLanguage.ru: 'Все услуги'
     },
+    // Built-in campus services (Need help hub). Keys: svc_<id>_title|desc|person|topic<N>.
+    'svc_hours_weekdays': {
+      AppLanguage.tr: 'Hafta içi 09:00–17:00',
+      AppLanguage.en: 'Weekdays 09:00–17:00',
+      AppLanguage.ru: 'По будням 09:00–17:00'
+    },
+    'svc_hours_appointment': {
+      AppLanguage.tr: 'Randevu ile',
+      AppLanguage.en: 'By appointment',
+      AppLanguage.ru: 'По записи'
+    },
+    'svc_person_student_affairs': {
+      AppLanguage.tr: 'Öğrenci İşleri',
+      AppLanguage.en: 'Student Affairs',
+      AppLanguage.ru: 'Студенческий отдел'
+    },
+    'svc_cat_admin': {
+      AppLanguage.tr: 'İdari',
+      AppLanguage.en: 'Administrative',
+      AppLanguage.ru: 'Административное'
+    },
+    'svc_cat_academic': {
+      AppLanguage.tr: 'Akademik',
+      AppLanguage.en: 'Academic',
+      AppLanguage.ru: 'Академическое'
+    },
+    'svc_cat_wellbeing': {
+      AppLanguage.tr: 'Wellbeing',
+      AppLanguage.en: 'Wellbeing',
+      AppLanguage.ru: 'Благополучие'
+    },
+    'svc_cat_career': {
+      AppLanguage.tr: 'Kariyer',
+      AppLanguage.en: 'Career',
+      AppLanguage.ru: 'Карьера'
+    },
+    'svc_cat_international': {
+      AppLanguage.tr: 'International',
+      AppLanguage.en: 'International',
+      AppLanguage.ru: 'Международное'
+    },
+    'svc_cat_accommodation': {
+      AppLanguage.tr: 'Konaklama',
+      AppLanguage.en: 'Accommodation',
+      AppLanguage.ru: 'Проживание'
+    },
+    'svc_cat_technical': {
+      AppLanguage.tr: 'Teknik',
+      AppLanguage.en: 'Technical',
+      AppLanguage.ru: 'Техническое'
+    },
+    'svc_cat_accessibility': {
+      AppLanguage.tr: 'Erişilebilirlik',
+      AppLanguage.en: 'Accessibility',
+      AppLanguage.ru: 'Доступность'
+    },
+    'svc_cat_help': {
+      AppLanguage.tr: 'Yardım',
+      AppLanguage.en: 'Help',
+      AppLanguage.ru: 'Помощь'
+    },
+    'svc_student_affairs_title': {
+      AppLanguage.tr: 'Öğrenci İşleri (Student Affairs)',
+      AppLanguage.en: 'Student Affairs',
+      AppLanguage.ru: 'Студенческий отдел (Student Affairs)'
+    },
+    'svc_student_affairs_desc': {
+      AppLanguage.tr: 'Kayıt, akademik süreçler, öğrenci kimlik kartı, ders kaydı ve mezuniyete kadar tüm resmi süreçlerde danışmanlık sağlar.',
+      AppLanguage.en: 'Guidance on registration, academic processes, student ID cards, course registration and all official procedures through to graduation.',
+      AppLanguage.ru: 'Консультации по регистрации, учебным процессам, студенческим билетам, записи на курсы и всем официальным процедурам вплоть до выпуска.'
+    },
+    'svc_student_affairs_topic0': {
+      AppLanguage.tr: 'Kayıt',
+      AppLanguage.en: 'Registration',
+      AppLanguage.ru: 'Регистрация'
+    },
+    'svc_student_affairs_topic1': {
+      AppLanguage.tr: 'Öğrenci Kimlik Kartı',
+      AppLanguage.en: 'Student ID Card',
+      AppLanguage.ru: 'Студенческий билет'
+    },
+    'svc_student_affairs_topic2': {
+      AppLanguage.tr: 'Ders Kaydı',
+      AppLanguage.en: 'Course Registration',
+      AppLanguage.ru: 'Запись на курсы'
+    },
+    'svc_student_affairs_topic3': {
+      AppLanguage.tr: 'Resmi Belgeler',
+      AppLanguage.en: 'Official Documents',
+      AppLanguage.ru: 'Официальные документы'
+    },
+    'svc_student_affairs_topic4': {
+      AppLanguage.tr: 'Mezuniyet',
+      AppLanguage.en: 'Graduation',
+      AppLanguage.ru: 'Выпуск'
+    },
+    'svc_academic_advising_title': {
+      AppLanguage.tr: 'Akademik Danışmanlık',
+      AppLanguage.en: 'Academic Advising',
+      AppLanguage.ru: 'Академические консультации'
+    },
+    'svc_academic_advising_desc': {
+      AppLanguage.tr: 'Her öğrencinin bölümünden bir akademik danışmanı vardır; ders seçimi ve akademik plan için başvurulur.',
+      AppLanguage.en: 'Every student has an academic advisor in their department; contact them for course selection and academic planning.',
+      AppLanguage.ru: 'У каждого студента есть академический консультант на кафедре; обращайтесь по вопросам выбора курсов и учебного плана.'
+    },
+    'svc_academic_advising_topic0': {
+      AppLanguage.tr: 'Ders Seçimi',
+      AppLanguage.en: 'Course Selection',
+      AppLanguage.ru: 'Выбор курсов'
+    },
+    'svc_academic_advising_topic1': {
+      AppLanguage.tr: 'Akademik Plan',
+      AppLanguage.en: 'Academic Plan',
+      AppLanguage.ru: 'Учебный план'
+    },
+    'svc_academic_advising_topic2': {
+      AppLanguage.tr: 'Danışman Atama',
+      AppLanguage.en: 'Advisor Assignment',
+      AppLanguage.ru: 'Назначение консультанта'
+    },
+    'svc_pdr_title': {
+      AppLanguage.tr: 'Psikolojik Danışmanlık Merkezi (PDR)',
+      AppLanguage.en: 'Psychological Counselling Centre (PDR)',
+      AppLanguage.ru: 'Центр психологического консультирования (PDR)'
+    },
+    'svc_pdr_desc': {
+      AppLanguage.tr: 'Bireysel ve grup danışmanlığı; akademik, sosyal, duygusal ve kariyer konularında gizlilik esaslı, gönüllü destek.',
+      AppLanguage.en: 'Individual and group counselling; confidential, voluntary support on academic, social, emotional and career matters.',
+      AppLanguage.ru: 'Индивидуальное и групповое консультирование; конфиденциальная добровольная поддержка по академическим, социальным, эмоциональным и карьерным вопросам.'
+    },
+    'svc_pdr_person': {
+      AppLanguage.tr: 'PDR Birimi',
+      AppLanguage.en: 'PDR Unit',
+      AppLanguage.ru: 'Отдел PDR'
+    },
+    'svc_pdr_topic0': {
+      AppLanguage.tr: 'Bireysel Danışmanlık',
+      AppLanguage.en: 'Individual Counselling',
+      AppLanguage.ru: 'Индивидуальное консультирование'
+    },
+    'svc_pdr_topic1': {
+      AppLanguage.tr: 'Grup Danışmanlığı',
+      AppLanguage.en: 'Group Counselling',
+      AppLanguage.ru: 'Групповое консультирование'
+    },
+    'svc_pdr_topic2': {
+      AppLanguage.tr: 'Gizlilik',
+      AppLanguage.en: 'Confidentiality',
+      AppLanguage.ru: 'Конфиденциальность'
+    },
+    'svc_pdr_topic3': {
+      AppLanguage.tr: 'Kariyer Danışmanlığı',
+      AppLanguage.en: 'Career Counselling',
+      AppLanguage.ru: 'Карьерное консультирование'
+    },
+    'svc_career_title': {
+      AppLanguage.tr: 'Kariyer ve Mezun Ofisi',
+      AppLanguage.en: 'Career & Alumni Office',
+      AppLanguage.ru: 'Карьерный центр и офис выпускников'
+    },
+    'svc_career_desc': {
+      AppLanguage.tr: 'İş/staj fırsatları, kariyer etkinlikleri, portfolyo değerlendirmesi ve mezun ağı bağlantıları.',
+      AppLanguage.en: 'Job and internship opportunities, career events, portfolio reviews and alumni network connections.',
+      AppLanguage.ru: 'Вакансии и стажировки, карьерные мероприятия, оценка портфолио и связи с сетью выпускников.'
+    },
+    'svc_career_person': {
+      AppLanguage.tr: 'Kariyer Danışmanı',
+      AppLanguage.en: 'Career Advisor',
+      AppLanguage.ru: 'Карьерный консультант'
+    },
+    'svc_career_topic0': {
+      AppLanguage.tr: 'İş/Staj Fırsatları',
+      AppLanguage.en: 'Job/Internship Opportunities',
+      AppLanguage.ru: 'Вакансии и стажировки'
+    },
+    'svc_career_topic1': {
+      AppLanguage.tr: 'Kariyer Etkinlikleri',
+      AppLanguage.en: 'Career Events',
+      AppLanguage.ru: 'Карьерные мероприятия'
+    },
+    'svc_career_topic2': {
+      AppLanguage.tr: 'Portfolyo Değerlendirmesi',
+      AppLanguage.en: 'Portfolio Review',
+      AppLanguage.ru: 'Оценка портфолио'
+    },
+    'svc_career_topic3': {
+      AppLanguage.tr: 'Mezun Ağı',
+      AppLanguage.en: 'Alumni Network',
+      AppLanguage.ru: 'Сеть выпускников'
+    },
+    'svc_library_title': {
+      AppLanguage.tr: 'Kütüphane',
+      AppLanguage.en: 'Library',
+      AppLanguage.ru: 'Библиотека'
+    },
+    'svc_library_desc': {
+      AppLanguage.tr: 'Sanat, tasarım ve iletişim odaklı kaynaklar, sessiz çalışma alanları ve dijital çalışma istasyonları.',
+      AppLanguage.en: 'Resources focused on art, design and communication, quiet study areas and digital workstations.',
+      AppLanguage.ru: 'Ресурсы по искусству, дизайну и коммуникациям, тихие зоны для занятий и цифровые рабочие станции.'
+    },
+    'svc_library_person': {
+      AppLanguage.tr: 'Kütüphane Müdürlüğü',
+      AppLanguage.en: 'Library Directorate',
+      AppLanguage.ru: 'Дирекция библиотеки'
+    },
+    'svc_library_topic0': {
+      AppLanguage.tr: 'Kaynak Ödünç Alma',
+      AppLanguage.en: 'Borrowing Resources',
+      AppLanguage.ru: 'Взять ресурсы на время'
+    },
+    'svc_library_topic1': {
+      AppLanguage.tr: 'Sessiz Çalışma Alanları',
+      AppLanguage.en: 'Quiet Study Areas',
+      AppLanguage.ru: 'Тихие зоны для занятий'
+    },
+    'svc_library_topic2': {
+      AppLanguage.tr: 'Dijital İstasyonlar',
+      AppLanguage.en: 'Digital Stations',
+      AppLanguage.ru: 'Цифровые станции'
+    },
+    'svc_international_title': {
+      AppLanguage.tr: 'Uluslararası Öğrenci Ofisi',
+      AppLanguage.en: 'International Students Office',
+      AppLanguage.ru: 'Офис международных студентов'
+    },
+    'svc_international_desc': {
+      AppLanguage.tr: 'Vize/ikamet süreçleri, kayıt, ulaşım ve yeni gelen uluslararası öğrencilerin kampüse uyumu.',
+      AppLanguage.en: 'Visa/residence procedures, registration, transport and campus orientation for newly arrived international students.',
+      AppLanguage.ru: 'Визовые и миграционные процедуры, регистрация, транспорт и адаптация вновь прибывших иностранных студентов.'
+    },
+    'svc_international_person': {
+      AppLanguage.tr: 'Uluslararası Ofis',
+      AppLanguage.en: 'International Office',
+      AppLanguage.ru: 'Международный офис'
+    },
+    'svc_international_topic0': {
+      AppLanguage.tr: 'Vize/İkamet',
+      AppLanguage.en: 'Visa/Residence',
+      AppLanguage.ru: 'Виза и проживание'
+    },
+    'svc_international_topic1': {
+      AppLanguage.tr: 'Kayıt',
+      AppLanguage.en: 'Registration',
+      AppLanguage.ru: 'Регистрация'
+    },
+    'svc_international_topic2': {
+      AppLanguage.tr: 'Ulaşım',
+      AppLanguage.en: 'Transport',
+      AppLanguage.ru: 'Транспорт'
+    },
+    'svc_international_topic3': {
+      AppLanguage.tr: 'Kampüse Uyum',
+      AppLanguage.en: 'Campus Orientation',
+      AppLanguage.ru: 'Адаптация на кампусе'
+    },
+    'svc_dormitory_title': {
+      AppLanguage.tr: 'Yurt (Dormitory)',
+      AppLanguage.en: 'Dormitory',
+      AppLanguage.ru: 'Общежитие'
+    },
+    'svc_dormitory_desc': {
+      AppLanguage.tr: 'Oda/bina bilgisi, ortak yaşam düzeni, bakım talepleri ve yurt duyuruları.',
+      AppLanguage.en: 'Room and building information, shared-living rules, maintenance requests and dormitory announcements.',
+      AppLanguage.ru: 'Информация о комнатах и корпусах, правила совместного проживания, заявки на обслуживание и объявления общежития.'
+    },
+    'svc_dormitory_person': {
+      AppLanguage.tr: 'Yurt Koordinatörü',
+      AppLanguage.en: 'Dormitory Coordinator',
+      AppLanguage.ru: 'Координатор общежития'
+    },
+    'svc_dormitory_topic0': {
+      AppLanguage.tr: 'Oda/Bina Bilgisi',
+      AppLanguage.en: 'Room/Building Info',
+      AppLanguage.ru: 'Информация о комнатах и корпусах'
+    },
+    'svc_dormitory_topic1': {
+      AppLanguage.tr: 'Bakım Talepleri',
+      AppLanguage.en: 'Maintenance Requests',
+      AppLanguage.ru: 'Заявки на обслуживание'
+    },
+    'svc_dormitory_topic2': {
+      AppLanguage.tr: 'Yurt Duyuruları',
+      AppLanguage.en: 'Dormitory Announcements',
+      AppLanguage.ru: 'Объявления общежития'
+    },
+    'svc_it_title': {
+      AppLanguage.tr: 'Bilgi İşlem (IT)',
+      AppLanguage.en: 'IT Services',
+      AppLanguage.ru: 'ИТ-служба'
+    },
+    'svc_it_desc': {
+      AppLanguage.tr: 'Kampüs ağı, e-posta/sistem erişimi ve teknik destek talepleri.',
+      AppLanguage.en: 'Campus network, e-mail/system access and technical support requests.',
+      AppLanguage.ru: 'Кампусная сеть, доступ к почте и системам и заявки на техническую поддержку.'
+    },
+    'svc_it_person': {
+      AppLanguage.tr: 'BT Destek',
+      AppLanguage.en: 'IT Support',
+      AppLanguage.ru: 'ИТ-поддержка'
+    },
+    'svc_it_topic0': {
+      AppLanguage.tr: 'Kampüs Ağı',
+      AppLanguage.en: 'Campus Network',
+      AppLanguage.ru: 'Кампусная сеть'
+    },
+    'svc_it_topic1': {
+      AppLanguage.tr: 'E-posta/Sistem Erişimi',
+      AppLanguage.en: 'E-mail/System Access',
+      AppLanguage.ru: 'Доступ к почте и системам'
+    },
+    'svc_it_topic2': {
+      AppLanguage.tr: 'Teknik Destek',
+      AppLanguage.en: 'Technical Support',
+      AppLanguage.ru: 'Техническая поддержка'
+    },
+    'svc_accessibility_title': {
+      AppLanguage.tr: 'Engelli Öğrenci Destek Birimi',
+      AppLanguage.en: 'Students with Disabilities Support Unit',
+      AppLanguage.ru: 'Отдел поддержки студентов с ограниченными возможностями'
+    },
+    'svc_accessibility_desc': {
+      AppLanguage.tr: 'Erişilebilir rota, sınıf/etkinlik düzenlemeleri ve bireysel destek ihtiyaçları için başvuru noktası.',
+      AppLanguage.en: 'Contact point for accessible routes, classroom/event arrangements and individual support needs.',
+      AppLanguage.ru: 'Контактный пункт по доступным маршрутам, организации занятий и мероприятий и индивидуальным потребностям в поддержке.'
+    },
+    'svc_accessibility_person': {
+      AppLanguage.tr: 'Engelsiz Kampüs',
+      AppLanguage.en: 'Accessible Campus',
+      AppLanguage.ru: 'Доступный кампус'
+    },
+    'svc_accessibility_topic0': {
+      AppLanguage.tr: 'Erişilebilir Rota',
+      AppLanguage.en: 'Accessible Routes',
+      AppLanguage.ru: 'Доступные маршруты'
+    },
+    'svc_accessibility_topic1': {
+      AppLanguage.tr: 'Sınıf/Etkinlik Düzenlemeleri',
+      AppLanguage.en: 'Classroom/Event Arrangements',
+      AppLanguage.ru: 'Организация занятий и мероприятий'
+    },
+    'svc_accessibility_topic2': {
+      AppLanguage.tr: 'Bireysel Destek',
+      AppLanguage.en: 'Individual Support',
+      AppLanguage.ru: 'Индивидуальная поддержка'
+    },
+    'svc_lost_found_title': {
+      AppLanguage.tr: 'Kayıp & Bulunan',
+      AppLanguage.en: 'Lost & Found',
+      AppLanguage.ru: 'Бюро находок'
+    },
+    'svc_lost_found_desc': {
+      AppLanguage.tr: 'Kampüste kaybolan veya bulunan eşyalar için başvuru.',
+      AppLanguage.en: 'Applications for items lost or found on campus.',
+      AppLanguage.ru: 'Заявки по вещам, потерянным или найденным на кампусе.'
+    },
+    'svc_lost_found_topic0': {
+      AppLanguage.tr: 'Kayıp Eşya Bildirimi',
+      AppLanguage.en: 'Lost Item Report',
+      AppLanguage.ru: 'Заявление о потерянной вещи'
+    },
+    'svc_lost_found_topic1': {
+      AppLanguage.tr: 'Bulunan Eşya Teslimi',
+      AppLanguage.en: 'Found Item Handover',
+      AppLanguage.ru: 'Сдача найденной вещи'
+    },
+    // Built-in clubs and sports (club_desc_<id>, sport_<id>_name, sport_fac_<kind>).
+    'club_desc_architecture': {
+      AppLanguage.tr: 'Mimari geziler, atölyeler ve öğrenci proje eleştirileri.',
+      AppLanguage.en: 'Architecture trips, workshops and student project critiques.',
+      AppLanguage.ru: 'Архитектурные поездки, мастер-классы и разборы студенческих проектов.'
+    },
+    'club_desc_art': {
+      AppLanguage.tr: 'Karma teknik atölyeler ve öğrenci sergileri.',
+      AppLanguage.en: 'Mixed-media workshops and student exhibitions.',
+      AppLanguage.ru: 'Мастер-классы в смешанных техниках и студенческие выставки.'
+    },
+    'club_desc_blender': {
+      AppLanguage.tr: '3D modelleme ve dijital tasarım pratiği.',
+      AppLanguage.en: '3D modelling and digital design practice.',
+      AppLanguage.ru: 'Практика 3D-моделирования и цифрового дизайна.'
+    },
+    'club_desc_bouldering': {
+      AppLanguage.tr: 'Kaya tırmanışı meraklıları için düzenli çıkışlar.',
+      AppLanguage.en: 'Regular outings for rock-climbing enthusiasts.',
+      AppLanguage.ru: 'Регулярные выезды для любителей скалолазания.'
+    },
+    'club_desc_charity': {
+      AppLanguage.tr: 'Sosyal sorumluluk ve bağış projeleri.',
+      AppLanguage.en: 'Social responsibility and donation projects.',
+      AppLanguage.ru: 'Проекты социальной ответственности и благотворительности.'
+    },
+    'club_desc_cinema': {
+      AppLanguage.tr: 'Film gösterimleri ve tartışma geceleri.',
+      AppLanguage.en: 'Film screenings and discussion nights.',
+      AppLanguage.ru: 'Показы фильмов и вечера обсуждений.'
+    },
+    'club_desc_comic': {
+      AppLanguage.tr: 'Çizgi roman ve anime kültürü etkinlikleri.',
+      AppLanguage.en: 'Comic book and anime culture events.',
+      AppLanguage.ru: 'Мероприятия по культуре комиксов и аниме.'
+    },
+    'club_desc_dance': {
+      AppLanguage.tr: 'Farklı dans stillerinde açık provalar.',
+      AppLanguage.en: 'Open rehearsals in different dance styles.',
+      AppLanguage.ru: 'Открытые репетиции в разных танцевальных стилях.'
+    },
+    'club_desc_drama': {
+      AppLanguage.tr: 'Oyunculuk atölyeleri ve sahne prodüksiyonları.',
+      AppLanguage.en: 'Acting workshops and stage productions.',
+      AppLanguage.ru: 'Актёрские мастер-классы и сценические постановки.'
+    },
+    'club_desc_esports': {
+      AppLanguage.tr: 'Turnuvalar ve oyun tasarımı üzerine buluşmalar.',
+      AppLanguage.en: 'Tournaments and meetups on game design.',
+      AppLanguage.ru: 'Турниры и встречи по геймдизайну.'
+    },
+    'club_desc_fashion': {
+      AppLanguage.tr: 'Moda tasarımı ve stil projeleri.',
+      AppLanguage.en: 'Fashion design and styling projects.',
+      AppLanguage.ru: 'Проекты по дизайну одежды и стилю.'
+    },
+    'club_desc_graffiti': {
+      AppLanguage.tr: 'Sokak sanatı teknikleri ve ortak duvar projeleri.',
+      AppLanguage.en: 'Street-art techniques and shared wall projects.',
+      AppLanguage.ru: 'Техники уличного искусства и совместные проекты на стенах.'
+    },
+    'club_desc_hiphop': {
+      AppLanguage.tr: 'Hip-hop dans ve müzik kültürü.',
+      AppLanguage.en: 'Hip-hop dance and music culture.',
+      AppLanguage.ru: 'Культура хип-хоп танцев и музыки.'
+    },
+    'club_desc_martial_arts': {
+      AppLanguage.tr: 'Dövüş sanatları eğitimi ve pratik seansları.',
+      AppLanguage.en: 'Martial arts training and practice sessions.',
+      AppLanguage.ru: 'Обучение боевым искусствам и практические занятия.'
+    },
+    'club_desc_music': {
+      AppLanguage.tr: 'Prova, jam session ve küçük performanslar.',
+      AppLanguage.en: 'Rehearsals, jam sessions and small performances.',
+      AppLanguage.ru: 'Репетиции, джем-сейшены и небольшие выступления.'
+    },
+    'club_desc_nature_sports': {
+      AppLanguage.tr: 'Doğa yürüyüşü ve outdoor aktiviteler.',
+      AppLanguage.en: 'Nature hikes and outdoor activities.',
+      AppLanguage.ru: 'Походы на природе и активный отдых на свежем воздухе.'
+    },
+    'club_desc_photography': {
+      AppLanguage.tr: 'Fotoğraf yürüyüşleri ve teknik atölyeler.',
+      AppLanguage.en: 'Photo walks and technical workshops.',
+      AppLanguage.ru: 'Фотопрогулки и технические мастер-классы.'
+    },
+    'club_desc_quality': {
+      AppLanguage.tr: 'Kampüs kalite ve erişilebilirlik projelerine gönüllü katkı.',
+      AppLanguage.en: 'Volunteer contributions to campus quality and accessibility projects.',
+      AppLanguage.ru: 'Волонтёрский вклад в проекты качества и доступности кампуса.'
+    },
+    'sport_basketball_name': {
+      AppLanguage.tr: 'Basketbol',
+      AppLanguage.en: 'Basketball',
+      AppLanguage.ru: 'Баскетбол'
+    },
+    'sport_3x3_name': {
+      AppLanguage.tr: '3×3 Basketbol',
+      AppLanguage.en: '3×3 Basketball',
+      AppLanguage.ru: 'Баскетбол 3×3'
+    },
+    'sport_tennis_name': {
+      AppLanguage.tr: 'Tenis',
+      AppLanguage.en: 'Tennis',
+      AppLanguage.ru: 'Теннис'
+    },
+    'sport_futsal_name': {
+      AppLanguage.tr: 'Futsal',
+      AppLanguage.en: 'Futsal',
+      AppLanguage.ru: 'Футзал'
+    },
+    'sport_football_name': {
+      AppLanguage.tr: 'Futbol',
+      AppLanguage.en: 'Football',
+      AppLanguage.ru: 'Футбол'
+    },
+    'sport_table_tennis_name': {
+      AppLanguage.tr: 'Masa Tenisi',
+      AppLanguage.en: 'Table Tennis',
+      AppLanguage.ru: 'Настольный теннис'
+    },
+    'sport_bowling_name': {
+      AppLanguage.tr: 'Bowling',
+      AppLanguage.en: 'Bowling',
+      AppLanguage.ru: 'Боулинг'
+    },
+    'sport_dart_name': {
+      AppLanguage.tr: 'Dart',
+      AppLanguage.en: 'Darts',
+      AppLanguage.ru: 'Дартс'
+    },
+    'sport_billiards_name': {
+      AppLanguage.tr: 'Bilardo',
+      AppLanguage.en: 'Billiards',
+      AppLanguage.ru: 'Бильярд'
+    },
+    'sport_fac_gym': {
+      AppLanguage.tr: 'Spor Salonu',
+      AppLanguage.en: 'Sports Hall',
+      AppLanguage.ru: 'Спортзал'
+    },
+    'sport_fac_outdoor': {
+      AppLanguage.tr: 'Açık Saha',
+      AppLanguage.en: 'Outdoor Court',
+      AppLanguage.ru: 'Открытая площадка'
+    },
+    'sport_fac_tennis_court': {
+      AppLanguage.tr: 'Tenis Kortu',
+      AppLanguage.en: 'Tennis Court',
+      AppLanguage.ru: 'Теннисный корт'
+    },
+    'sport_fac_offcampus': {
+      AppLanguage.tr: 'Kampüs Dışı Etkinlik',
+      AppLanguage.en: 'Off-campus Activity',
+      AppLanguage.ru: 'Мероприятие вне кампуса'
+    },
+    'sport_fac_social': {
+      AppLanguage.tr: 'Sosyal Alan',
+      AppLanguage.en: 'Social Area',
+      AppLanguage.ru: 'Общая зона'
+    },
     'home_welcome': {
       AppLanguage.tr: 'Kampüse Hoş Geldin',
       AppLanguage.en: 'Welcome to Campus',
