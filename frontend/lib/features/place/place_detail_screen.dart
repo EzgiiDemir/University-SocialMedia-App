@@ -7,6 +7,7 @@ import 'package:arucad_campus_prototype/core/models/geo_point.dart';
 
 import 'package:arucad_campus_prototype/core/config/campus_geofence.dart';
 import 'package:arucad_campus_prototype/core/config/place_tour.dart';
+import 'package:arucad_campus_prototype/core/config/place_catalog.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/models/media_item.dart';
@@ -95,10 +96,10 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
       final denied = e is ApiClientException && e.statusCode == 403;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(denied
-            ? 'Kapak fotografini yuklemen icin yetkin yok.'
+            ? AppLocale.of(context).t('pd_cover_denied')
             : e is ApiClientException
                 ? e.message
-                : 'Kapak fotografı yuklenemedi.'),
+                : AppLocale.of(context).t('pd_cover_failed')),
       ));
     }
   }
@@ -198,7 +199,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(999)),
-              child: Text(place.category,
+              child: Text(
+                      localizedPlaceCategory(
+                          AppLocale.of(context), place.category),
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: Theme.of(context).colorScheme.onSurface)),
@@ -234,7 +237,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             PillChip(
                 icon: Icons.people_outline,
-                label: campusDensityInfo(place).$2,
+                label: AppLocale.of(context).t(campusDensityInfo(place).$2),
                 color: campusDensityInfo(place).$1),
             PillChip(
                 icon: Icons.photo_library_outlined,
@@ -259,7 +262,8 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.verified_outlined),
                     label: Text(strings.t(
-                        _checkingIn ? 'place_checkin_busy' : 'place_checkin')))),
+                        _checkingIn ? 'place_checkin_busy'
+                            : 'place_checkin')))),
             SizedBox(width: 10),
             Expanded(
                 child: OutlinedButton.icon(
@@ -292,7 +296,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                       TextButton.icon(
                           onPressed: () => _addPhoto(context),
                           icon: const Icon(Icons.add_a_photo_outlined),
-                          label: const Text('Add'))
+                          label: Text(AppLocale.of(context).t('pd_add_photo')))
                     ]),
                     const SizedBox(height: 8),
                     if (_localPhotos.isEmpty)
@@ -339,7 +343,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               TextButton.icon(
                   onPressed: () => _addReview(context),
                   icon: Icon(Icons.star_outline),
-                  label: Text('Puanla')),
+                  label: Text(AppLocale.of(context).t('pd_rate'))),
             ]),
             SizedBox(height: 6),
             FutureBuilder<List<Review>>(
@@ -365,7 +369,6 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                     LoadMoreButton(
                       shown: shown,
                       total: reviews.length,
-                      itemLabel: 'yorum',
                       onTap: () => setState(() => _visibleReviews += kPageSize),
                     ),
                   ],
@@ -478,14 +481,14 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.lock_outline),
-              title: const Text('Gizlice XP kazan'),
+              title: Text(AppLocale.of(context).t('pd_checkin_private')),
               subtitle: Text(AppLocale.of(context).t('pd_not_in_feed')),
               onTap: () => Navigator.pop(ctx, false),
             ),
             ListTile(
               leading: const Icon(Icons.share_outlined),
               title: Text(AppLocale.of(context).t('pd_share_social')),
-              subtitle: const Text('Feed + +10 XP'),
+              subtitle: Text(AppLocale.of(context).t('pd_share_feed_xp')),
               onTap: () => Navigator.pop(ctx, true),
             ),
           ],
@@ -504,21 +507,22 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
       );
     } on ApiClientException catch (e) {
       if (!context.mounted) return;
+      final strings = AppLocale.of(context);
       final msg = switch (e.code) {
-        'CHECKIN_OFF_CAMPUS' =>
-          'Check-in yalnızca ARUCAD kampüs sınırları içinde yapılabilir.',
+        'CHECKIN_OFF_CAMPUS' => strings.t('pd_checkin_off_campus'),
         'CHECKIN_TOO_FAR' => () {
             final meters = (e.details?['distanceMeters'] as num?)?.toDouble();
             if (meters == null) {
-              return 'Bu mekâna çok uzaksın — check-in yapılamadı.';
+              return strings.t('pd_checkin_too_far');
             }
             if (meters >= 1000) {
-              return 'Bu mekâna ~${(meters / 1000).toStringAsFixed(1)} km uzaksın — yakında olmalısın.';
+              return strings.t('pd_checkin_too_far_km',
+                  {'km': (meters / 1000).toStringAsFixed(1)});
             }
-            return 'Bu mekâna ~${meters.round()} m uzaksın (izin verilen yarıçap aşıldı).';
+            return strings.t('pd_checkin_too_far_m', {'m': meters.round()});
           }(),
-        'ALREADY_CHECKED_IN' => 'Bu mekânda yakın zamanda check-in yaptın.',
-        'PLACE_LOCATION_UNKNOWN' => 'Bu mekânın koordinatı yok — check-in kapalı.',
+        'ALREADY_CHECKED_IN' => strings.t('pd_checkin_already'),
+        'PLACE_LOCATION_UNKNOWN' => strings.t('pd_checkin_no_location'),
         _ => e.message,
       };
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
@@ -537,16 +541,18 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
       'verifiedNearby': true,
     });
 
+    final strings = AppLocale.of(context);
     await NotificationService()
-        .showSimple('Check-in başarılı', '${place.name} · +10 XP');
+        .showSimple(strings.t('pd_checkin_success'), '${place.name} · +10 XP');
     if (!context.mounted) return;
     setState(() {
       _feedFuture = repository.getFeed();
     });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(choice
-            ? '${place.name} için check-in yapıldı · sosyal akışa eklendi · +10 XP'
-            : '${place.name} için check-in yapıldı · gizli (+10 XP)')));
+        content: Text(strings.t(
+            choice
+            ? 'pd_checkin_done_shared' : 'pd_checkin_done_private',
+            {'place': place.name} ))));
   }
 
   /// GPS is required for check-in. Missing/denied location never invents a
@@ -661,7 +667,8 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: Text('${place.name} için puan ver'),
+          title: Text(
+              AppLocale.of(context).t('pd_rate_title', {'place': place.name})),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -682,7 +689,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                 controller: controller,
                 maxLines: 3,
                 decoration:
-                    const InputDecoration(hintText: 'Yorumunu yaz (opsiyonel)'),
+                    InputDecoration(hintText: AppLocale.of(context).t('pd_review_hint')),
               ),
             ],
           ),
@@ -716,11 +723,13 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
   }
 
   Future<void> _report(BuildContext context) async {
+    // Shown and sent in the student's language; the moderator reads it as written.
+    final strings = AppLocale.of(context);
     final reasons = [
-      'Yanlış/eksik bilgi',
-      'Uygunsuz içerik',
-      'Erişilebilirlik sorunu',
-      'Diğer',
+      strings.t('pd_report_wrong_info'),
+      strings.t('pd_report_inappropriate'),
+      strings.t('pd_report_accessibility'),
+      strings.t('pd_report_other'),
     ];
     final controller = TextEditingController();
     String selected = reasons.first;

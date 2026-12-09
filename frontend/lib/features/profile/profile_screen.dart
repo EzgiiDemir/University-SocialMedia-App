@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:arucad_campus_prototype/core/auth/app_settings_store.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
@@ -14,7 +17,6 @@ import 'package:arucad_campus_prototype/features/quests/quests_screen.dart';
 import 'package:arucad_campus_prototype/features/services/appointment_booking_screen.dart';
 import 'package:arucad_campus_prototype/features/widgets/moderation_notice.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_avatar.dart';
-import 'package:arucad_campus_prototype/features/widgets/campus_network_image.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_widgets.dart';
 import 'package:arucad_campus_prototype/features/widgets/language_toggle.dart';
 
@@ -23,39 +25,18 @@ import 'package:arucad_campus_prototype/features/widgets/language_toggle.dart';
 /// long scroll.
 enum SettingsSection { info, activity, system }
 
-/// Preset avatars, in alternating feminine/masculine pairs.
+/// Preset avatars, bundled with the app.
 ///
-/// The old set of six skewed masculine, which quietly tells half the campus
-/// that the defaults were not drawn for them. Seeds are Turkish names in
-/// alternating pairs so the grid reads as balanced at a glance, and each
-/// carries its own background colour so the row is not six variations of
-/// beige — picking an avatar should feel like a choice, not a formality.
-///
-/// DiceBear renders deterministically from the seed, so a given name always
-/// produces the same face and these stay stable across rebuilds.
-const _avatarPalette = [
-  'b6e3f4',
-  'ffd5dc',
-  'c0aede',
-  'ffdfbf',
-  'd1f4d0',
-  'ffe7a3',
+/// They used to be fetched from api.dicebear.com when the picker opened —
+/// eighteen PNG requests at once, against an API that allows about ten a
+/// second, so a different handful came back as broken tiles every time.
+/// Bundled, they all show instantly and work offline. Notionists by Zoish,
+/// CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), rendered
+/// once in alternating feminine/masculine pairs with varied backgrounds.
+final _presetAvatars = [
+  for (var i = 1; i <= 30; i++)
+    'assets/avatars/avatar_${i.toString().padLeft(2, '0')}.png',
 ];
-
-const _avatarSeeds = [
-  // Feminine / masculine alternating, so neither dominates the grid.
-  'Zeynep', 'Aslan', 'Elif', 'Poyraz', 'Meltem', 'Kaan',
-  'Kiraz', 'Deniz', 'Nehir', 'Bora', 'Yildiz', 'Efe',
-  'Derin', 'Alp', 'Ada', 'Cinar', 'Melis', 'Toprak',
-];
-
-List<String> get _presetAvatars => [
-      for (var i = 0; i < _avatarSeeds.length; i++)
-        'https://api.dicebear.com/7.x/notionists/png'
-            '?seed=${_avatarSeeds[i]}'
-            '&size=200'
-            '&backgroundColor=${_avatarPalette[i % _avatarPalette.length]}',
-    ];
 
 class ProfileScreen extends StatefulWidget {
   final CampusUser user;
@@ -147,7 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final choice = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      // Scrollable: the preset grid is three rows on a phone, and on a
+      // Scrollable: the preset grid is six rows on a phone, and on a
       // short screen the bottom row would otherwise be unreachable.
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
@@ -175,14 +156,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    for (final url in _presetAvatars)
+                    for (final asset in _presetAvatars)
                       GestureDetector(
-                        onTap: () => Navigator.of(ctx).pop(url),
+                        onTap: () => Navigator.of(ctx).pop(asset),
                         child: ClipOval(
-                          child: CampusNetworkImage(url,
-                              width: 56,
-                              height: 56,
-                              cacheBust: url.hashCode.toString()),
+                          child: Image.asset(asset,
+                              width: 56, height: 56, fit: BoxFit.cover),
                         ),
                       ),
                   ],
@@ -196,32 +175,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (choice == null || !context.mounted) return;
 
     try {
-      late final String persisted;
-      if (choice == '__pick__') {
-        final bytes = await PhotoPickerService.pick(context,
-            imageQuality: 70, maxWidth: 480);
-        if (bytes == null) return;
+      final String persisted;
+      // A preset is uploaded like a photo, so every other client (and the
+      // admin panel) sees the same image through the profile's URL.
+      final Uint8List? bytes = choice == '__pick__'
+          ? await PhotoPickerService.pick(context,
+              imageQuality: 70, maxWidth: 480)
+          : (await rootBundle.load(choice)).buffer.asUint8List();
+      if (bytes == null) return;
+      final fileName = choice == '__pick__' ? 'avatar.jpg' : 'avatar.png';
 
-        // Checked before the upload starts so an obviously unusable file
-        // fails in a second rather than after a slow transfer.
-        final reason = UploadRules.rejectionReason(bytes, 'avatar.jpg');
-        if (reason != null) {
-          if (!context.mounted) return;
-          await showModerationNotice(context, message: reason);
-
-          return;
-        }
-
-        final item = await widget.repository
-            .uploadMyMedia(bytes, fileName: 'avatar.jpg');
-        final remote = item.url;
-        persisted =
-            (remote != null && remote.isNotEmpty && !remote.startsWith('data:'))
-                ? remote
-                : item.displaySrc;
-      } else {
-        persisted = choice;
+      // Checked before the upload starts so an obviously unusable file
+      // fails in a second rather than after a slow transfer.
+      final reason = UploadRules.rejectionReason(bytes, fileName);
+      if (reason != null) {
+        if (!context.mounted) return;
+        await showModerationNotice(context, message: reason);
+        return;
       }
+
+      final item =
+          await widget.repository.uploadMyMedia(bytes, fileName: fileName);
+      final remote = item.url;
+      persisted =
+          (remote != null && remote.isNotEmpty && !remote.startsWith('data:'))
+              ? remote
+              : item.displaySrc;
       if (!persisted.startsWith('data:')) {
         await widget.repository.updateProfileBio(avatarUrl: persisted);
       }
@@ -233,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (await showModerationNoticeFor(context, e)) return;
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Profil fotoğrafı kaydedilemedi: $e')),
+        SnackBar(content: Text(AppLocale.of(context).t('profile_photo_failed'))),
       );
     }
   }
@@ -433,7 +412,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           fontWeight: FontWeight.w900, fontSize: 22)),
                   Row(children: [
                     Text('${user.role} · '),
-                    Text('Level ${user.level}',
+                    Text(
+                        AppLocale.of(context)
+                            .t('profile_level', {'level': user.level}),
                         style: TextStyle(
                             color: levelColor(user.level),
                             fontWeight: FontWeight.w800)),
@@ -456,19 +437,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Row(children: [
               Expanded(
                   child: Metric(
-                      label: 'Places',
+                      label: AppLocale.of(context).t('profile_stat_places'),
                       value: '${user.places}',
                       light: true,
                       expand: true)),
               Expanded(
                   child: Metric(
-                      label: 'Events',
+                      label: AppLocale.of(context).t('profile_stat_events'),
                       value: '${user.events}',
                       light: true,
                       expand: true)),
               Expanded(
                   child: Metric(
-                      label: 'Memories',
+                      label: AppLocale.of(context).t('profile_stat_memories'),
                       value: '${user.memories}',
                       light: true,
                       expand: true)),
@@ -536,7 +517,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     LoadMoreButton(
                       shown: shown,
                       total: items.length,
-                      itemLabel: 'işlem',
                       showCompleteLabel: false,
                       onTap: () =>
                           setState(() => _visibleActivity += kPageSize),

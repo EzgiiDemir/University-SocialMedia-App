@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
+import 'package:arucad_campus_prototype/core/config/place_catalog.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/models/campus_weather.dart';
@@ -610,7 +611,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         title: strings.t('home_recommend_unvisited'),
                         subtitle: unvisited == null
                             ? strings.t('home_recommend_unvisited_empty')
-                            : '${unvisited.name} · ${unvisited.category}',
+                            : '${unvisited.name} · '
+                                '${localizedPlaceCategory(strings, unvisited.category)}',
                         onTap: unvisited == null
                             ? widget.onExplore
                             : () => _openPlace(unvisited),
@@ -885,6 +887,10 @@ class _NearbyCard extends StatelessWidget {
       required this.onGo,
       required this.onOpen});
 
+  /// Below this the text column beside the icon and the button is too
+  /// narrow for a real place name, so the button moves under the text.
+  static const _sideBySideMinWidth = 360.0;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocale.of(context);
@@ -893,6 +899,45 @@ class _NearbyCard extends StatelessWidget {
         : meters! < 1000
             ? '${meters!.round()} m'
             : '${(meters! / 1000).toStringAsFixed(1)} km';
+    final subtitle = [
+      localizedPlaceCategory(strings, place.category),
+      if (distanceLabel.trim().isNotEmpty) distanceLabel,
+    ].join(' · ');
+
+    // Names and categories wrap instead of being cut: a student has to be
+    // able to read where they are being sent, however long the name is.
+    final details = Row(children: [
+      Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          color: ArucadColors.primary.withValues(alpha: .07),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Center(
+          child: PlaceLineArtIcon(
+            placeName: place.name,
+            color: ArucadColors.primary.withValues(alpha: .78),
+            size: 38,
+          ),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(place.name, style: const TextStyle(fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          Text(subtitle, style: const TextStyle(color: ArucadColors.muted)),
+        ]),
+      ),
+    ]);
+    final goButton = FilledButton(
+      style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 46), shape: const StadiumBorder()),
+      onPressed: onGo,
+      child: Text(strings.t('home_go_there')),
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -907,42 +952,23 @@ class _NearbyCard extends StatelessWidget {
           hoverColor: Colors.transparent,
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: ArucadColors.primary.withValues(alpha: .07),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Center(
-                  child: PlaceLineArtIcon(
-                    placeName: place.name,
-                    color: ArucadColors.primary.withValues(alpha: .78),
-                    size: 38,
+            child: LayoutBuilder(
+              builder: (context, constraints) =>
+                  constraints.maxWidth >= _sideBySideMinWidth
+                      ? Row(children: [
+                          Expanded(child: details),
+                          const SizedBox(width: 12),
+                          goButton,
+                        ])
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            details,
+                            const SizedBox(height: 12),
+                            goButton,
+                          ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(place.name,
-                          style: const TextStyle(fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 4),
-                      Text('${place.category} · $distanceLabel',
-                          style: const TextStyle(color: ArucadColors.muted)),
-                    ]),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 46),
-                    shape: const StadiumBorder()),
-                onPressed: onGo,
-                child: Text(strings.t('home_go_there')),
-              ),
-            ]),
           ),
         ),
       ),

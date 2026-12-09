@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:arucad_campus_prototype/core/config/place_catalog.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/models/staff_application.dart';
@@ -174,7 +175,6 @@ class LoadMoreButton extends StatelessWidget {
   final int shown;
   final int total;
   final VoidCallback onTap;
-  final String itemLabel;
   final bool showCompleteLabel;
 
   const LoadMoreButton({
@@ -182,7 +182,6 @@ class LoadMoreButton extends StatelessWidget {
     required this.shown,
     required this.total,
     required this.onTap,
-    this.itemLabel = 'öğe',
     this.showCompleteLabel = true,
   });
 
@@ -195,7 +194,8 @@ class LoadMoreButton extends StatelessWidget {
           : Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Text('Tüm $total $itemLabel listelendi >',
+                child: Text(
+                    AppLocale.of(context).t('list_all_shown', {'total': total}),
                     style: const TextStyle(
                         color: ArucadColors.primary,
                         fontWeight: FontWeight.w700,
@@ -209,7 +209,8 @@ class LoadMoreButton extends StatelessWidget {
         child: OutlinedButton.icon(
           onPressed: onTap,
           icon: const Icon(Icons.expand_more),
-          label: Text('Daha fazla göster ($remaining)'),
+          label: Text(AppLocale.of(context)
+              .t('list_show_more', {'count': remaining})),
         ),
       ),
     );
@@ -453,63 +454,6 @@ class TrendTile extends StatelessWidget {
   }
 }
 
-class JourneyCard extends StatelessWidget {
-  final CampusUser user;
-  final VoidCallback onTap;
-  const JourneyCard({super.key, required this.user, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        color: ArucadColors.primary,
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Expanded(
-                  child: Text('Your Journey',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16))),
-              Text('Level ${user.level}',
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w900)),
-            ]),
-            const SizedBox(height: 10),
-            Text('${user.xp} XP',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w900)),
-            const SizedBox(height: 14),
-            const LinearProgressIndicator(
-                value: .92,
-                backgroundColor: Colors.white24,
-                color: Colors.white),
-            const SizedBox(height: 12),
-            const Text('3 place left to complete Campus Explorer',
-                style: TextStyle(color: Colors.white70)),
-            const SizedBox(height: 14),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: ArucadColors.primary,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16))),
-                onPressed: onTap,
-                child: const Text('Continue Journey',
-                    style: TextStyle(fontWeight: FontWeight.w900)),
-              ),
-            ),
-          ]),
-        ),
-      );
-}
-
 class EventCard extends StatefulWidget {
   final CampusEvent event;
   final CampusRepository repository;
@@ -633,7 +577,7 @@ class _EventCardState extends State<EventCard> {
                 ? OutlinedButton.icon(
                     onPressed: null,
                     icon: Icon(Icons.check, size: 16, color: accent),
-                    label: Text('Katıldın', style: TextStyle(color: accent)),
+                    label: Text(AppLocale.of(context).t('common_joined'), style: TextStyle(color: accent)),
                     style: OutlinedButton.styleFrom(
                         foregroundColor: accent,
                         disabledForegroundColor: accent,
@@ -648,7 +592,7 @@ class _EventCardState extends State<EventCard> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16))),
                     onPressed: _join,
-                    child: const Text('Katıl'),
+                    child: Text(AppLocale.of(context).t('common_join')),
                   ),
           ]),
         ),
@@ -919,18 +863,20 @@ class PlaceCard extends StatelessWidget {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Wraps: a place card must show the whole name.
                       Text(place.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 15,
                               color: bodyInk)),
                       const SizedBox(height: 4),
                       Text(
-                          '${place.category} · ${distanceLabel ?? place.distance}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          [
+                            localizedPlaceCategory(
+                                AppLocale.of(context), place.category),
+                            if ((distanceLabel ?? place.distance).trim().isNotEmpty)
+                              distanceLabel ?? place.distance,
+                          ].join(' · '),
                           style: const TextStyle(
                               color: ArucadColors.muted, fontSize: 13)),
                       const SizedBox(height: 4),
@@ -942,7 +888,7 @@ class PlaceCard extends StatelessWidget {
                               color: densityColor, shape: BoxShape.circle),
                         ),
                         const SizedBox(width: 6),
-                        Text(densityLabel,
+                        Text(AppLocale.of(context).t(densityLabel),
                             style: TextStyle(
                                 color: densityColor,
                                 fontSize: 12,
@@ -963,20 +909,25 @@ class PlaceCard extends StatelessWidget {
             const SizedBox(height: 10),
             Wrap(spacing: 10, runSpacing: 6, children: [
               _InfoBadge(
-                  icon: Icons.people_alt_outlined, label: '$activeCount aktif'),
+                  icon: Icons.people_alt_outlined,
+                  label: AppLocale.of(context)
+                      .t('place_active_count', {'count': activeCount})),
               if (hasEventNow)
-                const _InfoBadge(
+                _InfoBadge(
                     icon: Icons.event_available_outlined,
-                    label: 'Etkinlik var',
+                    label: AppLocale.of(context).t('place_has_event'),
                     color: ArucadColors.primary),
               _InfoBadge(
                   icon: Icons.photo_library_outlined,
-                  label:
-                      place.photos > 0 ? '${place.photos} foto' : 'Foto yok'),
+                  label: place.photos > 0
+                      ? AppLocale.of(context)
+                          .t('place_photos_count', {'count': place.photos})
+                      : AppLocale.of(context).t('place_no_photos')),
               if (checkInCount > 0)
                 _InfoBadge(
                     icon: Icons.verified_outlined,
-                    label: '$checkInCount check-in'),
+                    label: AppLocale.of(context)
+                        .t('place_checkins_count', {'count': checkInCount})),
             ]),
           ]),
         ),
@@ -1058,17 +1009,17 @@ class EmailStatusRow extends StatelessWidget {
       'sent' => (
           Icons.mark_email_read_outlined,
           ArucadColors.success,
-          'E-posta gönderildi'
+          AppLocale.of(context).t('email_status_sent')
         ),
       'failed' => (
           Icons.error_outline,
           ArucadColors.danger,
-          'E-posta gönderilemedi'
+          AppLocale.of(context).t('email_status_failed')
         ),
       _ => (
           Icons.mail_outline,
           Theme.of(context).colorScheme.onSurfaceVariant,
-          'E-posta kaydı yok'
+          AppLocale.of(context).t('email_status_none')
         ),
     };
     return Row(mainAxisSize: MainAxisSize.min, children: [

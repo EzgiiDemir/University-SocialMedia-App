@@ -85,6 +85,6 @@ Gizlilikle ilgili soru ve talepleriniz için:
 
 **E-posta:** [privacy@arucad.edu.tr]
 
-**Adres:** [Üniversite adresi]
+**Adres:** Şair Nedim Sokak No:11, Girne (Mersin 10, Türkiye üzerinden), Kuzey Kıbrıs
 
-**Veri sorumlusu:** [Kurumun yasal unvanı]
+**Veri sorumlusu:** Arkın Yaratıcı Sanatlar ve Tasarım Üniversitesi (ARUCAD)

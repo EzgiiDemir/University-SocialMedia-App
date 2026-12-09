@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
+import 'package:arucad_campus_prototype/core/config/content_categories.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
@@ -115,7 +116,7 @@ class _ExploreClubsScreenState extends State<ExploreClubsScreen> {
               ),
               for (final cat in _categories)
                 ListTile(
-                  title: Text(cat,
+                  title: Text(localizedActivityCategory(strings, cat),
                       style: TextStyle(
                           fontWeight: _category == cat
                               ? FontWeight.w800
@@ -217,7 +218,8 @@ class _ExploreClubsScreenState extends State<ExploreClubsScreen> {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: InputChip(
-                            label: Text(_category!),
+                            label: Text(localizedActivityCategory(
+                                AppLocale.of(context), _category!)),
                             deleteIcon: const Icon(Icons.close, size: 16),
                             onDeleted: () => setState(() {
                               _category = null;
@@ -246,7 +248,6 @@ class _ExploreClubsScreenState extends State<ExploreClubsScreen> {
                             return LoadMoreButton(
                               shown: shown,
                               total: filtered.length,
-                              itemLabel: 'kulüp',
                               onTap: () =>
                                   setState(() => _visible += kPageSize),
                             );

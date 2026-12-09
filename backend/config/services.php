@@ -223,14 +223,41 @@ return [
     // Microsoft Entra (public client + PKCE). Empty = GET /auth/entra/config
     // reports configured:false and POST /auth/entra returns 501.
     'entra' => [
+        'enabled' => filter_var(env('ENTRA_ENABLED', 'true'), FILTER_VALIDATE_BOOLEAN),
         'tenant_id' => env('ENTRA_TENANT_ID'),
         'client_id' => env('ENTRA_CLIENT_ID'),
+        // Optional confidential-client credential for the future server-side
+        // web callback. Native/mobile PKCE does not read or require it.
+        'client_secret' => env('ENTRA_CLIENT_SECRET'),
         'redirect_uri' => env('ENTRA_REDIRECT_URI'),
         'verify_ssl' => filter_var(
             env('ENTRA_VERIFY_SSL', env('APP_ENV') === 'local' ? 'false' : 'true'),
             FILTER_VALIDATE_BOOLEAN
         ),
     ],
+
+    // On-prem Active Directory. The bind password is server-side only and
+    // is encrypted at rest when entered through the Integrations panel.
+    'active_directory' => [
+        'enabled' => filter_var(env('AD_ENABLED', 'false'), FILTER_VALIDATE_BOOLEAN),
+        'host' => env('AD_HOST'),
+        'port' => (int) env('AD_PORT', 389),
+        'encryption' => env('AD_ENCRYPTION', 'tls'), // tls | ldaps
+        'base_dn' => env('AD_BASE_DN'),
+        'bind_dn' => env('AD_BIND_DN'),
+        'bind_password' => env('AD_BIND_PASSWORD'),
+        'user_filter' => env('AD_USER_FILTER', '(|(mail={identity})(userPrincipalName={identity})(sAMAccountName={username}))'),
+        'email_attribute' => env('AD_EMAIL_ATTRIBUTE', 'mail'),
+        'name_attribute' => env('AD_NAME_ATTRIBUTE', 'displayName'),
+    ],
+
+    'auth' => [
+        'local_password_enabled' => filter_var(
+            env('AUTH_LOCAL_PASSWORD_ENABLED', env('APP_ENV', 'production') === 'production' ? 'false' : 'true'),
+            FILTER_VALIDATE_BOOLEAN,
+        ),
+    ],
+
 
     // Ask ARUCAD + related Groq calls. Default chat model is gpt-oss-20b
     // (available on the current Groq key). It is a reasoning model, so the

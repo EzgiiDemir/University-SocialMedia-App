@@ -16,6 +16,7 @@ class RestAuthProvider implements AuthProvider {
     required this.client,
     this.portal = 'student',
     this.entra,
+    this.passwordSignInAvailable = true,
   });
 
   final ApiClient client;
@@ -27,6 +28,7 @@ class RestAuthProvider implements AuthProvider {
   /// expired token affecting the others.
   final String portal;
   final EntraAuthProvider? entra;
+  final bool passwordSignInAvailable;
 
   String? _currentEmail;
 
@@ -71,6 +73,7 @@ class RestAuthProvider implements AuthProvider {
         'Geçerli bir e-posta (veya öğrenci no) ve şifre gerekli.',
         code: 'VALIDATION',
         statusCode: 422,
+        messageKey: 'err_credentials_required',
       );
     }
     // Local/dev password login accepts campus + Gmail test inboxes. Entra
@@ -80,6 +83,7 @@ class RestAuthProvider implements AuthProvider {
         'Yalnızca @arucad.edu.tr veya @gmail.com uzantılı hesaplar giriş yapabilir.',
         code: 'DOMAIN_NOT_ALLOWED',
         statusCode: 403,
+        messageKey: 'err_domain_not_allowed',
       );
     }
     final response = await client.post(

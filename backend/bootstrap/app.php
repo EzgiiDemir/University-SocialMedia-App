@@ -31,7 +31,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // requires for staging/production, so nothing new to configure.
         // The middleware's own shouldSpecifyTrustedHosts() already skips
         // local dev and phpunit, so this is always safe to enable.
-        $middleware->trustHosts();
+        // config('app.trusted_hosts') adds exact sibling names such as the
+        // admin host; it is read per request so a cached config applies.
+        $middleware->trustHosts(at: fn () => array_map(
+            fn (string $host) => '^'.preg_quote($host).'$',
+            array_values(array_filter(array_map('trim', explode(',', (string) config('app.trusted_hosts'))))),
+        ));
 
         // Reverse proxy header trust (P3-7 §13): OFF by default (no
         // TRUSTED_PROXIES set) so a bare `php artisan serve` never trusts

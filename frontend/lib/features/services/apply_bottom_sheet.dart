@@ -8,17 +8,13 @@ import 'package:arucad_campus_prototype/core/models/staff_application.dart';
 import 'package:arucad_campus_prototype/core/network/api_client.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 class ApplyChoice {
   final String id;
   final String label;
   const ApplyChoice({required this.id, required this.label});
 }
-
-const _completeByEmailMessage =
-    'Başvurunuz ilgili departman başkanına iletilmiştir. Katılımınızı '
-    'tamamlamak için e-posta adresinize gönderilen katılım formunu '
-    'doldurmanız gerekmektedir.';
 
 String _applyTargetId(String targetType, String targetId) {
   if (targetType == 'help' || targetType == 'service') {
@@ -36,11 +32,11 @@ bool _sameTarget(ParticipationApplication a, String targetType, String targetId)
   return false;
 }
 
-String _errorText(ApiClientException e) => switch (e.code) {
-      'TARGET_NOT_FOUND' => 'Bu kayıt henüz sistemde yok. Keşfet’i yenileyip tekrar dene.',
-      'ALREADY_APPLIED' => 'Bu hedef için açık bir başvurunuz var.',
-      'ALREADY_APPROVED' => 'Bu hedef için zaten onaylandınız.',
-      'ALREADY_MEMBER' => 'Bu kulübün üyesisiniz.',
+String _errorText(AppStrings strings, ApiClientException e) => switch (e.code) {
+      'TARGET_NOT_FOUND' => strings.t('apply_err_target_missing'),
+      'ALREADY_APPLIED' => strings.t('apply_err_already_applied'),
+      'ALREADY_APPROVED' => strings.t('apply_err_already_approved'),
+      'ALREADY_MEMBER' => strings.t('apply_err_already_member'),
       _ => e.message,
     };
 
@@ -81,7 +77,7 @@ Future<bool> showApplyBottomSheet(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Nasıl katılmak istiyorsun?',
+              Text(AppLocale.of(context).t('apply_how'),
                   style: Theme.of(ctx)
                       .textTheme
                       .titleMedium
@@ -97,7 +93,7 @@ Future<bool> showApplyBottomSheet(
                 ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Vazgeç'),
+                child: Text(AppLocale.of(context).t('common_cancel')),
               ),
             ],
           ),
@@ -109,6 +105,7 @@ Future<bool> showApplyBottomSheet(
     formPayload = {extraChoicePayloadKey: picked};
   }
 
+  final strings = AppLocale.of(context);
   unawaited(showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -136,47 +133,48 @@ Future<bool> showApplyBottomSheet(
       );
       icon = Icons.check_circle;
       iconColor = ArucadColors.success;
-      title = 'Başvurunuz Alındı ✓';
-      message = _completeByEmailMessage;
+      title = strings.t('apply_title_received');
+      message = strings.t('apply_sent_email');
       joined = created.countsAsJoined;
     } else if (current.isApproved) {
       icon = Icons.verified_outlined;
       iconColor = ArucadColors.success;
-      title = 'Zaten Katılımcısınız';
-      message = '"$targetLabel" için başvurunuz daha önce onaylandı.';
+      title = strings.t('apply_title_member');
+      message = strings.t('apply_msg_approved', {'label': targetLabel});
       joined = true;
     } else if (current.needsRevision) {
       icon = Icons.edit_note_outlined;
       iconColor = ArucadColors.warning;
-      title = 'Revizyon Bekleniyor';
-      message = 'Başvurunuzda revizyon isteniyor — e-postanıza gönderilen '
-          'formu güncelleyip tekrar gönderin.'
-          '${(current.reviewNote ?? '').isEmpty ? '' : '\n\n"${current.reviewNote}"'}';
+      title = strings.t('apply_title_revision');
+      message = strings.t('apply_msg_revision') +
+          ((current.reviewNote ?? '').isEmpty ? '' : '\n\n"${current.reviewNote}"');
       joined = false;
     } else if (current.status == ParticipationApplication.statusDetailFormPending) {
       icon = Icons.mark_email_unread_outlined;
       iconColor = ArucadColors.primary;
-      title = 'Başvurunuz Alındı ✓';
-      message = _completeByEmailMessage;
+      title = strings.t('apply_title_received');
+      message = strings.t('apply_sent_email');
       joined = true;
     } else {
       icon = Icons.hourglass_top_outlined;
       iconColor = ArucadColors.primary;
-      title = 'Başvurunuz İnceleniyor';
-      message = '"$targetLabel" için başvurunuz ${current.responsibleStaffName ?? 'ilgili birim'} '
-          'tarafından inceleniyor. Karar uygulama bildirimi ve e-posta ile gelecek.';
+      title = strings.t('apply_title_review');
+      message = strings.t('apply_msg_review', {
+        'label': targetLabel,
+        'reviewer': current.responsibleStaffName ?? strings.t('apply_reviewer_default'),
+      });
       joined = true;
     }
   } on ApiClientException catch (e) {
     icon = Icons.error_outline;
     iconColor = ArucadColors.danger;
-    title = 'Başvuru Gönderilemedi';
-    message = _errorText(e);
+    title = strings.t('apply_title_failed');
+    message = _errorText(strings, e);
   } catch (_) {
     icon = Icons.error_outline;
     iconColor = ArucadColors.danger;
-    title = 'Başvuru Gönderilemedi';
-    message = 'Bir şeyler ters gitti. Lütfen tekrar dene.';
+    title = strings.t('apply_title_failed');
+    message = strings.t('apply_msg_failed');
   }
 
   if (!context.mounted) return joined;
@@ -190,12 +188,12 @@ Future<bool> showApplyBottomSheet(
       content: Text(message, textAlign: TextAlign.center, style: const TextStyle(height: 1.4)),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
-        FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Tamam')),
+        FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppLocale.of(context).t('common_ok'))),
         if (externalUrl != null && externalUrl.isNotEmpty)
           OutlinedButton.icon(
             onPressed: () => launchUrl(Uri.parse(externalUrl)),
             icon: const Icon(Icons.open_in_new, size: 16),
-            label: const Text('İlana Git'),
+            label: Text(AppLocale.of(context).t('apply_go_listing')),
           ),
       ],
     ),

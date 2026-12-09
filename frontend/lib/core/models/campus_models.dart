@@ -812,6 +812,7 @@ class CampusStory {
   final String id;
   final String authorId;
   final String authorName;
+  final String? authorAvatarUrl;
   final String? text;
   final Uint8List? imageBytes;
   final String? imageUrl;
@@ -828,6 +829,7 @@ class CampusStory {
     required this.id,
     required this.authorId,
     required this.authorName,
+    this.authorAvatarUrl,
     this.text,
     this.imageBytes,
     this.imageUrl,
@@ -845,6 +847,7 @@ class CampusStory {
         id: id,
         authorId: authorId,
         authorName: authorName,
+        authorAvatarUrl: authorAvatarUrl,
         text: text,
         imageBytes: imageBytes,
         imageUrl: imageUrl,

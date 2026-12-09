@@ -486,14 +486,15 @@ class _ToolTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocale.of(context);
     final tabs = <(_StoryTool, IconData, String)>[
       if (showStyleTools) ...[
-        (_StoryTool.palette, Icons.palette_outlined, 'Palet'),
-        (_StoryTool.gradient, Icons.gradient, 'Gradient'),
-        (_StoryTool.textColor, Icons.format_color_text, 'Yazı'),
-        (_StoryTool.font, Icons.font_download_outlined, 'Font'),
+        (_StoryTool.palette, Icons.palette_outlined, strings.t('story_tool_palette')),
+        (_StoryTool.gradient, Icons.gradient, strings.t('story_tool_gradient')),
+        (_StoryTool.textColor, Icons.format_color_text, strings.t('story_tool_text')),
+        (_StoryTool.font, Icons.font_download_outlined, strings.t('story_tool_font')),
       ],
-      (_StoryTool.people, Icons.person_add_alt_1_outlined, 'Kişi'),
+      (_StoryTool.people, Icons.person_add_alt_1_outlined, strings.t('story_tool_people')),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -676,8 +677,8 @@ class _PeoplePanel extends StatelessWidget {
         TextField(
           controller: queryController,
           onChanged: (_) => onQueryChanged(),
-          decoration: const InputDecoration(
-            hintText: 'Kişi ara…',
+          decoration: InputDecoration(
+            hintText: AppLocale.of(context).t('story_tag_search'),
             prefixIcon: Icon(Icons.search, size: 18),
             isDense: true,
           ),
@@ -689,7 +690,7 @@ class _PeoplePanel extends StatelessWidget {
             child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else if (people.isEmpty)
-          const Text('Etiketlenecek kişi bulunamadı.',
+          Text(AppLocale.of(context).t('story_tag_empty'),
               style: TextStyle(color: ArucadColors.muted, fontSize: 13))
         else
           ConstrainedBox(

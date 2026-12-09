@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// Real webcam capture for the web build.
 ///
@@ -104,23 +105,19 @@ class _WebCameraDialogState extends State<_WebCameraDialog> {
   String _explain(Object e) {
     final text = e.toString();
     if (!web.window.isSecureContext) {
-      return 'Tarayıcı, güvenli olmayan bir bağlantıda kameraya izin vermiyor. '
-          'Kamerayı kullanmak için siteyi https:// üzerinden veya localhost '
-          'adresinden aç. Şimdilik galeriden fotoğraf seçebilirsin.';
+      return AppLocale.of(context).t('camera_insecure');
     }
     if (text.contains('NotAllowedError') || text.contains('Permission')) {
-      return 'Kamera izni verilmedi. Tarayıcının adres çubuğundaki kamera '
-          'simgesinden izin verip tekrar dene.';
+      return AppLocale.of(context).t('camera_denied');
     }
     if (text.contains('NotFoundError') || text.contains('DevicesNotFound')) {
-      return 'Bu cihazda kamera bulunamadı.';
+      return AppLocale.of(context).t('camera_not_found');
     }
     if (text.contains('NotReadableError')) {
-      return 'Kamera başka bir uygulama tarafından kullanılıyor olabilir. '
-          'Diğer uygulamaları kapatıp tekrar dene.';
+      return AppLocale.of(context).t('camera_busy');
     }
 
-    return 'Kamera açılamadı: $text';
+    return AppLocale.of(context).t('camera_failed');
   }
 
   void _stopTracks(web.MediaStream stream) {
@@ -175,8 +172,8 @@ class _WebCameraDialogState extends State<_WebCameraDialog> {
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 8, 8),
             child: Row(children: [
-              const Expanded(
-                child: Text('Kameradan çek',
+              Expanded(
+                child: Text(AppLocale.of(context).t('photo_camera'),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               ),
               IconButton(
@@ -215,7 +212,7 @@ class _WebCameraDialogState extends State<_WebCameraDialog> {
                 child: FilledButton.icon(
                   onPressed: () => Navigator.pop(context, _grabFrame()),
                   icon: const Icon(Icons.camera_alt_outlined),
-                  label: const Text('Fotoğrafı çek'),
+                  label: Text(AppLocale.of(context).t('camera_capture')),
                 ),
               ),
             ),

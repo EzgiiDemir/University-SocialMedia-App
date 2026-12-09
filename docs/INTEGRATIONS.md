@@ -147,3 +147,20 @@ by the existing authorization and leakage tests the day it lands.
 
 Do not add an entry for something that is not implemented. A status chip for a
 provider no code talks to means nothing.
+
+## Giriş yöntemleri: Microsoft Entra ve Active Directory
+
+İkisi de **Admin → Entegrasyonlar** sayfasında bağımsız Etkinleştir/Devre dışı bırak
+düğmelerine sahiptir. Düğme sunucu tarafında zorlanır (istemciyi gizlemek yetmez):
+devre dışı Entra `403 ENTRA_DISABLED`, devre dışı AD ise parola girişini
+`403 PASSWORD_LOGIN_DISABLED` ile reddeder.
+
+- Son kullanılabilir giriş yöntemi kapatılamaz; yapılandırılmamış yöntem açılamaz.
+- Açık ama eksik yapılandırılmış AD kapalı başarısız olur (`503`), yerel parolaya düşmez.
+- AD parolaları yalnızca bind sırasında kullanılır; saklanmaz, loglanmaz. Servis hesabı
+  parolası yazma-only ve şifreli saklanır.
+- Üretimde düz LDAP reddedilir: StartTLS (389) veya LDAPS (636). Kurum içi CA kullanılıyorsa
+  CA sertifikası container'a konmalı ve `LDAPTLS_CACERT` ile gösterilmelidir.
+- `/auth/session` ayrıca `throttle:login` ile sınırlıdır (IP başına 10/dk, IP+hesap başına 5/dk)
+  ki AD hesap kilitleme/parola püskürtme saldırısı yapılamasın.
+- Önerilen açılış sırası: ayarları kaydet → **Test** → AD'yi etkinleştir.

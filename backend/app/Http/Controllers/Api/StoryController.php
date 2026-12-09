@@ -25,6 +25,7 @@ class StoryController extends Controller
             'id' => $s->id,
             'authorId' => (string) $s->author_id,
             'authorName' => $s->author_name,
+            'authorAvatarUrl' => MediaPublicUrl::rewrite($s->user?->avatar_url),
             'text' => $s->text,
             'imageUrl' => MediaPublicUrl::rewrite($s->image_url),
             'mediaMimeType' => $s->media_mime_type,
@@ -47,18 +48,9 @@ class StoryController extends Controller
     public function index(): JsonResponse
     {
         $me = $this->currentUser();
-        $cutoff = now()->subDay();
-        $stories = Story::where('created_at', '>=', $cutoff);
-        SocialAudience::constrainStories($stories, $me);
-        $stories = $stories
-            ->where(function ($q) use ($me) {
-                $q->where('author_id', $me->id)
-                    ->orWhereDoesntHave('user', fn ($u) => $u->where('is_private_profile', true))
-                    ->orWhereHas('user', function ($u) use ($me) {
-                        $u->where('is_private_profile', true)
-                            ->whereHas('followers', fn ($f) => $f->where('users.id', $me->id));
-                    });
-            })
+        $stories = Story::query()
+            ->visibleTo($me)
+            ->with('user:id,avatar_url')
             ->withCount('views')
             ->orderByDesc('created_at')
             ->get();

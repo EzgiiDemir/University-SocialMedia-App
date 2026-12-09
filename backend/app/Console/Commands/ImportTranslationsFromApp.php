@@ -17,12 +17,16 @@ use Illuminate\Support\Facades\DB;
  * copy of them rather than empty — otherwise the first publish would have
  * to retype the entire app.
  *
- * Idempotent: a key that already exists keeps its published value and is
- * not overwritten. Running this twice is safe, and running it after adding
- * keys to the Dart file imports only the new ones.
+ * Idempotent: a value published from the panel is never overwritten, and a
+ * value this command published itself is refreshed when the Dart wording
+ * changes. Running this twice is safe, and running it after editing the
+ * Dart file brings new and changed strings in.
  */
 class ImportTranslationsFromApp extends Command
 {
+    /** Marks a value as written by this command rather than by a person. */
+    private const ACTOR = 'translations:import';
+
     protected $signature = 'translations:import
                             {--path= : app_strings.dart (defaults to the sibling frontend)}
                             {--publish : Publish imported values immediately}
@@ -86,7 +90,12 @@ class ImportTranslationsFromApp extends Command
                     // Never clobber something a human has already published
                     // from the panel — the Dart file stops being the source
                     // of truth the moment somebody edits a string here.
-                    if (filled($row->published)) {
+                    //
+                    // A value this command published itself and nobody has
+                    // touched since still follows the Dart file. Skipping
+                    // those too is what left every string the first parser
+                    // had cut off mid-sentence live and unrepairable.
+                    if (filled($row->published) && ! $this->stillImported($row, $value)) {
                         continue;
                     }
 
@@ -95,7 +104,7 @@ class ImportTranslationsFromApp extends Command
                     if ($this->option('publish')) {
                         $row->published = $value;
                         $row->published_at = now();
-                        $row->updated_by = 'translations:import';
+                        $row->updated_by = self::ACTOR;
                     }
 
                     $row->save();
@@ -111,6 +120,17 @@ class ImportTranslationsFromApp extends Command
             $this->option('publish') ? ' Published.' : ' Left as drafts.'));
 
         return self::SUCCESS;
+    }
+
+    /**
+     * A published value that this command wrote, that differs from the
+     * source, and that has no pending human draft — safe to refresh.
+     */
+    private function stillImported(Translation $row, string $value): bool
+    {
+        return $row->updated_by === self::ACTOR
+            && $row->draft === $row->published
+            && $row->published !== $value;
     }
 
     /** The screen a key belongs to, from its prefix. */

@@ -30,11 +30,11 @@ class _KindFilter {
 
 class _CareerHubScreenState extends State<CareerHubScreen> {
   static const _kindFilters = [
-    _KindFilter(null, 'Tümü'),
-    _KindFilter('internship', 'Staj'),
-    _KindFilter('job', 'İş'),
-    _KindFilter('event', 'Etkinlik'),
-    _KindFilter('resource', 'Kaynak'),
+    _KindFilter(null, 'category_all'),
+    _KindFilter('internship', 'career_kind_internship'),
+    _KindFilter('job', 'career_kind_job'),
+    _KindFilter('event', 'career_kind_event'),
+    _KindFilter('resource', 'career_kind_resource'),
   ];
 
   CampusService? _service;
@@ -71,7 +71,7 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
 
   String _kindLabel(String kind) {
     for (final f in _kindFilters) {
-      if (f.kind == kind) return f.label;
+      if (f.kind == kind) return AppLocale.of(context).t(f.label);
     }
     return kind;
   }
@@ -98,15 +98,15 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
-                child: Text('Kategori',
+                child: Text(AppLocale.of(context).t('ca_category'),
                     style:
                         TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               ),
               for (final f in _kindFilters)
                 ListTile(
-                  title: Text(f.label,
+                  title: Text(AppLocale.of(context).t(f.label),
                       style: TextStyle(
                           fontWeight: _kindFilter == f.kind
                               ? FontWeight.w800
@@ -171,14 +171,14 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Kariyer Profilim'),
+          title: Text(AppLocale.of(context).t('career_my_profile')),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 TextField(
                     controller: occupationC,
-                    decoration: const InputDecoration(labelText: 'Meslek')),
+                    decoration: InputDecoration(labelText: AppLocale.of(context).t('career_profession'))),
                 const SizedBox(height: 10),
                 TextField(
                     controller: expertiseC,
@@ -189,8 +189,11 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     profile?.hasCv == true
-                        ? 'CV: ${profile!.cvFileName ?? 'yüklendi'}'
-                        : 'Henüz CV yok',
+                        ? AppLocale.of(context).t('career_cv_named', {
+                            'name': profile!.cvFileName ??
+                                AppLocale.of(context).t('career_cv_uploaded')
+                          })
+                        : AppLocale.of(context).t('career_no_cv'),
                     style: const TextStyle(fontSize: 13),
                   ),
                 ),
@@ -220,7 +223,8 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                                 setDialogState(() => saving = false);
                               }
                             },
-                      child: Text(profile?.hasCv == true ? 'CV değiştir' : 'CV Yükle'),
+                      child: Text(AppLocale.of(context).t(
+                          profile?.hasCv == true ? 'career_cv_change' : 'career_cv_upload')),
                     ),
                   ),
                   if (profile?.hasCv == true) ...[
@@ -231,6 +235,8 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                           ? null
                           : () async {
                               final messenger = ScaffoldMessenger.of(context);
+                              final failed =
+                                  AppLocale.of(context).t('career_cv_open_failed');
                               try {
                                 final bytes =
                                     await widget.repository.downloadOwnCareerCv();
@@ -239,15 +245,15 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                                   bytes: bytes,
                                   fileName: profile?.cvFileName ?? 'cv.pdf',
                                 );
-                              } catch (e) {
+                              } catch (_) {
                                 messenger.showSnackBar(
-                                    SnackBar(content: Text('CV açılamadı: $e')));
+                                    SnackBar(content: Text(failed)));
                               }
                             },
                       icon: const Icon(Icons.visibility_outlined),
                     ),
                     IconButton(
-                      tooltip: 'CV sil',
+                      tooltip: AppLocale.of(context).t('career_cv_delete'),
                       onPressed: saving
                           ? null
                           : () async {
@@ -315,7 +321,7 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Kariyer Ofisi',
+        title: Text(AppLocale.of(context).t('career_office'),
             style: Theme.of(context).textTheme.titleLarge),
         leading: const CampusBackButton(),
       ),
@@ -333,7 +339,7 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                   const SizedBox(height: 6),
                   Text(
                       service?.description ??
-                          'İş/staj fırsatları, kariyer etkinlikleri ve bireysel danışmanlık.',
+                          AppLocale.of(context).t('career_office_default'),
                       style: TextStyle(
                           color: ArucadColors.muted, fontSize: 13)),
                   const SizedBox(height: 16),
@@ -365,10 +371,13 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                         if (_profile?.expertise?.isNotEmpty == true)
                           _profile!.expertise!,
                         if (_profile?.lookingForInternships == true)
-                          'Staj arıyor',
-                        if (_profile?.lookingForJobs == true) 'İş arıyor',
-                        if (_profile?.hasCv == true) 'CV yüklendi',
-                      ].join(' · ').ifEmpty('Meslek, uzmanlık ve CV ekle'),
+                          AppLocale.of(context).t('career_seeking_internship'),
+                        if (_profile?.lookingForJobs == true)
+                          AppLocale.of(context).t('career_seeking_job'),
+                        if (_profile?.hasCv == true)
+                          AppLocale.of(context).t('career_cv_ready'),
+                      ].join(' · ').ifEmpty(
+                          AppLocale.of(context).t('career_profile_empty')),
                           style: const TextStyle(color: ArucadColors.muted)),
                       trailing: Icon(Icons.edit_outlined,
                           color: ArucadColors.primary),
@@ -415,7 +424,7 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                       ),
                       SizedBox(width: 4),
                       IconButton(
-                        tooltip: 'Filtrele',
+                        tooltip: AppLocale.of(context).t('common_filter'),
                         onPressed: _openKindFilter,
                         icon: Badge(
                           isLabelVisible: _kindFilter != null,
@@ -476,7 +485,6 @@ class _CareerHubScreenState extends State<CareerHubScreen> {
                     LoadMoreButton(
                       shown: shown,
                       total: filtered.length,
-                      itemLabel: 'fırsat',
                       onTap: () => setState(() => _visible += kPageSize),
                     ),
                   ],

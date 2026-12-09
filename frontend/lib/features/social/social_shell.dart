@@ -262,12 +262,13 @@ class _NavDrawer extends StatelessWidget {
 class _MenuButton extends StatelessWidget {
   final VoidCallback onTap;
   final IconData icon;
-  final String tooltip;
+  /// Defaults to the translated Menu label.
+  final String? tooltip;
   final int badgeCount;
   const _MenuButton({
     required this.onTap,
     this.icon = Icons.menu,
-    this.tooltip = 'Menü',
+    this.tooltip,
     this.badgeCount = 0,
   });
 
@@ -275,7 +276,7 @@ class _MenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onTap,
-      tooltip: tooltip,
+      tooltip: tooltip ?? AppLocale.of(context).t('pr_menu'),
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
       style: IconButton.styleFrom(

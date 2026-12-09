@@ -28,7 +28,7 @@ Each top-level folder has its own README with exact commands:
 cd backend
 composer install
 php artisan migrate:fresh --seed
-composer serve            # NOT `php artisan serve` — see below
+php artisan dev           # the whole local stack in one terminal — see below
 
 # Frontend — local debug defaults to REST → http://localhost:4000/api/v1
 cd frontend
@@ -37,6 +37,23 @@ flutter run -d chrome
 # Offline mock only if you explicitly want it:
 # flutter run -d chrome --dart-define=USE_REST_API=false
 ```
+
+### `php artisan dev` starts everything
+
+One command, one terminal, restarted automatically if a process crashes
+(Ctrl+C stops all of them):
+
+| Process | What breaks without it |
+| --- | --- |
+| API on :4000 (`composer serve`'s OPcache server) | everything |
+| queue worker | notifications, e-mail, on-demand knowledge refresh |
+| Reverb on :8091 | realtime; and each post, comment and like waited ~2 s on a refused connection |
+| scheduler (`schedule:work`) | knowledge crawl, story expiry, directory sync |
+| classifier on :8801 | photo uploads fail closed, AICAD falls back to keyword search |
+
+The classifier needs its virtualenv once (`image-moderation-service/README.md`);
+without it the other four still start. Ollama runs separately.
+`composer serve` alone still works when only the API is wanted.
 
 ### Use `composer serve`, not `php artisan serve`
 

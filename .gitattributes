@@ -1,0 +1,6 @@
+# Files run by bash or installed verbatim on the Linux server keep LF endings
+# even in a Windows checkout (core.autocrlf=true); a trailing \r breaks bash,
+# cron and systemd.
+*.sh text eol=lf
+deploy/systemd/* text eol=lf
+deploy/nginx/** text eol=lf

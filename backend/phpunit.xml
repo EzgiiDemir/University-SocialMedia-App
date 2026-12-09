@@ -89,6 +89,10 @@
              covers; a test needing it off sets the config in-test. -->
         <env name="MODERATION_ENFORCEMENT_ENABLED" value="true" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- The AICAD answer path under test is the default one; a developer
+             trying SupportedFacts locally must not change what the suite
+             asserts. Tests that need a mode set it themselves. -->
+        <env name="AICAD_SUPPORTED_FACT_GENERATION_ENABLED" value="off" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

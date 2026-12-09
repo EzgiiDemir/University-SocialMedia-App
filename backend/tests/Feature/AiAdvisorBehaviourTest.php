@@ -120,7 +120,8 @@ class AiAdvisorBehaviourTest extends TestCase
             'choices' => [['message' => ['content' => 'ok']]],
         ], 200)]);
 
-        $this->postJson('/api/v1/ai/query', ['prompt' => 'Merhaba'])->assertOk();
+        // A real question: a bare greeting no longer reaches the model.
+        $this->postJson('/api/v1/ai/query', ['prompt' => 'Bana hangi bölüm uygun?'])->assertOk();
 
         Http::assertSent(fn ($request) => ($request->data()['reasoning_format'] ?? null) === 'hidden');
     }
@@ -298,7 +299,8 @@ class AiAdvisorBehaviourTest extends TestCase
             'choices' => [['message' => ['content' => 'ok']]],
         ], 200)]);
 
-        $this->postJson('/api/v1/ai/query', ['prompt' => 'Merhaba'])->assertOk();
+        // A real question: a bare greeting no longer reaches the model.
+        $this->postJson('/api/v1/ai/query', ['prompt' => 'Bana hangi bölüm uygun?'])->assertOk();
 
         Http::assertSent(function ($request) {
             $system = $request->data()['messages'][0]['content'];

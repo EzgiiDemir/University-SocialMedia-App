@@ -10,6 +10,7 @@ import 'package:arucad_campus_prototype/core/models/geo_point.dart';
 import 'package:arucad_campus_prototype/core/network/media_url.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/features/map/activity_point.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// Official OpenFreeMap vector style. The temporary 256 px raster fallback
 /// became visibly soft on high-density phones and hid pedestrian/building
@@ -762,14 +763,8 @@ class _CampusMapViewState extends State<CampusMapView>
                 child: Center(
                   child: Text(
                     label.marker.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Color(0xFF242424),
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: _placeLabelStyle,
                   ),
                 ),
               ),
@@ -913,17 +908,28 @@ class _CampusMapViewState extends State<CampusMapView>
       occupied.add(Rect.fromCenter(center: user, width: 42, height: 42));
     }
     final next = <_MapPlaceLabelOverlay>[];
+    final textScaler = MediaQuery.textScalerOf(context);
 
     for (var i = 0; i < markers.length; i++) {
       final marker = markers[i];
       final center = Offset(points[i].x.toDouble(), points[i].y.toDouble());
-      final width = (marker.label.runes.length * 6.2).clamp(48.0, 132.0);
+      // Measured, and allowed to wrap: a fixed one-line box cut long
+      // names ("Arkin Rodin Collection …"), and a student has to be able to
+      // read which building a marker is.
+      final painter = TextPainter(
+        text: TextSpan(text: marker.label, style: _placeLabelStyle),
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+        textScaler: textScaler,
+      )..layout(maxWidth: _placeLabelMaxTextWidth);
+      final width = (painter.width + 12).clamp(48.0, _placeLabelMaxTextWidth + 12);
       final rect = Rect.fromLTWH(
         (center.dx - width / 2).clamp(4.0, size.width - width - 4),
         center.dy + 9,
         width,
-        20,
+        painter.height + 7,
       );
+      painter.dispose();
       if (rect.bottom > size.height - 4 ||
           occupied.any((other) => other.inflate(3).overlaps(rect))) {
         continue;
@@ -942,6 +948,18 @@ class _CampusMapViewState extends State<CampusMapView>
     return 6 + (closeRadius - 6) * eased;
   }
 }
+
+// The font is named, not inherited: the label box is measured with a
+// TextPainter, which does not see the app's DefaultTextStyle, and a box sized
+// for the fallback font clipped the wrapped Montserrat line.
+const _placeLabelStyle = TextStyle(
+  fontFamily: ArucadFonts.montserrat,
+  color: Color(0xFF242424),
+  fontSize: 9.5,
+  fontWeight: FontWeight.w700,
+  height: 1.15,
+);
+const _placeLabelMaxTextWidth = 128.0;
 
 class _MapPlaceLabelOverlay {
   final CampusMapMarker marker;
@@ -979,7 +997,9 @@ class _UserLocationAvatar extends StatelessWidget {
 
     return Semantics(
       image: true,
-      label: name.trim().isEmpty ? 'Canlı konumum' : '$name canlı konumu',
+      label: name.trim().isEmpty
+          ? AppLocale.of(context).t('map_my_location')
+          : AppLocale.of(context).t('map_user_location', {'name': name}),
       child: Container(
         width: 32,
         height: 32,

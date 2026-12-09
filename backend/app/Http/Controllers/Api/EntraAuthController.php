@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\Concerns\ApiResponds;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ActiveDirectoryAuthenticator;
+use App\Services\AuthMethodPolicy;
 use App\Services\EntraIdTokenVerifier;
 use App\Services\EntraTokenException;
 use Illuminate\Http\JsonResponse;
@@ -15,20 +17,35 @@ class EntraAuthController extends Controller
 {
     use ApiResponds;
 
-    public function config(EntraIdTokenVerifier $verifier): JsonResponse
+    public function config(
+        EntraIdTokenVerifier $verifier,
+        AuthMethodPolicy $policy,
+        ActiveDirectoryAuthenticator $activeDirectory,
+    ): JsonResponse
     {
-        $configured = $verifier->configured();
+        $enabled = $policy->entraEnabled();
+        $configured = $enabled && $verifier->configured();
 
         return $this->ok([
+            'enabled' => $enabled,
             'configured' => $configured,
             'tenantId' => $configured ? $verifier->tenantId() : '',
             'clientId' => $configured ? $verifier->clientId() : '',
             'redirectUri' => $configured ? $verifier->redirectUri() : '',
+            'passwordEnabled' => $policy->passwordFormEnabled($activeDirectory),
         ]);
     }
 
-    public function session(Request $request, EntraIdTokenVerifier $verifier): JsonResponse
+    public function session(
+        Request $request,
+        EntraIdTokenVerifier $verifier,
+        AuthMethodPolicy $policy,
+    ): JsonResponse
     {
+        if (! $policy->entraEnabled()) {
+            return $this->fail(403, 'ENTRA_DISABLED', 'Microsoft Entra sign-in is disabled by the administrator.');
+        }
+
         if (! $verifier->configured()) {
             return $this->fail(
                 501,

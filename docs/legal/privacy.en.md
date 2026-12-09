@@ -85,6 +85,6 @@ For privacy questions or requests, contact:
 
 **Email:** [privacy@arucad.edu.tr]
 
-**Address:** [University address]
+**Address:** Şair Nedim Sokak No:11, Kyrenia (via Mersin 10, Turkey), North Cyprus
 
-**Data controller:** [Legal institution name]
+**Data controller:** Arkın Yaratıcı Sanatlar ve Tasarım Üniversitesi (Arkin University of Creative Arts and Design, ARUCAD)

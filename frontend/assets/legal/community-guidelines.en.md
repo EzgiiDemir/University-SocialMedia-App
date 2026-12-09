@@ -61,7 +61,7 @@ Enforcement decisions may consider the context, severity, frequency, and potenti
 
 ## 8. Appeals
 
-If action is taken against your content or account, you may request a review through [appeal method or email]. Submitting an appeal does not guarantee that the decision will be changed.
+If action is taken against your content or account, you may request a review using the **Appeal this decision** option on the decision notice in the app, or by emailing support@arucad.edu.tr. Submitting an appeal does not guarantee that the decision will be changed.
 
 ## 9. Updates
 
@@ -71,8 +71,8 @@ These guidelines may be updated to reflect changes to the app, community needs, 
 
 To report a safety concern or ask about these guidelines:
 
-**Email:** [support@arucad.edu.tr]
+**Email:** support@arucad.edu.tr
 
-**Reporting page:** [Link]
+**Reporting:** the **Report** option on every post, comment, story and profile in the app
 
 **University unit:** [Responsible department]

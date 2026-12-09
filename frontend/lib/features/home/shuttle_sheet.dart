@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:arucad_campus_prototype/core/config/shuttle_config.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 Future<void> showShuttleSheet(BuildContext context,
     {required CampusRepository repository}) {
@@ -48,8 +49,8 @@ class _ShuttleSheetState extends State<ShuttleSheet> {
             const Icon(Icons.directions_bus_filled_outlined,
                 color: ArucadColors.primary),
             const SizedBox(width: 10),
-            const Expanded(
-                child: Text('Servis Güzergâhları',
+            Expanded(
+                child: Text(AppLocale.of(context).t('shuttle_title'),
                     style:
                         TextStyle(fontWeight: FontWeight.w900, fontSize: 18))),
             IconButton(
@@ -68,17 +69,17 @@ class _ShuttleSheetState extends State<ShuttleSheet> {
                   );
                 }
                 if (snap.hasError) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Text('Servis güzergâhları yüklenemedi.',
+                    child: Text(AppLocale.of(context).t('shuttle_load_failed'),
                         style: TextStyle(color: ArucadColors.muted)),
                   );
                 }
                 final routes = snap.data ?? const [];
                 if (routes.isEmpty) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Text('Henüz servis hattı eklenmedi.',
+                    child: Text(AppLocale.of(context).t('shuttle_empty'),
                         style: TextStyle(color: ArucadColors.muted)),
                   );
                 }

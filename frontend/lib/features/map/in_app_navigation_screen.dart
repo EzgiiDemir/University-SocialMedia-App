@@ -458,7 +458,7 @@ class _InAppNavigationScreenState extends State<InAppNavigationScreen> {
                       fontSize: 20,
                       color: scheme.onSurface)),
               const SizedBox(height: 4),
-              Text(normalizeCategory(place.category),
+              Text(localizedPlaceCategory(AppLocale.of(context), place.category),
                   style: TextStyle(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w700)),

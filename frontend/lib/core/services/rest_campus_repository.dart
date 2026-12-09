@@ -63,6 +63,11 @@ class RestCampusRepository implements CampusRepository {
   /// AI_HISTORY_TURNS default; the server re-applies its own cap.
   static const _askHistoryTurns = 12;
 
+  /// The assistant runs retrieval plus a model; a long answer on the local
+  /// GPU takes 15–20 s. The default 20 s timeout cut those off and reported
+  /// a network problem to a student whose connection was fine.
+  static const _askTimeout = Duration(seconds: 120);
+
   String? lastAskConversationId;
 
   /// Sources the backend used for the most recent [askGuide] answer.
@@ -478,6 +483,7 @@ class RestCampusRepository implements CampusRepository {
         id: map['id'] as String,
         authorId: '${map['authorId'] ?? ''}',
         authorName: map['authorName'] as String,
+        authorAvatarUrl: MediaUrl.resolve(map['authorAvatarUrl'] as String?),
         text: map['text'] as String?,
         imageUrl: MediaUrl.resolve(map['imageUrl'] as String?),
         // Real bug fix: never read despite the backend always storing it —
@@ -848,7 +854,7 @@ class RestCampusRepository implements CampusRepository {
   Future<String> askGuide(String prompt,
       {List<({bool fromUser, String text})> history = const [],
       String? conversationId}) async {
-    final response = await client.post('/ai/query', body: {
+    final response = await client.post('/ai/query', timeout: _askTimeout, body: {
       'prompt': prompt,
       if (conversationId != null && conversationId.startsWith('ask-'))
         'conversationId': conversationId,
@@ -2099,11 +2105,12 @@ class RestCampusRepository implements CampusRepository {
   }
 
   @override
-  Future<ChatMessage> sendChatMessage(String peer, String text) async {
+  Future<ChatMessage> sendChatMessage(String peer, String text,
+      {String? storyId}) async {
     assertTextAllowed(text);
     final encoded = Uri.encodeComponent(peer);
-    final response =
-        await _postModerated('/chat/$encoded/messages', body: {'text': text});
+    final response = await _postModerated('/chat/$encoded/messages',
+        body: {'text': text, if (storyId != null) 'storyId': storyId});
     return ChatMessage.fromJson(response['data'] as Map<String, dynamic>);
   }
 

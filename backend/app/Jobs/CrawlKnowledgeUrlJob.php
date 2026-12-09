@@ -12,8 +12,9 @@ use Throwable;
 
 /**
  * "Crawl now" for one URL from the admin panel (AICAD → Knowledge sources or
- * Crawled pages). Queued because a fetch, PDF extraction and embedding can
- * take longer than a web request should.
+ * Crawled pages), and the on-demand refresh a student's question triggers
+ * (KnowledgeBase::refreshFor). Queued because a fetch, PDF extraction and
+ * embedding can take longer than a web request should.
  *
  * Goes through SiteKnowledgeCrawler::refreshUrl, so the allow-list, the
  * public-IP check and the indexer all apply exactly as in the scheduled
@@ -28,15 +29,21 @@ class CrawlKnowledgeUrlJob implements ShouldQueue
 
     public int $timeout = 180;
 
+    /**
+     * @param  bool  $force  re-fetch even if the stored copy is recent. True
+     *                       for an operator's "crawl now"; false for the
+     *                       on-demand refresh, which skips a fresh page.
+     */
     public function __construct(
         public readonly string $url,
         public readonly ?int $sourceId = null,
+        public readonly bool $force = true,
     ) {}
 
     public function handle(SiteKnowledgeCrawler $crawler): void
     {
         try {
-            $ok = $crawler->refreshUrl($this->url, true);
+            $ok = $crawler->refreshUrl($this->url, $this->force);
             $document = KnowledgeDocument::query()
                 ->find(KnowledgeDocument::idForUrl($crawler->normalize($this->url)));
             $error = $ok ? null : ($document?->last_error

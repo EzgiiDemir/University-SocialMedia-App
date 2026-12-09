@@ -317,7 +317,6 @@ class _NeedHelpScreenState extends State<NeedHelpScreen> {
                             return LoadMoreButton(
                               shown: shown,
                               total: filtered.length,
-                              itemLabel: 'hizmet',
                               onTap: () =>
                                   setState(() => _visible += kPageSize),
                             );

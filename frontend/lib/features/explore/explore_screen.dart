@@ -629,7 +629,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             shown:
                                 _visibleEvents.clamp(0, _upcomingEvents.length),
                             total: _upcomingEvents.length,
-                            itemLabel: strings.t('home_event_item'),
                             showCompleteLabel: false,
                             onTap: () =>
                                 setState(() => _visibleEvents += kPageSize),

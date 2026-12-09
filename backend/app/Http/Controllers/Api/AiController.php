@@ -30,6 +30,7 @@ use App\Services\CampusAskFallback;
 use App\Services\Web\WebResearchService;
 use App\Support\PromptInjection;
 use App\Support\QueryLanguage;
+use App\Support\SmallTalk;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -118,6 +119,26 @@ class AiController extends Controller
                 'conversationId' => $request->input('conversationId')
                     ? (string) $request->input('conversationId') : null,
                 'aiMode' => 'refused_injection',
+                'sources' => [],
+            ]);
+        }
+
+        // A greeting, thanks or goodbye has nothing to look up: answered
+        // before planning, retrieval, web research and the model.
+        $smallTalk = SmallTalk::reply($prompt);
+        if ($smallTalk !== null) {
+            $trace->record('small_talk', ['answered' => true]);
+            $conversation = $ask->appendTurn(
+                $this->currentUser(),
+                $request->input('conversationId') ? (string) $request->input('conversationId') : null,
+                $prompt,
+                $smallTalk,
+            );
+
+            return $this->ok([
+                'answer' => $smallTalk,
+                'conversationId' => $conversation?->id,
+                'aiMode' => 'direct',
                 'sources' => [],
             ]);
         }

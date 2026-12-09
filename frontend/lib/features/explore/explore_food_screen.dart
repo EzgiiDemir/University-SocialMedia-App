@@ -51,10 +51,10 @@ class _ExploreFoodScreenState extends State<ExploreFoodScreen> {
               onRefresh: _load,
               child: _foodVenues.isEmpty
                   ? ListView(
-                      children: const [
+                      children: [
                         SizedBox(height: 120),
                         Center(
-                          child: Text('Henüz yemek noktası yok',
+                          child: Text(AppLocale.of(context).t('food_empty'),
                               style: TextStyle(color: ArucadColors.muted)),
                         ),
                       ],

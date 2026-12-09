@@ -66,7 +66,8 @@ class _ChatGroupScreenState extends State<ChatGroupScreen> {
           setState(() => _muted = updated.muted);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(
-                  _muted ? 'Sessize alındı' : 'Sessiz kaldırıldı')));
+                  AppLocale.of(context)
+                      .t(_muted ? 'chat_muted' : 'chat_unmuted'))));
         } catch (_) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
@@ -80,7 +81,8 @@ class _ChatGroupScreenState extends State<ChatGroupScreen> {
           setState(() => _archived = updated.archived);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(
-                  _archived ? 'Arşive alındı' : 'Arşivden çıkarıldı')));
+                  AppLocale.of(context)
+                      .t(_archived ? 'chat_archived' : 'chat_unarchived'))));
         } catch (_) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
@@ -123,7 +125,7 @@ class _ChatGroupScreenState extends State<ChatGroupScreen> {
         } catch (_) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Şikayet gönderilemedi.')));
+              SnackBar(content: Text(AppLocale.of(context).t('report_failed'))));
         }
     }
   }
@@ -199,10 +201,12 @@ class _ChatGroupScreenState extends State<ChatGroupScreen> {
             itemBuilder: (_) => [
               PopupMenuItem(
                   value: 'mute',
-                  child: Text(_muted ? 'Sessizi kaldır' : 'Sessize al')),
+                  child: Text(AppLocale.of(context)
+                      .t(_muted ? 'chat_unmute' : 'chat_mute'))),
               PopupMenuItem(
                   value: 'archive',
-                  child: Text(_archived ? 'Arşivden çıkar' : 'Arşive al')),
+                  child: Text(AppLocale.of(context)
+                      .t(_archived ? 'chat_unarchive' : 'chat_archive'))),
               PopupMenuItem(
                   value: 'leave', child: Text(AppLocale.of(context).t('cg_leave_group'))),
               PopupMenuItem(
@@ -335,14 +339,17 @@ class _ChatGroupScreenState extends State<ChatGroupScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _send,
-                style: FilledButton.styleFrom(
-                    backgroundColor: ArucadColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: const CircleBorder(),
-                    padding: const EdgeInsets.all(12)),
-                child: const Icon(Icons.send, size: 18),
+              Tooltip(
+                message: AppLocale.of(context).t('social_send'),
+                child: FilledButton(
+                  onPressed: _send,
+                  style: FilledButton.styleFrom(
+                      backgroundColor: ArucadColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: const CircleBorder(),
+                      padding: const EdgeInsets.all(12)),
+                  child: const Icon(Icons.send, size: 18),
+                ),
               ),
             ]),
           ),

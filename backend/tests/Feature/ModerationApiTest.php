@@ -102,24 +102,32 @@ class ModerationApiTest extends TestCase
      * The ladder, end to end over HTTP.
      *
      * The engine judges a bare insult a *direct attack* and labels it
-     * HAR, which is a `serious` violation worth 3 points — so one
-     * refusal reaches the restriction rung and a second reaches the
-     * suspension rung. That is stricter than the ladder it replaced
-     * (which warned three times first) and it is the deliberate
-     * consequence of letting severity, not a count, decide.
+     * HAR, a `serious` violation worth 2 points. The first refusal is a
+     * warning; the second reaches the posting-restriction rung. A
+     * suspension needs 10 points, reached here directly through the
+     * policy rather than by inventing three more insults.
      *
      * Nothing here may quietly become a permanent ban: that stays an
      * explicit human decision.
      */
-    public function test_a_refusal_restricts_posting_and_a_second_one_suspends(): void
+    public function test_a_warning_comes_before_a_posting_restriction_and_a_suspension(): void
     {
         $user = $this->seedUser();
 
-        // 3 points: a posting restriction, which is NOT a suspension.
+        // 2 points: refused, but only a warning — the account is untouched.
         $this->postJson('/api/v1/feed', ['text' => 'salak'])
             ->assertStatus(400)
             ->assertJsonPath('error.code', 'CONTENT_BLOCKED')
-            ->assertJsonPath('error.points', 3);
+            ->assertJsonPath('error.points', 2);
+
+        $fresh = $user->fresh();
+        $this->assertNull($fresh->posting_restricted_until, 'A first insult is a warning.');
+        $this->assertNull($fresh->banned_until);
+
+        // 4 points: a posting restriction, which is NOT a suspension.
+        $this->postJson('/api/v1/feed', ['text' => 'aptal'])
+            ->assertStatus(400)
+            ->assertJsonPath('error.points', 4);
 
         $fresh = $user->fresh();
         $this->assertNull($fresh->banned_until, 'A restriction must not suspend the account.');
@@ -135,9 +143,11 @@ class ModerationApiTest extends TestCase
             ->assertStatus(403)
             ->assertJsonPath('error.code', 'POSTING_RESTRICTED');
 
-        // 6 points: a 72-hour suspension, which locks everything.
-        $user->forceFill(['posting_restricted_until' => null])->save();
-        $this->postJson('/api/v1/feed', ['text' => 'aptal'])->assertStatus(400);
+        // 10 points: a 72-hour suspension, which locks everything.
+        $policy = app(AccountEnforcementPolicy::class);
+        foreach (['c', 'd', 'e'] as $n) {
+            $policy->recordConfirmedViolation($user, 'harassment', 'serious', 'ladder-'.$n);
+        }
 
         $fresh = $user->fresh();
         $this->assertNotNull($fresh->banned_until);
@@ -160,9 +170,11 @@ class ModerationApiTest extends TestCase
 
         $this->assertSame(['action' => 'none', 'hours' => 0], $policy->consequenceFor(0));
         $this->assertSame(['action' => 'warning', 'hours' => 0], $policy->consequenceFor(1));
-        $this->assertSame(['action' => 'posting_restriction', 'hours' => 24], $policy->consequenceFor(3));
-        $this->assertSame(['action' => 'temporary_suspension', 'hours' => 72], $policy->consequenceFor(6));
-        $this->assertSame(['action' => 'temporary_suspension', 'hours' => 168], $policy->consequenceFor(12));
+        $this->assertSame(['action' => 'warning', 'hours' => 0], $policy->consequenceFor(3));
+        $this->assertSame(['action' => 'posting_restriction', 'hours' => 24], $policy->consequenceFor(4));
+        $this->assertSame(['action' => 'posting_restriction', 'hours' => 72], $policy->consequenceFor(7));
+        $this->assertSame(['action' => 'temporary_suspension', 'hours' => 72], $policy->consequenceFor(10));
+        $this->assertSame(['action' => 'temporary_suspension', 'hours' => 168], $policy->consequenceFor(14));
         $this->assertSame(['action' => 'temporary_suspension', 'hours' => 720], $policy->consequenceFor(20));
 
         // Past the top rung the longest suspension repeats. It must never
@@ -184,7 +196,7 @@ class ModerationApiTest extends TestCase
         $policy->recordAutomatedViolation($threatener, ['THR'], 'idem-threat');
 
         $this->assertSame(1, $policy->activePoints($spammer->refresh()));
-        $this->assertSame(12, $policy->activePoints($threatener->refresh()));
+        $this->assertSame(14, $policy->activePoints($threatener->refresh()));
 
         $this->assertNull($spammer->posting_restricted_until, 'Spam alone is a warning.');
         $this->assertNotNull($threatener->banned_until, 'A threat is a suspension on its own.');
@@ -199,7 +211,7 @@ class ModerationApiTest extends TestCase
 
         $policy->recordAutomatedViolation($user, ['SPAM', 'THR', 'PROF'], 'idem-mixed');
 
-        $this->assertSame(12, $policy->activePoints($user->refresh()));
+        $this->assertSame(14, $policy->activePoints($user->refresh()));
     }
 
     public function test_an_expired_ban_restores_access_without_admin_action(): void
@@ -219,14 +231,14 @@ class ModerationApiTest extends TestCase
 
         $this->postJson('/api/v1/feed', ['text' => 'salak'])->assertStatus(400);
 
-        // The first refusal already restricted posting, so the retry is
-        // now refused for who is asking rather than for what it says.
+        // The same text again within the window replays the first
+        // decision: refused again, charged once.
         $this->postJson('/api/v1/feed', ['text' => 'salak'])
-            ->assertStatus(403)
-            ->assertJsonPath('error.code', 'POSTING_RESTRICTED');
+            ->assertStatus(400)
+            ->assertJsonPath('error.code', 'CONTENT_BLOCKED');
 
         $this->assertSame(1, (int) $user->fresh()->strikes, 'A double-tap must not double-punish.');
-        $this->assertSame(3, $policy->activePoints($user->fresh()));
+        $this->assertSame(2, $policy->activePoints($user->fresh()));
 
         // And the charge itself is keyed to the submission, so even
         // without the restriction above the same act cannot cost twice.
@@ -235,7 +247,7 @@ class ModerationApiTest extends TestCase
         $second = $policy->recordAutomatedViolation($other, ['HAR'], 'idem-retry');
 
         $this->assertTrue($second['duplicate']);
-        $this->assertSame(3, $policy->activePoints($other->refresh()));
+        $this->assertSame(2, $policy->activePoints($other->refresh()));
     }
 
     public function test_local_text_policy_normalizes_common_turkish_obfuscation_and_categories(): void

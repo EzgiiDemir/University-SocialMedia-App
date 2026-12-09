@@ -71,13 +71,23 @@ class LegalDocumentScreen extends StatefulWidget {
       final localised =
           '${assetPath.substring(0, dot)}.$tag${assetPath.substring(dot)}';
       try {
-        return await source.loadString(localised);
+        final text = await source.loadString(localised);
+        if (!_isHtmlPage(text)) return text;
       } on FlutterError {
         // Not translated yet.
       }
     }
 
     return source.loadString(assetPath);
+  }
+
+  /// On the web a missing asset is an HTTP request, and a single-page-app
+  /// server answers an unknown path with index.html and a 200 — so an
+  /// untranslated document arrived as the app's own HTML and was shown as
+  /// text instead of falling back to Turkish.
+  static bool _isHtmlPage(String text) {
+    final head = text.trimLeft().toLowerCase();
+    return head.startsWith('<!doctype html') || head.startsWith('<html');
   }
 
 }
@@ -296,7 +306,11 @@ class LegalMarkdown {
     return widgets;
   }
 
-  /// Renders `**bold**` inline and leaves everything else as written.
+  /// `**bold**`, `*italic*` (the translation notice) and `` `code` `` (the
+  /// contact addresses). Anything else is left as written.
+  static final _inline = RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*|`([^`]+)`');
+
+  /// Renders the inline markup above; the markers themselves never show.
   static Widget _rich(
     String text,
     double size,
@@ -312,23 +326,31 @@ class LegalMarkdown {
     );
 
     final spans = <TextSpan>[];
-    var rest = text;
+    var last = 0;
 
-    while (true) {
-      final open = rest.indexOf('**');
-      if (open < 0) break;
-      final close = rest.indexOf('**', open + 2);
-      if (close < 0) break;
-
-      if (open > 0) spans.add(TextSpan(text: rest.substring(0, open)));
-      spans.add(TextSpan(
-        text: rest.substring(open + 2, close),
-        style: const TextStyle(fontWeight: FontWeight.w800),
-      ));
-      rest = rest.substring(close + 2);
+    for (final m in _inline.allMatches(text)) {
+      if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start)));
+      if (m[1] != null) {
+        spans.add(TextSpan(
+          text: m[1],
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ));
+      } else if (m[2] != null) {
+        spans.add(TextSpan(
+          text: m[2],
+          style: const TextStyle(fontStyle: FontStyle.italic),
+        ));
+      } else {
+        spans.add(TextSpan(
+          text: m[3],
+          style: const TextStyle(
+              color: ArucadColors.primary, fontWeight: FontWeight.w600),
+        ));
+      }
+      last = m.end;
     }
 
-    if (rest.isNotEmpty) spans.add(TextSpan(text: rest));
+    if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
 
     return Text.rich(TextSpan(style: base, children: spans));
   }

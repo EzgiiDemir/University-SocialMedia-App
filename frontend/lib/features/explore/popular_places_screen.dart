@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:arucad_campus_prototype/core/config/place_catalog.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
@@ -527,7 +528,8 @@ class _PopularPlaceCard extends StatelessWidget {
                           fontWeight: FontWeight.w900, fontSize: 15)),
                   const SizedBox(height: 2),
                   Text(
-                    place.category,
+                    localizedPlaceCategory(
+                        AppLocale.of(context), place.category),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

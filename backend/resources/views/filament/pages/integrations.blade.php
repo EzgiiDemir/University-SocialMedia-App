@@ -70,6 +70,48 @@
                 @endif
 
                 @if ($this->canManage())
+                    @if ($this->editingKey === $row['key'])
+                        <div class="mt-4 space-y-3 rounded-lg bg-gray-50 p-3 dark:bg-white/5">
+                            @foreach ($this->editFields as $field)
+                                <div wire:key="integration-field-{{ $row['key'] }}-{{ $field['key'] }}">
+                                    <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                        {{ $field['label'] }}
+                                    </label>
+                                    @if ($field['type'] === 'boolean')
+                                        <select wire:model="editValues.{{ $field['key'] }}"
+                                            class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm dark:border-white/10 dark:bg-gray-900">
+                                            <option value="true">true</option>
+                                            <option value="false">false</option>
+                                        </select>
+                                    @else
+                                        <x-filament::input.wrapper>
+                                            <x-filament::input
+                                                :type="$field['secret'] ? 'password' : ($field['type'] === 'number' ? 'number' : 'text')"
+                                                wire:model="editValues.{{ $field['key'] }}"
+                                                :placeholder="$field['secret'] && $field['configured'] ? 'Mevcut değer korunacak; değiştirmek için yazın' : ''"
+                                                autocomplete="off"
+                                            />
+                                        </x-filament::input.wrapper>
+                                    @endif
+                                    @error('editValues.'.$field['key'])
+                                        <p class="mt-1 text-xs text-danger-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            @endforeach
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                Gizli alanlar ekrana geri yazılmaz. Boş bırakırsanız mevcut değer korunur.
+                            </p>
+                            <div class="flex gap-2">
+                                <x-filament::button size="sm" wire:click="saveSettings" wire:loading.attr="disabled">
+                                    Kaydet
+                                </x-filament::button>
+                                <x-filament::button size="sm" color="gray" wire:click="cancelEdit">
+                                    İptal
+                                </x-filament::button>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="mt-4 flex flex-wrap gap-2">
                         <x-filament::button
                             size="sm"
@@ -101,16 +143,13 @@
                             </x-filament::button>
                         @endif
 
-                        @if ($row['managedVia'] === 'admin')
-                            {{-- Configuration lives in the existing settings screen;
-                                 this page never edits a credential itself. --}}
+                        @if ($row['editable'] && $this->editingKey !== $row['key'])
                             <x-filament::button
                                 size="sm"
                                 color="gray"
-                                tag="a"
-                                href="{{ url('/admin') }}"
+                                wire:click="edit('{{ $row['key'] }}')"
                             >
-                                {{ __('panel.integrations.configure') }}
+                                Düzenle
                             </x-filament::button>
                         @endif
                     </div>

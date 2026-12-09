@@ -65,8 +65,8 @@ class _SurveySheetState extends State<_SurveySheet> {
       setState(() => _result = result);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Oy gönderilemedi. Seçimini koruduk, tekrar deneyebilirsin.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocale.of(context).t('survey_vote_failed'))));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -89,8 +89,8 @@ class _SurveySheetState extends State<_SurveySheet> {
             Row(children: [
               const Icon(Icons.poll_outlined, color: ArucadColors.primary),
               const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Hızlı Anket',
+              Expanded(
+                child: Text(AppLocale.of(context).t('survey_title'),
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               ),
             ]),
@@ -145,7 +145,8 @@ class _SurveySheetState extends State<_SurveySheet> {
         width: double.infinity,
         child: FilledButton(
           onPressed: _selected.isEmpty || _submitting ? null : _vote,
-          child: Text(_submitting ? 'Gönderiliyor…' : 'Oyla'),
+          child: Text(AppLocale.of(context)
+              .t(_submitting ? 'common_sending' : 'survey_vote')),
         ),
       ),
     ];
@@ -154,14 +155,14 @@ class _SurveySheetState extends State<_SurveySheet> {
   List<Widget> _buildResults(Survey result) {
     if (!result.showResults) {
       return [
-        const Text('Oyun kaydedildi. Sonuçlar bu anket için gösterilmiyor.',
+        Text(AppLocale.of(context).t('survey_saved_hidden'),
             style: TextStyle(color: ArucadColors.muted)),
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Kapat'),
+            child: Text(AppLocale.of(context).t('common_close')),
           ),
         ),
       ];
@@ -204,7 +205,7 @@ class _SurveySheetState extends State<_SurveySheet> {
         width: double.infinity,
         child: FilledButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Kapat'),
+          child: Text(AppLocale.of(context).t('common_close')),
         ),
       ),
     ];

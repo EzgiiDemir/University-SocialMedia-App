@@ -64,6 +64,7 @@ flutter:
     - assets/images/places/
     - assets/images/places/photos/
     - assets/legal/
+    - assets/avatars/
   fonts:
     - family: Montserrat
       fonts:

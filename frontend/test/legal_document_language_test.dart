@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,15 +99,53 @@ void main() {
 
   // ---- fallback and staleness ------------------------------------------
 
+  test('safety and terms load in each language', () async {
+    const headings = {
+      'assets/legal/safety.md': {
+        AppLanguage.tr: 'Güvenlik ve İçerik Bildirimi',
+        AppLanguage.en: 'Safety and Reporting',
+        AppLanguage.ru: 'Безопасность и жалобы',
+      },
+      'assets/legal/terms.md': {
+        AppLanguage.tr: 'Kullanım Şartları',
+        AppLanguage.en: 'Terms of Use',
+        AppLanguage.ru: 'Условия использования',
+      },
+    };
+    for (final doc in headings.entries) {
+      for (final entry in doc.value.entries) {
+        expect(await load(doc.key, entry.key), startsWith('# ${entry.value}'));
+      }
+    }
+  });
+
   /// A document with no translation must show the governing Turkish text
   /// rather than an empty screen.
   test('an untranslated document falls back to Turkish', () async {
-    final text = await load('assets/legal/safety.md', AppLanguage.ru);
+    final bundle = _FakeBundle({'assets/legal/doc.md': '# Belge'});
 
-    expect(text, isNotEmpty);
-    expect(() => rootBundle.loadString('assets/legal/safety.ru.md'),
-        throwsA(isA<FlutterError>()),
-        reason: 'Precondition: safety.md is the untranslated case here.');
+    expect(
+      await LegalDocumentScreen.loadFor('assets/legal/doc.md', AppLanguage.ru,
+          bundle: bundle),
+      '# Belge',
+    );
+  });
+
+  /// On the web a missing translation came back as the app's index.html
+  /// with a 200, and the Safety and Terms screens showed raw HTML.
+  test('an HTML page in place of a translation falls back to Turkish',
+      () async {
+    final bundle = _FakeBundle({
+      'assets/legal/doc.md': '# Belge',
+      'assets/legal/doc.en.md':
+          '<!DOCTYPE html>\n<html><head><base href="/"></head></html>',
+    });
+
+    expect(
+      await LegalDocumentScreen.loadFor('assets/legal/doc.md', AppLanguage.en,
+          bundle: bundle),
+      '# Belge',
+    );
   });
 
   /// Video was removed on 14 September 2026, so no document may describe
@@ -138,4 +178,18 @@ void main() {
       }
     }
   });
+}
+
+/// Serves fixed strings; anything else is missing, as on a device.
+class _FakeBundle extends CachingAssetBundle {
+  _FakeBundle(this.files);
+
+  final Map<String, String> files;
+
+  @override
+  Future<ByteData> load(String key) async {
+    final text = files[key];
+    if (text == null) throw FlutterError('Unable to load asset: $key');
+    return ByteData.sublistView(utf8.encode(text));
+  }
 }

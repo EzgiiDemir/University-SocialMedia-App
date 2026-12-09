@@ -257,7 +257,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Takip isteği kabul edilemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('notif_accept_failed'))),
       );
     }
   }
@@ -271,7 +271,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Takip isteği reddedilemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('notif_decline_failed'))),
       );
     }
   }
@@ -297,7 +297,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               _visible = kPageSize;
             }),
             decoration: InputDecoration(
-              hintText: 'Bildirim ara',
+              hintText: AppLocale.of(context).t('notif_search_hint'),
               prefixIcon: const Icon(Icons.search_rounded),
               filled: true,
               fillColor: ArucadColors.paper,
@@ -322,9 +322,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
                     children: [
                       if (_requests.isNotEmpty) ...[
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                          child: Text('Takip istekleri',
+                          child: Text(AppLocale.of(context).t('notif_follow_requests'),
                               style: TextStyle(
                                   fontWeight: FontWeight.w900, fontSize: 15)),
                         ),
@@ -346,16 +346,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             title: Text(r.name,
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w800)),
-                            subtitle: const Text('Takip isteği gönderdi'),
+                            subtitle: Text(AppLocale.of(context).t('notif_sent_request')),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 TextButton(
                                     onPressed: () => _decline(r),
-                                    child: const Text('Reddet')),
+                                    child: Text(AppLocale.of(context).t('notif_decline'))),
                                 FilledButton(
                                     onPressed: () => _accept(r),
-                                    child: const Text('Onayla')),
+                                    child: Text(AppLocale.of(context).t('notif_accept'))),
                               ],
                             ),
                             onTap: () => Navigator.of(context).push(
@@ -414,7 +414,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       LoadMoreButton(
                         shown: shown,
                         total: items.length,
-                        itemLabel: 'bildirim',
                         onTap: () {
                           setState(() => _visible += kPageSize);
                           if (_inboxHasMore) _loadMoreInbox();

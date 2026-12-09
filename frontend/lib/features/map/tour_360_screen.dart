@@ -8,6 +8,7 @@ import 'package:arucad_campus_prototype/core/network/media_url.dart';
 import 'package:arucad_campus_prototype/core/services/tour_launcher.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_back_button.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'tour_360_web_view_stub.dart'
     if (dart.library.html) 'tour_360_web_view.dart' as web_tour;
 
@@ -74,7 +75,9 @@ class Tour360Screen extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         leading: const CampusBackButton(color: Colors.white),
         title: Text(
-          title?.trim().isNotEmpty == true ? title! : '360° Tur',
+          title?.trim().isNotEmpty == true
+              ? title!
+              : AppLocale.of(context).t('common_tour_360'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
@@ -105,7 +108,8 @@ class _Tour360ViewState extends State<Tour360View> {
   String? _webIframeUrl;
   var _loading = true;
   var _failed = false;
-  String? _error;
+  /// A string-table key; translated in build (this is set from initState too).
+  String? _errorKey;
 
   @override
   void initState() {
@@ -132,7 +136,7 @@ class _Tour360ViewState extends State<Tour360View> {
           _webIframeUrl = null;
           _loading = false;
           _failed = true;
-          _error = '360° turu yeni sekmede açıp gezebilirsin. Bu sayfaya dönerek devam edebilirsin.';
+          _errorKey = 'tour_open_new_tab';
         });
         return;
       }
@@ -140,7 +144,7 @@ class _Tour360ViewState extends State<Tour360View> {
         _webIframeUrl = proxied;
         _loading = false;
         _failed = false;
-        _error = null;
+        _errorKey = null;
       });
       return;
     }
@@ -149,14 +153,14 @@ class _Tour360ViewState extends State<Tour360View> {
         _controller = null;
         _loading = false;
         _failed = true;
-        _error = '360° turu tarayıcıda açıp gezebilirsin.';
+        _errorKey = 'tour_open_browser_hint';
       });
       return;
     }
     setState(() {
       _loading = true;
       _failed = false;
-      _error = null;
+      _errorKey = null;
     });
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -175,7 +179,7 @@ class _Tour360ViewState extends State<Tour360View> {
             setState(() {
               _loading = false;
               _failed = true;
-              _error = err.description;
+              _errorKey = 'tour_load_failed';
             });
           },
         ),
@@ -209,14 +213,14 @@ class _Tour360ViewState extends State<Tour360View> {
                     color: Colors.white70, size: 40),
                 const SizedBox(height: 12),
                 Text(
-                  _error ?? '360° tur yüklenemedi.',
+                  AppLocale.of(context).t(_errorKey ?? 'tour_load_failed'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white70, height: 1.4),
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.open_in_new, color: Colors.white),
-                  label: const Text('Turu tarayıcıda aç',
+                  label: Text(AppLocale.of(context).t('tour_open_browser'),
                       style: TextStyle(color: Colors.white)),
                   onPressed: () async {
                     try {
@@ -226,8 +230,8 @@ class _Tour360ViewState extends State<Tour360View> {
                       if (!opened) throw StateError('Could not open tour');
                     } catch (_) {
                       if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                          content: Text('Tur açılamadı. Lütfen tekrar deneyin.')));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(AppLocale.of(context).t('tour_open_failed'))));
                     }
                   },
                 ),
@@ -238,7 +242,7 @@ class _Tour360ViewState extends State<Tour360View> {
                       backgroundColor: ArucadColors.primary,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Tekrar dene'),
+                    child: Text(AppLocale.of(context).t('common_retry')),
                   ),
               ],
             ),

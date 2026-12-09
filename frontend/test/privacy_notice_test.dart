@@ -407,5 +407,27 @@ void main() {
     test('an empty document renders nothing rather than throwing', () {
       expect(LegalMarkdown.render(''), isEmpty);
     });
+
+    /// The contact addresses are written as `code` and the translation
+    /// notice as *italic*; both showed their markers on screen.
+    testWidgets('inline markers never reach the screen', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Column(
+          children: LegalMarkdown.render(
+            '*This is a translation.*\n\n'
+            '**Email:** `guvenlik@arucad.edu.tr`\n',
+          ),
+        ),
+      ));
+
+      final text = tester
+          .widgetList<RichText>(find.byType(RichText))
+          .map((t) => t.text.toPlainText())
+          .join('\n');
+      expect(text, contains('This is a translation.'));
+      expect(text, contains('Email: guvenlik@arucad.edu.tr'));
+      expect(text, isNot(contains('*')));
+      expect(text, isNot(contains('`')));
+    });
   });
 }

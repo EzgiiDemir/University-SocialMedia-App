@@ -1,3 +1,5 @@
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
+
 /// Category taxonomy for browsable content (Events, Clubs, Services,
 /// Places) — deliberately separate from [CampusTaxonomy]'s academic
 /// faculty/department structure (a place or service isn't organized by
@@ -54,4 +56,33 @@ class ContentCategories {
     'Accommodation',
     'Campus',
   ];
+}
+
+/// The string-table key for an activity (event/club) category, whichever
+/// spelling the record uses: the campus catalogue stores Turkish
+/// ("Topluluk", "Sahne"), [ContentCategories.activity] partly English
+/// ("Community", "Performance"). Null for a proper name (Bandabuliya) or a
+/// value outside the taxonomy, which is then shown as stored.
+String? activityCategoryKey(String raw) => switch (raw.trim().toLowerCase()) {
+      'etkinlik' || 'event' => 'act_cat_event',
+      'akademik' || 'academic' => 'act_cat_academic',
+      'öğrenci etkinliği' || 'student event' => 'act_cat_student_event',
+      'yaratıcı' || 'creative' => 'act_cat_creative',
+      'film' => 'act_cat_film',
+      'dijital' || 'digital' => 'act_cat_digital',
+      'sanat' || 'art' => 'act_cat_art',
+      'sahne' || 'performance' => 'act_cat_performance',
+      'topluluk' || 'community' => 'act_cat_community',
+      'tasarım' || 'design' => 'act_cat_design',
+      'spor' || 'sports' || 'sport' => 'act_cat_sports',
+      'kültür' || 'culture' => 'act_cat_culture',
+      'kulüp' || 'club' => 'act_cat_club',
+      _ => null,
+    };
+
+/// An activity category in the student's language; the stored value is
+/// never changed, so filters and the API keep matching it.
+String localizedActivityCategory(AppStrings strings, String raw) {
+  final key = activityCategoryKey(raw);
+  return key == null ? raw : strings.t(key);
 }

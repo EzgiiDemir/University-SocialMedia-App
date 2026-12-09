@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:arucad_campus_prototype/core/network/api_client.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// Tells someone their upload was refused, and why.
 ///
@@ -26,17 +27,17 @@ Future<void> showModerationNotice(
     _ when banned => (
         Icons.gpp_maybe_outlined,
         ArucadColors.red,
-        'Hesabın askıya alındı',
+        AppLocale.of(context).t('mod_title_suspended'),
       ),
     _ when held => (
         Icons.hourglass_top_outlined,
         ArucadColors.primary,
-        'İncelemeye alındı',
+        AppLocale.of(context).t('mod_title_held'),
       ),
     _ => (
         Icons.block_outlined,
         ArucadColors.red,
-        'Bu içerik paylaşılamadı',
+        AppLocale.of(context).t('mod_title_blocked'),
       ),
   };
 
@@ -61,10 +62,8 @@ Future<void> showModerationNotice(
                 color: tint.withValues(alpha: .07),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                'Çıplaklık, cinsel içerik, şiddet, kan, nefret söylemi ve '
-                'taciz içeren görseller ARUVERSE’te paylaşılamaz. '
-                'Paylaşmadan önce içeriğini kontrol et.',
+              child: Text(
+                AppLocale.of(context).t('mod_image_rules'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, height: 1.45),
               ),
@@ -75,7 +74,7 @@ Future<void> showModerationNotice(
       actions: [
         FilledButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Anladım'),
+          child: Text(AppLocale.of(context).t('common_got_it')),
         ),
       ],
     ),

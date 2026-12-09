@@ -6,6 +6,7 @@ use App\Models\AppSetting;
 use App\Models\IntegrationState;
 use App\Models\KnowledgeDocument;
 use App\Services\Agent\AruverseAgent;
+use App\Services\ActiveDirectoryAuthenticator;
 use App\Services\Ai\AiProviderManager;
 use App\Services\ImageModerationService;
 use App\Services\RoutingService;
@@ -70,13 +71,32 @@ class IntegrationRegistry
                 key: 'entra',
                 name: 'Microsoft Entra ID',
                 description: 'Kurumsal hesapla oturum açma (public client + PKCE).',
-                envKeys: ['ENTRA_TENANT_ID', 'ENTRA_CLIENT_ID', 'ENTRA_REDIRECT_URI'],
+                envKeys: ['ENTRA_TENANT_ID', 'ENTRA_CLIENT_ID', 'ENTRA_CLIENT_SECRET', 'ENTRA_REDIRECT_URI'],
                 configured: fn () => filled($this->entraTenantId()) && filled($this->entraClientId()),
                 tester: fn () => $this->testEntra(),
                 // Tenant/client ids are public client identifiers, not
                 // secrets — there is no stored secret to mask here.
                 secretHint: null,
                 managedVia: 'admin',
+            ),
+            new IntegrationDefinition(
+                key: 'active_directory',
+                name: 'Active Directory',
+                description: 'ARUCAD kurum içi dizini üzerinden güvenli parola doğrulama (StartTLS/LDAPS).',
+                envKeys: [
+                    'AD_HOST', 'AD_PORT', 'AD_ENCRYPTION', 'AD_BASE_DN',
+                    'AD_BIND_DN', 'AD_BIND_PASSWORD', 'AD_USER_FILTER',
+                    'AD_EMAIL_ATTRIBUTE', 'AD_NAME_ATTRIBUTE',
+                ],
+                configured: fn () => app(ActiveDirectoryAuthenticator::class)->configured(),
+                tester: function () {
+                    app(ActiveDirectoryAuthenticator::class)->testConnection();
+
+                    return IntegrationTestResult::success('Active Directory bağlantısı ve servis hesabı doğrulandı.');
+                },
+                secretHint: fn () => (string) config('services.active_directory.bind_password'),
+                managedVia: 'admin',
+                selfHosted: true,
             ),
             new IntegrationDefinition(
                 key: 'wordpress',
@@ -181,7 +201,10 @@ class IntegrationRegistry
                 key: 'notifications',
                 name: 'Bildirim Servisi (Kendi Altyapımız)',
                 description: 'Bildirim üretimi, hedefleme, gelen kutusu ve gerçek-zamanlı iletim ARUCAD altyapısında (Laravel Reverb WebSocket). Çekirdek Firebase değildir.',
-                envKeys: ['BROADCAST_CONNECTION', 'REVERB_HOST'],
+                envKeys: [
+                    'BROADCAST_CONNECTION', 'REVERB_HOST', 'REVERB_PORT', 'REVERB_SCHEME',
+                    'REVERB_APP_ID', 'REVERB_APP_KEY', 'REVERB_APP_SECRET',
+                ],
                 configured: fn () => config('broadcasting.default') === 'reverb'
                     && filled(config('broadcasting.connections.reverb.key')),
                 tester: fn () => $this->testNotifications(),
@@ -239,6 +262,7 @@ class IntegrationRegistry
     public function present(IntegrationDefinition $definition, ?IntegrationState $state): array
     {
         $configured = $definition->isConfigured();
+        $editable = app(IntegrationSettings::class)->hasFields($definition);
         // Operator kill switch OR a product-level "not in use" flag.
         $disabled = ($state?->isDisabled() ?? false) || $definition->builtinDisabledReason !== null;
 
@@ -251,7 +275,8 @@ class IntegrationRegistry
             'enabled' => ! $disabled,
             'selfHosted' => $definition->selfHosted,
             'disabledReason' => $definition->builtinDisabledReason,
-            'managedVia' => $definition->managedVia,
+            'managedVia' => $editable ? 'admin' : $definition->managedVia,
+            'editable' => $editable,
             'remotelyTestable' => $definition->isRemotelyTestable(),
             // Names only. Their values are never read into this payload.
             'envKeys' => $definition->envKeys,

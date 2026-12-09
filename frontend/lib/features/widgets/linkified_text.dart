@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// Text whose links and e-mail addresses are actually tappable.
 ///
@@ -32,11 +33,16 @@ class LinkifiedText extends StatefulWidget {
 }
 
 class _LinkifiedTextState extends State<LinkifiedText> {
+  /// Markdown `[label](url)` links (group 1 = label, group 2 = url), then
   /// http(s) links, bare www. links, and e-mail addresses.
   static final _pattern = RegExp(
+    r'\[([^\]\n]+)\]\((https?://[^)\s]+)\)|'
     r'(https?://[^\s<>"]+)|(www\.[^\s<>"]+)|([\w.+-]+@[\w-]+\.[\w.-]+)',
     caseSensitive: false,
   );
+
+  /// **bold** spans. The markers are removed and the text drawn bold.
+  static final _bold = RegExp(r'\*\*(.+?)\*\*');
 
   /// A sentence usually ends right after a citation — "(Kaynak: https://x/)."
   /// — and those characters are punctuation, not part of the address.
@@ -62,7 +68,7 @@ class _LinkifiedTextState extends State<LinkifiedText> {
       if (!mounted) return;
       // A dead or malformed link must not take the chat down with it.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bağlantı açılamadı.')),
+        SnackBar(content: Text(AppLocale.of(context).t('link_open_failed'))),
       );
     }
   }
@@ -83,11 +89,43 @@ class _LinkifiedTextState extends State<LinkifiedText> {
     );
 
     final spans = <InlineSpan>[];
+    var cursor = 0;
+    for (final bold in _bold.allMatches(widget.text)) {
+      if (bold.start > cursor) {
+        _linkify(
+            widget.text.substring(cursor, bold.start), null, linkStyle, spans);
+      }
+      _linkify(bold[1]!, const TextStyle(fontWeight: FontWeight.w700),
+          linkStyle, spans);
+      cursor = bold.end;
+    }
+    if (cursor < widget.text.length) {
+      _linkify(widget.text.substring(cursor), null, linkStyle, spans);
+    }
+
+    return Text.rich(TextSpan(style: baseStyle, children: spans));
+  }
+
+  void _linkify(String text, TextStyle? style, TextStyle linkStyle,
+      List<InlineSpan> spans) {
     var index = 0;
 
-    for (final match in _pattern.allMatches(widget.text)) {
+    for (final match in _pattern.allMatches(text)) {
       if (match.start > index) {
-        spans.add(TextSpan(text: widget.text.substring(index, match.start)));
+        spans.add(
+            TextSpan(text: text.substring(index, match.start), style: style));
+      }
+
+      // A model-written link shows its label and opens its address.
+      final label = match[1];
+      if (label != null) {
+        final url = match[2]!;
+        final recognizer = TapGestureRecognizer()..onTap = () => _open(url);
+        _recognizers.add(recognizer);
+        spans.add(
+            TextSpan(text: label, style: linkStyle, recognizer: recognizer));
+        index = match.end;
+        continue;
       }
 
       var token = match[0]!;
@@ -98,7 +136,7 @@ class _LinkifiedTextState extends State<LinkifiedText> {
       }
 
       if (token.isEmpty) {
-        spans.add(TextSpan(text: match[0]));
+        spans.add(TextSpan(text: match[0], style: style));
       } else {
         final recognizer = TapGestureRecognizer()..onTap = () => _open(token);
         _recognizers.add(recognizer);
@@ -107,16 +145,14 @@ class _LinkifiedTextState extends State<LinkifiedText> {
           style: linkStyle,
           recognizer: recognizer,
         ));
-        if (tail.isNotEmpty) spans.add(TextSpan(text: tail));
+        if (tail.isNotEmpty) spans.add(TextSpan(text: tail, style: style));
       }
 
       index = match.end;
     }
 
-    if (index < widget.text.length) {
-      spans.add(TextSpan(text: widget.text.substring(index)));
+    if (index < text.length) {
+      spans.add(TextSpan(text: text.substring(index), style: style));
     }
-
-    return Text.rich(TextSpan(style: baseStyle, children: spans));
   }
 }

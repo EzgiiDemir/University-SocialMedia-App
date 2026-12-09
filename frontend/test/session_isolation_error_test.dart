@@ -6,11 +6,15 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:arucad_campus_prototype/core/auth/session_store.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/network/api_client.dart';
 import 'package:arucad_campus_prototype/core/services/ask_arucad_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  const tr = AppStrings(AppLanguage.tr);
+  const en = AppStrings(AppLanguage.en);
+  const ru = AppStrings(AppLanguage.ru);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -73,7 +77,9 @@ void main() {
         fail('expected throw');
       } on ApiClientException catch (e) {
         expect(seen, 'AUTH_REQUIRED');
-        expect(e.displayMessage, contains('Oturumunuz sona erdi'));
+        expect(e.displayMessage(tr), contains('Oturumunuz sona erdi'));
+        expect(e.displayMessage(en),
+            'Your session has expired. Please sign in again.');
       }
     });
 
@@ -102,8 +108,8 @@ void main() {
       } on ApiClientException catch (e) {
         expect(seen, 'ACCOUNT_BANNED');
         // The user must see the real reason AND when they can return.
-        expect(e.displayMessage, contains('askıya'));
-        expect(e.displayMessage, contains('20.09.2026 14:00'));
+        expect(e.displayMessage(tr), contains('askıya'));
+        expect(e.displayMessage(tr), contains('20.09.2026 14:00'));
       }
     });
 
@@ -124,23 +130,52 @@ void main() {
         fail('expected throw');
       } on ApiClientException catch (e) {
         expect(fired, isFalse);
-        expect(e.displayMessage, contains('yetkin'));
+        expect(e.displayMessage(tr), contains('yetkin'));
       }
     });
 
     test('422 429 500 map to stable messages', () {
       expect(
-        ApiClientException('field invalid', statusCode: 422).displayMessage,
+        ApiClientException('field invalid', statusCode: 422).displayMessage(tr),
         'field invalid',
       );
       expect(
-        ApiClientException('slow', statusCode: 429).displayMessage,
+        ApiClientException('slow', statusCode: 429).displayMessage(tr),
         contains('Çok fazla istek'),
       );
       expect(
-        ApiClientException('boom', statusCode: 500).displayMessage,
+        ApiClientException('boom', statusCode: 500).displayMessage(tr),
         contains('Sunucu hatası'),
       );
+      expect(
+        ApiClientException('boom', statusCode: 500).displayMessage(en),
+        'Server error. Please try again later.',
+      );
+    });
+
+    // The server words sign-in failures in Turkish only; an English screen
+    // showed them verbatim.
+    test('sign-in and network failures follow the chosen language', () {
+      final wrongPassword = ApiClientException('E-posta veya şifre hatalı.',
+          code: 'INVALID_CREDENTIALS', statusCode: 401);
+      expect(wrongPassword.displayMessage(en), 'Incorrect email or password.');
+      expect(wrongPassword.displayMessage(ru),
+          'Неверный адрес электронной почты или пароль.');
+
+      final offline = ApiClientException.network(
+          'ClientException with SocketException: Failed host lookup');
+      expect(offline.displayMessage(en), startsWith("Couldn't connect"));
+      expect(offline.displayMessage(tr), contains('bağlanılamadı'));
+      expect(offline.message, contains('bağlanılamadı'));
+
+      // A suspension notice names its end date, so it stays as sent.
+      final banned = ApiClientException(
+          'Tekrar erişebileceğin zaman: 20.09.2026',
+          code: 'ACCOUNT_BANNED',
+          statusCode: 403);
+      expect(banned.displayMessage(en), contains('20.09.2026'));
+      expect(ApiClientException('', code: 'ACCOUNT_BANNED').displayMessage(en),
+          contains('suspended'));
     });
   });
 

@@ -4,6 +4,8 @@ import 'package:arucad_campus_prototype/core/config/onboarding_config.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/features/services/service_detail_screen.dart';
+import 'package:arucad_campus_prototype/core/config/content_categories.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// The "First 30 Days" checklist — there's no real enrollment-date field in
 /// this prototype to auto-detect a genuinely new student, so it's a
@@ -75,12 +77,10 @@ class _NewStudentScreenState extends State<NewStudentScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('🎉', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
-            const Text('Tebrikler!',
+            Text(AppLocale.of(context).t('ns_congrats'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
             const SizedBox(height: 8),
-            const Text(
-                'ARUCAD\'a gerçekten hoş geldin — ilk 30 gün rehberini tamamladın. '
-                'Artık kampüsü kendi başına keşfetmeye hazırsın.',
+            Text(AppLocale.of(context).t('ns_done_body'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: ArucadColors.muted)),
             const SizedBox(height: 20),
@@ -88,7 +88,7 @@ class _NewStudentScreenState extends State<NewStudentScreen> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Teşekkürler!'),
+                child: Text(AppLocale.of(context).t('ns_thanks')),
               ),
             ),
           ]),
@@ -116,7 +116,8 @@ class _NewStudentScreenState extends State<NewStudentScreen> {
         if (step.refId == 'clubs') {
           final clubs = await widget.repository.getClubs();
           if (!mounted) return;
-          _showListSheet(step, clubs.map((c) => '${c.name} · ${c.category}').toList());
+          final strings = AppLocale.of(context);
+          _showListSheet(step, clubs.map((c) => '${c.name} · ${localizedActivityCategory(strings, c.category)}').toList());
         } else {
           final sports = await widget.repository.getSports();
           if (!mounted) return;
@@ -178,7 +179,7 @@ class _NewStudentScreenState extends State<NewStudentScreen> {
     final progress = _steps.isEmpty ? 0.0 : _done.length / _steps.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kampüse Hoş Geldin')),
+      appBar: AppBar(title: Text(AppLocale.of(context).t('ns_welcome'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -191,11 +192,13 @@ class _NewStudentScreenState extends State<NewStudentScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('İlk 30 Gün',
+                        Text(AppLocale.of(context).t('ns_first_30'),
                             style: TextStyle(
                                 color: Colors.white70, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
-                        Text('${_done.length} / ${_steps.length} tamamlandı',
+                        Text(
+                            AppLocale.of(context).t('ns_progress',
+                                {'done': _done.length, 'total': _steps.length}),
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 24,
@@ -242,7 +245,8 @@ class _NewStudentScreenState extends State<NewStudentScreen> {
                                       child: TextButton.icon(
                                         onPressed: () => _openDetail(entry.value[i]),
                                         icon: const Icon(Icons.explore_outlined, size: 16),
-                                        label: const Text('Detay / Keşfet'),
+                                        label: Text(AppLocale.of(context)
+                                            .t('ns_details')),
                                         style: TextButton.styleFrom(
                                             padding: const EdgeInsets.symmetric(horizontal: 4),
                                             minimumSize: Size.zero,

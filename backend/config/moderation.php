@@ -519,9 +519,9 @@ return [
          */
         'bands' => [
             'minor' => ['points' => 1, 'expires_days' => 90],
-            'serious' => ['points' => 3, 'expires_days' => 180],
-            'severe' => ['points' => 6, 'expires_days' => 365],
-            'critical' => ['points' => 12, 'expires_days' => 730],
+            'serious' => ['points' => 2, 'expires_days' => 180],
+            'severe' => ['points' => 3, 'expires_days' => 365],
+            'critical' => ['points' => 14, 'expires_days' => 730],
         ],
 
         /*
@@ -542,11 +542,23 @@ return [
          * decision recorded against a named moderator
          * (`POST /admin/moderation/users/{id}/ban`).
          */
+        //
+        // Graduated so a student gets warnings before anything is taken
+        // away (2026-10-30: one nudity refusal used to be a 72-hour
+        // suspension on its own, which campus staff found too harsh):
+        //
+        //   minor (1)    warning, warning, warning, then 24h posting ban
+        //   serious (2)  warning, 24h posting ban, ..., 72h posting ban
+        //   severe (3)   warning, 24h posting ban, 72h posting ban, then a
+        //                72h suspension on the fourth
+        //   critical (14) a 7-day suspension at once, and a moderator
+        //                decides whether it becomes permanent
         'ladder' => [
             1 => ['action' => 'warning', 'hours' => 0],
-            3 => ['action' => 'posting_restriction', 'hours' => 24],
-            6 => ['action' => 'temporary_suspension', 'hours' => 72],
-            12 => ['action' => 'temporary_suspension', 'hours' => 168],
+            4 => ['action' => 'posting_restriction', 'hours' => 24],
+            7 => ['action' => 'posting_restriction', 'hours' => 72],
+            10 => ['action' => 'temporary_suspension', 'hours' => 72],
+            14 => ['action' => 'temporary_suspension', 'hours' => 168],
             20 => ['action' => 'temporary_suspension', 'hours' => 720],
         ],
 
@@ -560,13 +572,11 @@ return [
          * (offline lexicon, OpenAI-compatible provider, image classifier)
          * are listed together because they describe the same acts.
          *
-         * NOTE on the first offence: `severe` is 6 points, which is a
-         * 72-hour suspension on its own. That is intended for hate,
-         * doxxing and sexual content, and it is the same cost a confirmed
-         * report of those already carried. If a first nudity refusal
-         * should instead be a 24-hour posting restriction, move `nsfw`,
-         * `clip_nudity` and `SEX` down to `serious` here — one edit, no
-         * code change.
+         * NOTE on the first offence: `severe` is 3 points, a warning on
+         * its own; a second severe refusal is a 24-hour posting
+         * restriction. Only `critical` locks an account on the first
+         * offence. Moving a code between bands is one edit, no code
+         * change.
          */
         'severity' => [
             'critical' => [

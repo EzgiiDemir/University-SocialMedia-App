@@ -218,7 +218,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
               child: Text(AppLocale.of(context).t('act_cancel'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Sil')),
+              child: Text(AppLocale.of(context).t('common_delete'))),
         ],
       ),
     );
@@ -282,7 +282,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
           ),
           ListTile(
             leading: Icon(Icons.delete_outline, color: ArucadColors.danger),
-            title: Text('Sil', style: TextStyle(color: ArucadColors.danger)),
+            title: Text(AppLocale.of(context).t('common_delete'), style: TextStyle(color: ArucadColors.danger)),
             onTap: () => Navigator.pop(ctx, 'delete'),
           ),
         ]),
@@ -388,7 +388,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
       if (await showModerationNoticeFor(context, e)) return;
       if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Profil fotoğrafı kaydedilemedi: $e')),
+        SnackBar(content: Text(AppLocale.of(context).t('profile_photo_failed'))),
       );
     }
   }
@@ -571,8 +571,8 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                   if (!mounted || !context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                        content: Text(
-                            '$_displayName engellendi / engel kaldırıldı')),
+                        content: Text(AppLocale.of(context).t(
+                            'social_blocked_toggled', {'name': _displayName}))),
                   );
                 } else if (v == 'report') {
                   // The shared sheet replaces a yes/no dialog that filed
@@ -734,7 +734,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                                 repository: widget.repository,
                                 peer: _displayName))),
                     icon: Icon(Icons.chat_bubble_outline, size: 16),
-                    label: Text('Mesaj'),
+                    label: Text(AppLocale.of(context).t('common_message')),
                   ),
                 ),
               ],
@@ -755,7 +755,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                   } catch (e) {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Ayar kaydedilemedi: $e')),
+                      SnackBar(content: Text(AppLocale.of(context).t('settings_save_failed'))),
                     );
                   }
                 },
@@ -903,8 +903,8 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                     child: Center(
                         child: Text(
                             fromArchive
-                                ? 'Henüz arşivlenmiş gönderi yok.'
-                                : 'Henüz gönderi yok.',
+                                ? AppLocale.of(context).t('sp_no_archived_posts')
+                                : AppLocale.of(context).t('sp_no_posts'),
                             style: const TextStyle(color: ArucadColors.muted))),
                   );
                 }
@@ -1001,9 +1001,9 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                                           value: 'edit',
                                           child: Text(AppLocale.of(context)
                                               .t('act_edit'))),
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                           value: 'delete',
-                                          child: Text('Sil',
+                                          child: Text(AppLocale.of(context).t('common_delete'),
                                               style: TextStyle(
                                                   color: ArucadColors.danger))),
                                     ],
@@ -1021,7 +1021,6 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                         child: LoadMoreButton(
                           shown: shown,
                           total: gridPosts.length,
-                          itemLabel: 'gönderi',
                           onTap: () =>
                               setState(() => _visibleCount += kPageSize),
                         ),
@@ -1167,7 +1166,7 @@ class _StudentBioCard extends StatelessWidget {
           ],
           if (user.projects.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text('Projeler',
+            Text(AppLocale.of(context).t('sp_projects'),
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 12.5,

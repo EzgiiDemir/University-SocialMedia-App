@@ -251,7 +251,6 @@ class _ExploreSportsScreenState extends State<ExploreSportsScreen> {
                             return LoadMoreButton(
                               shown: shown,
                               total: filtered.length,
-                              itemLabel: 'spor',
                               onTap: () =>
                                   setState(() => _visible += kPageSize),
                             );

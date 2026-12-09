@@ -7,6 +7,8 @@ import 'package:arucad_campus_prototype/core/services/contracts.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/features/clubs/club_detail_screen.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_widgets.dart';
+import 'package:arucad_campus_prototype/core/config/content_categories.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 class ExploreEventChip extends StatelessWidget {
   final CampusEvent event;
@@ -42,7 +44,7 @@ class ExploreEventChip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(event.category,
+          Text(localizedActivityCategory(AppLocale.of(context), event.category),
               style: TextStyle(
                   color: ink, fontSize: 11, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
@@ -117,7 +119,9 @@ class ExploreClubTile extends StatelessWidget {
                         style: const TextStyle(
                             fontWeight: FontWeight.w900, fontSize: 15)),
                     const SizedBox(height: 4),
-                    Text(club.category,
+                    Text(
+                        localizedActivityCategory(
+                            AppLocale.of(context), club.category),
                         style: TextStyle(
                             color: accent,
                             fontSize: 12,
@@ -195,7 +199,8 @@ class _ExploreFoodVenueTileState extends State<ExploreFoodVenueTile> {
     final venue = widget.venue;
     final menu = venue.menuForDay(_day);
     final dayLabel =
-        _isToday ? 'Bugün' : '${_day.day}.${_day.month}.${_day.year}';
+        _isToday ? AppLocale.of(context).t('food_today')
+        : '${_day.day}.${_day.month}.${_day.year}';
     final accent = widget.accent;
     return Card(
       color: ArucadColors.paper,
@@ -240,14 +245,20 @@ class _ExploreFoodVenueTileState extends State<ExploreFoodVenueTile> {
             ),
           ]),
           const SizedBox(height: 8),
-          if (menu == null)
-            Text('$dayLabel için menü henüz girilmedi.',
+          // "No menu" only when there is nothing at all: the venue's typed
+          // menu below is still today's menu when no dated one was entered.
+          if (menu == null && (venue.menuText ?? '').trim().isEmpty)
+            Text(
+                _isToday
+                    ? AppLocale.of(context).t('food_no_menu_today')
+                    : AppLocale.of(context)
+                        .t('food_no_menu_day', {'day': dayLabel}),
                 style:
                     const TextStyle(color: ArucadColors.muted, fontSize: 12.5))
-          else ...[
+          else if (menu != null) ...[
             Text(
                 menu.items.isEmpty
-                    ? 'Menü detayı girilmedi'
+                    ? AppLocale.of(context).t('food_no_menu_detail')
                     : menu.items.join(' · '),
                 style: const TextStyle(fontSize: 12.5)),
             if (menu.price != null || menu.hours != null) ...[
@@ -273,7 +284,7 @@ class _ExploreFoodVenueTileState extends State<ExploreFoodVenueTile> {
             OutlinedButton.icon(
               onPressed: _openMenuFile,
               icon: const Icon(Icons.download_outlined, size: 16),
-              label: const Text('Aylık Menüyü Aç / İndir',
+              label: Text(AppLocale.of(context).t('food_monthly_menu'),
                   style: TextStyle(fontSize: 12.5)),
             ),
           ],
@@ -283,13 +294,3 @@ class _ExploreFoodVenueTileState extends State<ExploreFoodVenueTile> {
   }
 }
 
-String exploreEventReason(CampusEvent event, CampusUser? me) {
-  final interests = me?.interests ?? const <String>[];
-  for (final interest in interests) {
-    if (event.category.toLowerCase().contains(interest.toLowerCase()) ||
-        interest.toLowerCase().contains(event.category.toLowerCase())) {
-      return 'İlgi alanına uygun: $interest';
-    }
-  }
-  return 'Bu hafta öne çıkan etkinlik';
-}

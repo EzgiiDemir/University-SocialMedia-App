@@ -72,7 +72,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       if (!mounted) return;
       setState(() => _post = before);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Beğeni kaydedilemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('post_like_failed'))),
       );
     }
   }
@@ -84,7 +84,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kaydetme işlemi tamamlanamadı.')),
+        SnackBar(content: Text(AppLocale.of(context).t('post_save_failed'))),
       );
     }
   }
@@ -100,7 +100,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           id: 'tmp-${DateTime.now().millisecondsSinceEpoch}',
           author: _myName ?? '',
           text: text,
-          meta: 'şimdi',
+          meta: AppLocale.of(context).t('clm_just_now'),
         ),
       ]);
     });
@@ -117,7 +117,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       if (!mounted) return;
       setState(() => _post = previous);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Yorum kaydedilemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('post_comment_failed'))),
       );
     }
   }
@@ -136,7 +136,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       if (!context.mounted) return;
       if (place == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('"$tag" için eşleşen mekân bulunamadı.')));
+            SnackBar(
+                content: Text(AppLocale.of(context)
+                    .t('social_tag_no_place', {'tag': tag}))));
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
@@ -150,7 +152,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Mekân açılamadı.')));
+          .showSnackBar(SnackBar(content: Text(AppLocale.of(context).t('post_place_failed'))));
     }
   }
 

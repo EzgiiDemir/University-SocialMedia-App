@@ -7,6 +7,7 @@ use App\Services\Ai\Facts\SupportedFactsRollout;
 use App\Services\Ai\RetrievalVersion;
 use App\Services\FcmClient;
 use App\Services\HttpFcmClient;
+use App\Services\Integrations\IntegrationSettings;
 use App\Services\NullFcmClient;
 use App\Services\Sis\SisProvider;
 use App\Services\Sis\UnavailableSisProvider;
@@ -17,6 +18,7 @@ use App\Services\Web\WebSearchProvider;
 use App\Support\EnvironmentGuard;
 use App\Support\RequestMemo;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -73,10 +75,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Admin-managed integration values override deployment defaults.
+        // Secrets remain encrypted in app_settings and are never rendered.
+        app(IntegrationSettings::class)->bootOverrides();
+
         // Any edit to data the assistant reads invalidates cached answers.
         RetrievalVersion::listen();
 
         EnvironmentGuard::assertSafe();
+
+        $this->registerDevProcesses();
 
         // The "api" named limiter used by `throttle:api` in routes/api.php
         // — Laravel 11+'s minimal skeleton doesn't pre-register this the
@@ -94,6 +102,20 @@ class AppServiceProvider extends ServiceProvider
 
         // Ask ARUCAD / Groq proxy — tighter than the general API budget so
         // a single client cannot burn the upstream key at 300 req/min.
+        // Password sign-in. Much tighter than 'api' because with Active
+        // Directory enabled every attempt is a real credential guess against
+        // the campus directory (and can trip AD account lockout). Keyed on
+        // ip + identifier so one attacker cannot lock out everyone behind a
+        // shared NAT, nor spray one account from many addresses unnoticed.
+        RateLimiter::for('login', function ($request) {
+            $identifier = strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(10)->by('login-ip:'.$request->ip()),
+                Limit::perMinute(5)->by('login-id:'.$identifier.'|'.$request->ip()),
+            ];
+        });
+
         RateLimiter::for('ai', function ($request) {
             $perMinute = (int) config('services.groq.rate_limit_per_minute', 20);
 
@@ -157,5 +179,41 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('tour-proxy', function ($request) {
             return Limit::perMinute(1200)->by($request->ip());
         });
+    }
+
+    /**
+     * `php artisan dev` starts the whole local stack in one terminal.
+     *
+     * Every part has to be up for the app to behave like production: without
+     * Reverb each post, comment and like waited ~2 s on a refused connection
+     * (Windows retries a closed loopback port before failing); without the
+     * classifier uploads fail closed and Ask falls back to keyword search;
+     * without the scheduler the knowledge crawl and story expiry never run.
+     * Port 4000 because the app's debug builds call :4000. Vite is dropped:
+     * the Filament panel ships compiled assets.
+     */
+    private function registerDevProcesses(): void
+    {
+        if (! $this->app->runningInConsole() || ! $this->app->environment('local')) {
+            return;
+        }
+
+        // The same server as `composer serve`: OPcache on, which `artisan
+        // serve` leaves off and costs ~450 ms on every request (README).
+        DevCommands::register('php -d opcache.enable_cli=1 -d opcache.validate_timestamps=1 -S 0.0.0.0:4000 -t public server.php', 'server');
+        DevCommands::artisan('schedule:work', 'scheduler');
+        DevCommands::except('vite');
+
+        $service = realpath(base_path('../image-moderation-service'));
+        $python = $service === false ? false : realpath($service.(PHP_OS_FAMILY === 'Windows'
+            ? '\.venv\Scripts\python.exe'
+            : '/.venv/bin/python'));
+        // concurrently quotes each command, so a path with a space would split.
+        if ($python !== false && ! str_contains($python, ' ')) {
+            DevCommands::register(
+                "{$python} -m uvicorn app.main:app --app-dir {$service} --host 127.0.0.1 --port 8801",
+                'classifier',
+            );
+        }
     }
 }

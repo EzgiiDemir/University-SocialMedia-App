@@ -4,6 +4,7 @@ import 'campus_sites.dart';
 import 'poi_config.dart';
 import '../models/campus_models.dart';
 import '../models/geo_point.dart';
+import '../l10n/app_strings.dart';
 
 /// Collapses the raw Google-Places / calculated-on-map categories in
 /// [poi_config.dart] down to a small, student-facing taxonomy so Explore's
@@ -47,6 +48,28 @@ String normalizeCategory(String raw) {
     default:
       return raw;
   }
+}
+
+/// A place's category in the student's language: the [normalizeCategory]
+/// label through the string table, instead of the raw catalogue value
+/// ("Admin+Academic") or the Turkish-only label. A category outside the
+/// taxonomy is shown as stored.
+String localizedPlaceCategory(AppStrings strings, String raw) {
+  final key = switch (normalizeCategory(raw)) {
+    'Giriş' => 'place_cat_entrance',
+    'Atölye' => 'place_cat_workshop',
+    'Galeri' => 'place_cat_gallery',
+    'Kütüphane' => 'place_cat_library',
+    'Sosyal Alan' => 'place_cat_social',
+    'Konaklama' => 'place_cat_accommodation',
+    'İdari' => 'place_cat_admin',
+    'Akademik' => 'place_cat_academic',
+    'Stüdyo' => 'place_cat_studio',
+    'Sahne' => 'place_cat_stage',
+    'Kampüs' => 'place_cat_campus',
+    _ => null,
+  };
+  return key == null ? raw : strings.t(key);
 }
 
 String _descriptionFor(String normalizedCategory, Poi poi) {

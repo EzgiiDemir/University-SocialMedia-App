@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:collection/collection.dart';
 
-import 'package:arucad_campus_prototype/features/widgets/linkified_text.dart';
+import 'package:arucad_campus_prototype/features/guide/rich_answer.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
 import 'package:arucad_campus_prototype/core/config/place_catalog.dart';
@@ -204,8 +204,8 @@ class _AskArucadScreenState extends State<AskArucadScreen> {
     } catch (_) {
       if (widget.repository is RestCampusRepository) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Sohbet silinemedi. Tekrar deneyin.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocale.of(context).t('ask_delete_failed'))));
         return;
       }
     }
@@ -310,7 +310,6 @@ class _AskArucadScreenState extends State<AskArucadScreen> {
     } catch (_) {
       answer = _ctx.localAnswer(value);
     }
-    answer = stripAskArucadMarkdown(answer);
     if (!mounted) return;
 
     // The question wins when it names a place. Otherwise take the subject of
@@ -733,14 +732,20 @@ class _ChatArea extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(
-                onPressed: sending ? null : () => onSend(inputController.text),
-                style: FilledButton.styleFrom(
-                    backgroundColor: ArucadColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: const CircleBorder(),
-                    padding: const EdgeInsets.all(14)),
-                child: const Icon(Icons.arrow_upward, size: 18),
+              // An icon-only button has no name for a screen reader; the
+              // tooltip gives it one.
+              Tooltip(
+                message: AppLocale.of(context).t('social_send'),
+                child: FilledButton(
+                  onPressed:
+                      sending ? null : () => onSend(inputController.text),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: ArucadColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: const CircleBorder(),
+                      padding: const EdgeInsets.all(14)),
+                  child: const Icon(Icons.arrow_upward, size: 18),
+                ),
               ),
             ]),
           ),
@@ -990,7 +995,8 @@ class _RichAnswerComponents extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     Text(
                         [
-                          place.category,
+                          localizedPlaceCategory(
+                              AppLocale.of(context), place.category),
                           if (place.building != null) place.building!,
                           if (place.floor != null) place.floor!,
                           if (place.room != null) place.room!,
@@ -1076,9 +1082,9 @@ class _MessageBubble extends StatelessWidget {
                     color:
                         Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(18)),
-                // Source URLs are the whole point of a grounded answer, so
-                // they have to be openable rather than read-only text.
-                child: LinkifiedText(message.text,
+                // Lists, service cards, quoted passages and openable source
+                // links, laid out from the answer's own text.
+                child: RichAnswer(message.text,
                     style: TextStyle(
                         fontSize: 14.5,
                         color: Theme.of(context).colorScheme.onSurface)),

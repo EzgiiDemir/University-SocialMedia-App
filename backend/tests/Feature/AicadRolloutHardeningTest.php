@@ -391,12 +391,31 @@ class AicadRolloutHardeningTest extends TestCase
 
     public function test_mode_parsing_keeps_true_and_false_working(): void
     {
-        foreach (['on' => 'on', 'true' => 'on', '1' => 'on', 'staff_only' => 'staff_only', 'off' => 'off', 'false' => 'off', 'nonsense' => 'off'] as $raw => $mode) {
-            putenv("AICAD_SUPPORTED_FACT_GENERATION_ENABLED={$raw}");
-            $config = require config_path('ai.php');
-            $this->assertSame($mode, $config['supported_facts']['mode'], $raw);
+        // Set where env() reads first ($_SERVER, $_ENV), not only putenv:
+        // a value phpunit.xml or a local .env put there would otherwise win.
+        $name = 'AICAD_SUPPORTED_FACT_GENERATION_ENABLED';
+        $saved = [$_SERVER[$name] ?? null, $_ENV[$name] ?? null, getenv($name)];
+        try {
+            foreach (['on' => 'on', 'true' => 'on', '1' => 'on', 'staff_only' => 'staff_only', 'off' => 'off', 'false' => 'off', 'nonsense' => 'off'] as $raw => $mode) {
+                $_SERVER[$name] = $_ENV[$name] = $raw;
+                putenv("{$name}={$raw}");
+                $config = require config_path('ai.php');
+                $this->assertSame($mode, $config['supported_facts']['mode'], $raw);
+            }
+        } finally {
+            [$server, $env, $put] = $saved;
+            if ($server === null) {
+                unset($_SERVER[$name]);
+            } else {
+                $_SERVER[$name] = $server;
+            }
+            if ($env === null) {
+                unset($_ENV[$name]);
+            } else {
+                $_ENV[$name] = $env;
+            }
+            putenv($put === false ? $name : "{$name}={$put}");
         }
-        putenv('AICAD_SUPPORTED_FACT_GENERATION_ENABLED');
     }
 
     // --- 5 / 6. Trace signals and rollout aggregates ---------------------------------------

@@ -25,7 +25,22 @@ class PdfTextExtractorTest extends TestCase
         $this->assertSame('', $result['text']);
     }
 
-    private function pdf(string $text): string
+    public function test_an_office_file_name_is_not_taken_as_the_title(): void
+    {
+        $result = PdfTextExtractor::extract($this->pdf('Kardes indirimi', 'Microsoft Word - 8. BURS VE 0ND0R0M YONETMEL0.docx'));
+
+        $this->assertNull($result['title']);
+        $this->assertStringNotContainsString('Microsoft Word', $result['text']);
+    }
+
+    public function test_a_real_title_is_kept(): void
+    {
+        $result = PdfTextExtractor::extract($this->pdf('Kardes indirimi', 'Burs ve Indirim Yonetmeligi'));
+
+        $this->assertSame('Burs ve Indirim Yonetmeligi', $result['title']);
+    }
+
+    private function pdf(string $text, ?string $title = null): string
     {
         $safe = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
         $stream = "BT /F1 12 Tf 72 720 Td ({$safe}) Tj ET";
@@ -36,6 +51,10 @@ class PdfTextExtractorTest extends TestCase
             '<< /Length '.strlen($stream)." >>\nstream\n{$stream}\nendstream",
             '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
         ];
+        if ($title !== null) {
+            $objects[] = '<< /Title ('.str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $title).') >>';
+        }
+        $count = count($objects) + 1;
         $pdf = "%PDF-1.4\n";
         $offsets = [0];
         foreach ($objects as $i => $object) {
@@ -43,11 +62,12 @@ class PdfTextExtractorTest extends TestCase
             $pdf .= ($i + 1)." 0 obj\n{$object}\nendobj\n";
         }
         $xref = strlen($pdf);
-        $pdf .= "xref\n0 6\n0000000000 65535 f \n";
-        for ($i = 1; $i <= 5; $i++) {
+        $pdf .= "xref\n0 {$count}\n0000000000 65535 f \n";
+        for ($i = 1; $i < $count; $i++) {
             $pdf .= sprintf("%010d 00000 n \n", $offsets[$i]);
         }
+        $info = $title !== null ? ' /Info 6 0 R' : '';
 
-        return $pdf."trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
+        return $pdf."trailer\n<< /Size {$count} /Root 1 0 R{$info} >>\nstartxref\n{$xref}\n%%EOF";
     }
 }

@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Further hostnames this same deployment answers on, comma-separated
+    // (e.g. the admin panel's own name). TrustHosts always trusts APP_URL's
+    // host and its subdomains; admin-aruverse is a sibling of api-aruverse,
+    // not a subdomain, so without this every admin request was a 400.
+    'trusted_hosts' => env('TRUSTED_HOSTS', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

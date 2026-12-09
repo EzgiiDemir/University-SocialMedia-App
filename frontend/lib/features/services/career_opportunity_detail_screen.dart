@@ -6,6 +6,7 @@ import 'package:arucad_campus_prototype/core/network/api_client.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_back_button.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 class CareerOpportunityDetailScreen extends StatefulWidget {
   final CampusRepository repository;
@@ -100,14 +101,14 @@ class _CareerOpportunityDetailScreenState
       if (!mounted) return;
       setState(() {
         _applying = false;
-        _success = 'Başvurun alındı.';
+        _success = AppLocale.of(context).t('detail_applied');
       });
     } on ApiClientException catch (e) {
       if (!mounted) return;
       setState(() => _applying = false);
       final msg = switch (e.code) {
-        'APPLICATION_EXISTS' => 'Bu ilana zaten başvurdunuz.',
-        'CV_REQUIRED' => 'Önce CV yükleyin.',
+        'APPLICATION_EXISTS' => AppLocale.of(context).t('co_already_applied'),
+        'CV_REQUIRED' => AppLocale.of(context).t('co_cv_required'),
         _ => e.message,
       };
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
@@ -119,13 +120,13 @@ class _CareerOpportunityDetailScreenState
     final o = _item;
     return Scaffold(
       appBar: AppBar(
-        title: Text(o?.title ?? 'İlan'),
+        title: Text(o?.title ?? AppLocale.of(context).t('co_title')),
         leading: const CampusBackButton(),
       ),
       body: _loading && o == null
           ? const Center(child: CircularProgressIndicator())
           : _error != null && o == null
-              ? Center(child: Text(_error!))
+              ? Center(child: Text(AppLocale.of(context).t('detail_load_failed')))
               : ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
                   children: [
@@ -140,33 +141,37 @@ class _CareerOpportunityDetailScreenState
                       style: const TextStyle(color: ArucadColors.muted),
                     ),
                     const SizedBox(height: 16),
-                    _block('İş tanımı', o.description),
-                    _block('Pozisyon amacı', o.purpose),
-                    _block('Aranan yetkinlikler', o.skills),
-                    _block('Aranan deneyim', o.experience),
-                    _block('Eğitim şartları', o.education),
-                    _block('Ek bilgiler', o.extraInfo),
+                    _block(AppLocale.of(context).t('co_description'), o.description),
+                    _block(AppLocale.of(context).t('co_purpose'), o.purpose),
+                    _block(AppLocale.of(context).t('co_skills'), o.skills),
+                    _block(AppLocale.of(context).t('co_experience'), o.experience),
+                    _block(AppLocale.of(context).t('co_education'), o.education),
+                    _block(AppLocale.of(context).t('co_extra'), o.extraInfo),
                     if (o.deadline != null)
                       _block(
-                        'Son başvuru',
+                        AppLocale.of(context).t('co_deadline'),
                         '${o.deadline!.day}.${o.deadline!.month}.${o.deadline!.year}',
                       ),
                     if (o.postedAt != null)
                       _block(
-                        'Yayın tarihi',
+                        AppLocale.of(context).t('co_posted'),
                         '${o.postedAt!.day}.${o.postedAt!.month}.${o.postedAt!.year}',
                       ),
                     const SizedBox(height: 12),
                     Text(
                       _profile?.hasCv == true
-                          ? 'Kayıtlı CV: ${_profile!.cvFileName ?? 'yüklendi'}'
-                          : 'Başvurmak için bir CV yükleyin.',
+                          ? AppLocale.of(context).t('co_cv_saved', {
+                              'name': _profile!.cvFileName ??
+                                  AppLocale.of(context).t('career_cv_uploaded')
+                            })
+                          : AppLocale.of(context).t('co_cv_needed'),
                       style: const TextStyle(fontSize: 13),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: _applying ? null : _pickCv,
-                      child: Text(_profile?.hasCv == true ? 'CV değiştir' : 'CV Yükle'),
+                      child: Text(AppLocale.of(context).t(
+                          _profile?.hasCv == true ? 'career_cv_change' : 'career_cv_upload')),
                     ),
                     const SizedBox(height: 10),
                     FilledButton(
@@ -174,9 +179,8 @@ class _CareerOpportunityDetailScreenState
                           backgroundColor: ArucadColors.primary,
                           foregroundColor: Colors.white),
                       onPressed: _applying ? null : _apply,
-                      child: Text(_applying
-                          ? 'Gönderiliyor…'
-                          : 'CV’ni Gönder ve Başvur'),
+                      child: Text(AppLocale.of(context)
+                          .t(_applying ? 'common_sending' : 'co_send_apply')),
                     ),
                     if (_success != null) ...[
                       const SizedBox(height: 10),

@@ -664,7 +664,9 @@ abstract class CampusRepository {
   // on Reverb private channels for new rows (see docs/API_CONTRACT.md).
   Future<List<ChatThreadPeer>> getChatThreadPeers(List<String> knownPeers);
   Future<List<ChatMessage>> getChatMessages(String peer);
-  Future<ChatMessage> sendChatMessage(String peer, String text);
+  /// [storyId] marks the message as a reply or reaction to that story.
+  Future<ChatMessage> sendChatMessage(String peer, String text,
+      {String? storyId});
   Future<ChatThreadPrefs> getChatPrefs();
   Future<ChatThreadPrefState> toggleChatPref(String peer, String field);
   Future<List<ChatGroup>> getChatGroups();

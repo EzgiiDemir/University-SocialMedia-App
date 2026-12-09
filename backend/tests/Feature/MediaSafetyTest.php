@@ -237,9 +237,13 @@ class MediaSafetyTest extends TestCase
         // Naming the reason lets someone fix an honest mistake; a bare
         // "not allowed" just gets retried with the same file.
         $this->assertStringContainsString('çıplaklık', mb_strtolower($message));
-        // And the consequence of doing it again is stated where the person
-        // who needs it is certain to be reading.
-        $this->assertStringContainsString('askıya', mb_strtolower($message));
+        // And what this costs them is stated where the person who needs it
+        // is certain to be reading. A first severe refusal is a warning under
+        // the graduated ladder in config/moderation.php, so the message says
+        // so and shows the points instead of threatening a suspension.
+        $lower = mb_strtolower($message);
+        $this->assertStringContainsString('uyarı', $lower);
+        $this->assertStringContainsString('puan', $lower);
     }
 
     public function test_a_clean_image_still_publishes_normally(): void

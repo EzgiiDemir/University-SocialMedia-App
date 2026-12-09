@@ -1,0 +1,24 @@
+# Reverb websocket server (realtime chat and notifications). Loopback only:
+# nginx proxies wss://api-aruverse.arucad.edu.tr/app/ to it
+# (deploy/nginx/production/api-aruverse.conf). If it stops, the app keeps
+# working over REST.
+#
+#   sudo install -m644 deploy/systemd/aruverse-reverb.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aruverse-reverb
+
+[Unit]
+Description=ARUVERSE Reverb websocket server
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/aruverse-api
+ExecStart=/usr/bin/php artisan reverb:start --host=127.0.0.1 --port=8080
+Restart=always
+RestartSec=5
+# One file descriptor per connected client.
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

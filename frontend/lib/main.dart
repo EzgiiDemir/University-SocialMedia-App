@@ -109,6 +109,57 @@ Future<void> _mountApp() async {
   );
 }
 
+class _ServerAuthConfig {
+  final EntraAuthProvider? entra;
+  final bool passwordEnabled;
+
+  const _ServerAuthConfig({this.entra, required this.passwordEnabled});
+}
+
+/// Server-authoritative login availability for Entra and Active Directory.
+Future<_ServerAuthConfig> _authConfigFromServer(ApiClient client) async {
+  try {
+    /*
+     * Bounded, because this runs BEFORE the first frame.
+     *
+     * ApiClient's own timeout is 20 seconds, which is right for a request a
+     * student is waiting on inside the app and badly wrong here: on a slow
+     * or unreachable network this held the launch screen blank for the full
+     * twenty before anything was painted. All it decides is whether the
+     * "Sign in with Microsoft" button appears, and email/password sign-in
+     * works regardless — so the app starting is worth more than that button
+     * being right on the very first try.
+     */
+    final cfg = await client
+        .get('/auth/entra/config')
+        .timeout(const Duration(seconds: 3));
+    final data = cfg['data'];
+    if (data is Map<String, dynamic>) {
+      final passwordEnabled = data['passwordEnabled'] == true;
+      if (data['configured'] != true) {
+        return _ServerAuthConfig(passwordEnabled: passwordEnabled);
+      }
+      final tenant = (data['tenantId'] as String? ?? '').trim();
+      final clientId = (data['clientId'] as String? ?? '').trim();
+      final redirect = (data['redirectUri'] as String? ?? '').trim();
+      if (tenant.isNotEmpty && clientId.isNotEmpty && redirect.isNotEmpty) {
+        return _ServerAuthConfig(
+          passwordEnabled: passwordEnabled,
+          entra: EntraAuthProvider(
+            tenantId: tenant,
+            clientId: clientId,
+            redirectUri: redirect,
+          ),
+        );
+      }
+      return _ServerAuthConfig(passwordEnabled: passwordEnabled);
+    }
+  } catch (_) {}
+  // A bootstrap failure must not re-enable a method the server may have
+  // disabled. Existing saved sessions can still restore normally.
+  return const _ServerAuthConfig(passwordEnabled: false);
+}
+
 Future<void> _mountAppWithConfig({
   required AppConfig config,
 }) async {
@@ -133,38 +184,16 @@ Future<void> _mountAppWithConfig({
       baseUrl: apiBaseUrl,
       authTokenAdapter: SessionTokenAdapter(portal: portal),
     );
-    EntraAuthProvider? entra;
-    try {
-      /*
-       * Bounded, because this runs BEFORE the first frame.
-       *
-       * ApiClient's own timeout is 20 seconds, which is right for a request a
-       * student is waiting on inside the app and badly wrong here: on a slow
-       * or unreachable network this held the launch screen blank for the full
-       * twenty before anything was painted. All it decides is whether the
-       * "Sign in with Microsoft" button appears, and email/password sign-in
-       * works regardless — so the app starting is worth more than that button
-       * being right on the very first try.
-       */
-      final cfg = await client
-          .get('/auth/entra/config')
-          .timeout(const Duration(seconds: 3));
-      final data = cfg['data'];
-      if (data is Map<String, dynamic> && data['configured'] == true) {
-        final tenant = (data['tenantId'] as String? ?? '').trim();
-        final clientId = (data['clientId'] as String? ?? '').trim();
-        final redirect = (data['redirectUri'] as String? ?? '').trim();
-        if (tenant.isNotEmpty && clientId.isNotEmpty && redirect.isNotEmpty) {
-          entra = EntraAuthProvider(
-            tenantId: tenant,
-            clientId: clientId,
-            redirectUri: redirect,
-          );
-        }
-      }
-    } catch (_) {}
-    authProvider =
-        RestAuthProvider(client: client, portal: portal, entra: entra);
+    // flutter_appauth has no web implementation: on the web the button
+    // would appear and every tap fail silently. Web sign-in needs its own
+    // flow (an SPA redirect over HTTPS), so it is simply not offered there.
+    final serverAuth = await _authConfigFromServer(client);
+    authProvider = RestAuthProvider(
+      client: client,
+      portal: portal,
+      entra: kIsWeb ? null : serverAuth.entra,
+      passwordSignInAvailable: serverAuth.passwordEnabled,
+    );
     repository = RestCampusRepository(client: client);
   } else if (entraConfig.isConfigured) {
     authProvider = EntraAuthProvider(

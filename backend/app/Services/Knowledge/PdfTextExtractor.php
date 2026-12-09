@@ -26,7 +26,7 @@ final class PdfTextExtractor
             }
 
             $text = implode("\n\n", $parts);
-            $title = trim((string) ($details['Title'] ?? '')) ?: null;
+            $title = self::title((string) ($details['Title'] ?? ''));
             $pageCount = count($document->getPages());
 
             return [
@@ -45,6 +45,29 @@ final class PdfTextExtractor
                 'error' => mb_substr($e->getMessage(), 0, 500),
             ];
         }
+    }
+
+    /**
+     * The document's own title, or null to let the crawler name it from the
+     * URL.
+     *
+     * Office exports put the source file name there ("Microsoft Word -
+     * 8. BURS VE İNDİRİM YÖNETMELİĞİ.docx"), and the parser mis-decodes its
+     * non-ASCII letters ("0ND0R0M YÖNETMEL0˞0"). The title is prefixed to
+     * every passage, so that garbage reached students verbatim in answers.
+     */
+    private static function title(string $raw): ?string
+    {
+        $title = trim($raw);
+
+        if ($title === ''
+            || ! mb_check_encoding($title, 'UTF-8')
+            || preg_match('/[\x{FFFD}\p{Cc}]/u', $title)
+            || preg_match('/^Microsoft (Word|Excel|PowerPoint)\s*-|\.(docx?|xlsx?|pptx?|odt|pdf)$/iu', $title)) {
+            return null;
+        }
+
+        return $title;
     }
 
     private static function clean(string $text): string

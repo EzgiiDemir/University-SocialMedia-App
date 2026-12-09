@@ -17,6 +17,7 @@ import 'package:arucad_campus_prototype/features/map/in_app_navigation_screen.da
 import 'package:arucad_campus_prototype/features/services/appointment_booking_screen.dart';
 import 'package:arucad_campus_prototype/features/widgets/block_renderer.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_back_button.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// Turns a service from a one-line "directory" entry into a real
 /// Who/Where/When/How answer. Navigation / 360 use synced directory +
@@ -224,9 +225,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     // Last resort only when Places/directory have no building pin yet.
     final site = campusSites.firstWhere((s) => s.id == 'main',
         orElse: () => campusSites.first);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text(
-          'Bu birim için kesin bina koordinatı yok; ana kampüse yönlendiriliyor.'),
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(AppLocale.of(context).t('sd_no_coords_main')),
     ));
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => InAppNavigationScreen(
@@ -240,8 +240,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   void _openTour(BuildContext context) {
     final url = _tourUrl;
     if (url == null || url.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Bu birim için 360° tur bağlantısı henüz yok.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocale.of(context).t('sd_no_tour'))));
       return;
     }
     open360Tour(context, url, tourTarget: _tourTarget, title: _service.title);
@@ -277,7 +277,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           ],
           if (_service.topics.isNotEmpty) ...[
             const SizedBox(height: 24),
-            const Text('Ne için yardımcı olabiliriz?',
+            Text(AppLocale.of(context).t('sd_help_with'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
             const SizedBox(height: 10),
             Wrap(
@@ -293,30 +293,32 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ),
           ],
           const SizedBox(height: 24),
-          const Text('Bilgiler',
+          Text(AppLocale.of(context).t('sd_info'),
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
           const SizedBox(height: 10),
           _InfoRow(
             icon: Icons.schedule_outlined,
-            label: 'Çalışma Saatleri',
-            value: _service.hours ?? 'Henüz girilmedi',
+            label: AppLocale.of(context).t('sd_hours'),
+            value: _service.hours ?? AppLocale.of(context).t('sd_not_entered'),
             muted: _service.hours == null,
           ),
           _InfoRow(
             icon: Icons.place_outlined,
-            label: 'Konum',
-            value: location.isNotEmpty ? location : 'Henüz girilmedi',
+            label: AppLocale.of(context).t('sd_location'),
+            value: location.isNotEmpty
+                ? location
+                : AppLocale.of(context).t('sd_not_entered'),
             muted: location.isEmpty,
           ),
           if (_service.contactPerson != null)
             _InfoRow(
               icon: Icons.person_outline,
-              label: 'Yetkili',
+              label: AppLocale.of(context).t('sd_contact_person'),
               value: _service.contactPerson!,
             ),
           _InfoRow(
             icon: Icons.mail_outline,
-            label: 'E-posta',
+            label: AppLocale.of(context).t('sd_email'),
             value: _service.contact,
           ),
           FutureBuilder<List<DirectoryEntry>>(
@@ -329,7 +331,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('İlgili Kişiler / Odalar',
+                    Text(AppLocale.of(context).t('sd_related'),
                         style: TextStyle(
                             fontWeight: FontWeight.w900, fontSize: 15)),
                     const SizedBox(height: 10),
@@ -357,44 +359,37 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     AppointmentBookingScreen(repository: widget.repository!),
               )),
               icon: const Icon(Icons.event_available_outlined),
-              label: const Text('Randevu Al'),
+              label: Text(AppLocale.of(context).t('sd_book')),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: _contact,
               icon: const Icon(Icons.mail_outline),
-              label: const Text('İletişime Geç'),
+              label: Text(AppLocale.of(context).t('sd_contact')),
             ),
           ] else
             FilledButton.icon(
               onPressed: _contact,
               icon: const Icon(Icons.mail_outline),
-              label: const Text('İletişime Geç'),
+              label: Text(AppLocale.of(context).t('sd_contact')),
             ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: !_navResolved ? null : () => _goToCampus(context),
             icon: const Icon(Icons.directions_walk),
-            label: Text(_navPlace != null
-                ? 'Birime Git${_service.building != null ? ' (${_service.building})' : ''}'
-                : 'Kampüse Git'),
+            label: Text(_navPlace == null
+                ? AppLocale.of(context).t('sd_go_campus')
+                : _service.building != null
+                    ? AppLocale.of(context)
+                        .t('sd_go_unit_in', {'building': _service.building})
+                    : AppLocale.of(context).t('sd_go_unit')),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: !_navResolved ? null : () => _openTour(context),
             icon: const Icon(Icons.threed_rotation),
-            label: const Text('360° Tur'),
+            label: Text(AppLocale.of(context).t('common_tour_360')),
           ),
-          if (_navResolved &&
-              (_navPlace == null || _tourUrl == null) &&
-              (location.isEmpty || _service.hours == null)) ...[
-            const SizedBox(height: 20),
-            Text(
-              'Not: konum ve/veya 360 bağlantısı directory senkronundan gelmediyse '
-              'Yönetim Paneli veya `php artisan campus:sync-360-directory` ile güncellenir.',
-              style: TextStyle(color: ArucadColors.muted, fontSize: 12),
-            ),
-          ],
         ],
       ),
     );

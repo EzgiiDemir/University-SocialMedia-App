@@ -37,6 +37,13 @@ echo "Building ARUVERSE web"
 echo "  environment : $ENVIRONMENT"
 echo "  api base url: $API_BASE_URL"
 
+# ChatRealtimeConfig keeps realtime off unless REVERB_ENABLED=true, and with
+# no key it would connect with the dev placeholder and retry forever. So the
+# key decides: given → realtime on, absent → REST-only (the app still works).
+REVERB_ENABLED=false
+[[ -n "$REVERB_APP_KEY" ]] && REVERB_ENABLED=true
+echo "  realtime    : $REVERB_ENABLED"
+
 flutter pub get
 
 flutter build web \
@@ -47,6 +54,7 @@ flutter build web \
   --dart-define=REVERB_HOST="$REVERB_HOST" \
   --dart-define=REVERB_PORT="$REVERB_PORT" \
   --dart-define=REVERB_SCHEME="$REVERB_SCHEME" \
+  --dart-define=REVERB_ENABLED="$REVERB_ENABLED" \
   --dart-define=REVERB_APP_KEY="$REVERB_APP_KEY" \
   --dart-define=SENTRY_DSN="$SENTRY_DSN"
 

@@ -5,6 +5,7 @@ import 'package:arucad_campus_prototype/core/network/api_client.dart';
 import 'package:arucad_campus_prototype/core/services/contracts.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_back_button.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 class ConsultationDetailScreen extends StatefulWidget {
   final CampusRepository repository;
@@ -78,13 +79,13 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
       if (!mounted) return;
       setState(() {
         _applying = false;
-        _success = 'Başvurun alındı.';
+        _success = AppLocale.of(context).t('detail_applied');
       });
     } on ApiClientException catch (e) {
       if (!mounted) return;
       setState(() => _applying = false);
       final msg = e.code == 'APPLICATION_EXISTS'
-          ? 'Bu danışmanlığa zaten başvurdunuz.'
+          ? AppLocale.of(context).t('cs_already_applied')
           : e.message;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -95,7 +96,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
     final c = _item;
     return Scaffold(
       appBar: AppBar(
-        title: Text(c?.title ?? 'Danışmanlık'),
+        title: Text(c?.title ?? AppLocale.of(context).t('cs_title')),
         leading: const CampusBackButton(),
       ),
       body: _loading && c == null
@@ -109,26 +110,27 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
                         style: const TextStyle(
                             fontWeight: FontWeight.w900, fontSize: 22)),
                     const SizedBox(height: 16),
-                    _block('Amaç', c.purpose),
-                    _block('Kimler için uygun', c.audience),
-                    _block('İçerik', c.content),
-                    _block('Neler kazandırır', c.outcomes),
-                    _block('Süre', c.duration),
-                    _block('Uygulanma şekli', c.format),
-                    _block('Gerekli koşullar', c.requirements),
-                    _block('Danışman', c.counselorName),
+                    _block(AppLocale.of(context).t('cs_purpose'), c.purpose),
+                    _block(AppLocale.of(context).t('cs_audience'), c.audience),
+                    _block(AppLocale.of(context).t('cs_content'), c.content),
+                    _block(AppLocale.of(context).t('cs_outcomes'), c.outcomes),
+                    _block(AppLocale.of(context).t('cs_duration'), c.duration),
+                    _block(AppLocale.of(context).t('cs_format'), c.format),
+                    _block(AppLocale.of(context).t('cs_requirements'), c.requirements),
+                    _block(AppLocale.of(context).t('cs_counselor'), c.counselorName),
                     TextField(
                       controller: _notesC,
                       maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: 'Not (isteğe bağlı)',
+                      decoration: InputDecoration(
+                        labelText: AppLocale.of(context).t('consult_note'),
                         border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 14),
                     FilledButton(
                       onPressed: _applying ? null : _apply,
-                      child: Text(_applying ? 'Gönderiliyor…' : 'Başvur'),
+                      child: Text(AppLocale.of(context)
+                          .t(_applying ? 'common_sending' : 'cs_apply')),
                     ),
                     if (_success != null) ...[
                       const SizedBox(height: 10),

@@ -18,18 +18,23 @@ happens if it ships without it.
 
 **Needs:** university legal / data protection officer.
 
-`docs/legal/privacy.md` has **4** bracketed placeholders and
-`docs/legal/community-guidelines.md` has **5**. They are mirrored into
+`docs/legal/privacy.md` and `docs/legal/community-guidelines.md` each have
+**2** bracketed placeholders left. They are mirrored into
 `frontend/assets/legal/` and published at `/legal/privacy` and
 `/legal/community-guidelines` in three languages.
 
 | Placeholder | What it needs |
 |---|---|
-| `[Date]` | Effective date of the policy |
-| `[University address]` | Registered postal address of the data controller |
-| `[Legal institution name]` | The exact legal entity, not the brand name |
-| `[appeal method or email]` | Where a student sends a moderation appeal |
-| `[Link]` | Wherever the document points at another document |
+| `[Date]` | Effective date of the policy (both documents) |
+| `[privacy@arucad.edu.tr]` | Confirm this mailbox exists, or name the real privacy contact |
+| `[Responsible department]` | The university unit that handles safety reports |
+
+Filled on 23 October 2026 from verifiable sources, for legal to confirm:
+the controller's address (aday.arucad.edu.tr/iletisim), its legal name (as
+written in the university's own regulations), support@arucad.edu.tr (the
+app's configured mailbox), and the appeal and report routes (the app's
+"Appeal this decision" and "Report" actions). Any edit changes the policy
+version, so students are asked to accept again.
 
 A store reviewer opens these URLs during review. A policy containing the
 word `[Date]` is a rejection, and an unfilled controller identity is a

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 
 /// Display frames. 4:5 is the default a post is *shown* in; stories are
@@ -113,7 +114,7 @@ class FramedMediaPreview extends StatelessWidget {
                 left: 6,
                 bottom: 6,
                 child: IconButton.filled(
-                  tooltip: 'Kırp / konumlandır',
+                  tooltip: AppLocale.of(context).t('media_crop'),
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.black54,
                     minimumSize: const Size(36, 36),

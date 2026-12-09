@@ -5,9 +5,12 @@ namespace App\Filament\Pages;
 use App\Models\User;
 use App\Services\Ai\AiProviderManager;
 use App\Services\Ai\AiTelemetry;
+use App\Services\ActiveDirectoryAuthenticator;
 use App\Services\AuditLogger;
+use App\Services\AuthMethodPolicy;
 use App\Services\GranularPermissions;
 use App\Services\Integrations\IntegrationRegistry;
+use App\Services\Integrations\IntegrationSettings;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -18,10 +21,8 @@ use UnitEnum;
 /**
  * Integrations — what this product is wired to, and whether it is working.
  *
- * A read-and-operate page, not a credential editor. Credentials arrive by
- * deploy (env) or through the existing site-settings screen, which already
- * stores them write-only; putting a second edit path here would mean a
- * second place that could leak them.
+ * The page also owns the single operator edit path. Public configuration is
+ * shown; secret inputs are write-only and stored encrypted.
  *
  * All of the thinking lives in [IntegrationRegistry] so this page and the
  * JSON API can never disagree about whether something is connected.
@@ -38,6 +39,14 @@ class Integrations extends Page
 
     /** @var list<array<string, mixed>> */
     public array $rows = [];
+
+    public ?string $editingKey = null;
+
+    /** @var list<array<string, mixed>> */
+    public array $editFields = [];
+
+    /** @var array<string, string> */
+    public array $editValues = [];
 
     public static function getNavigationLabel(): string
     {
@@ -148,6 +157,12 @@ class Integrations extends Page
             return;
         }
 
+        if ($refusal = $this->loginSwitchRefusal($definition->key, $enabled)) {
+            Notification::make()->title($definition->name)->body($refusal)->danger()->send();
+
+            return;
+        }
+
         $user = auth()->user();
         $registry->setEnabled($definition, $enabled, $user instanceof User ? $user->email : null);
 
@@ -163,6 +178,100 @@ class Integrations extends Page
             ->success()
             ->send();
 
+        $this->refreshRows();
+    }
+
+    /**
+     * Server-side guard for the two login switches: an operator must not be
+     * able to lock every user out, or turn on a method that cannot work yet.
+     */
+    private function loginSwitchRefusal(string $key, bool $enabled): ?string
+    {
+        if (! in_array($key, ['entra', 'active_directory'], true)) {
+            return null;
+        }
+
+        $policy = app(AuthMethodPolicy::class);
+        $registry = app(IntegrationRegistry::class);
+
+        if ($enabled) {
+            return $registry->find($key)?->isConfigured()
+                ? null
+                : 'Önce bağlantı ayarlarını doldurup kaydedin; yapılandırılmamış yöntem etkinleştirilemez.';
+        }
+
+        $other = $key === 'entra' ? $policy->activeDirectoryEnabled() : $policy->entraEnabled();
+        $otherUsable = $key === 'entra'
+            ? $other && app(ActiveDirectoryAuthenticator::class)->configured()
+            : $other && (bool) $registry->find('entra')?->isConfigured();
+
+        return $otherUsable || $policy->localPasswordEnabled()
+            ? null
+            : 'Bu, kullanıcıların giriş yapabildiği son yöntem. Önce diğer yöntemi etkinleştirin.';
+    }
+
+    public function edit(string $key): void
+    {
+        if (! $this->canManage()) {
+            $this->denied();
+
+            return;
+        }
+        $definition = app(IntegrationRegistry::class)->find($key);
+        if ($definition === null) {
+            return;
+        }
+        $fields = app(IntegrationSettings::class)->fieldsFor($definition);
+        if ($fields === []) {
+            return;
+        }
+
+        $this->editingKey = $key;
+        $this->editFields = $fields;
+        $this->editValues = [];
+        foreach ($fields as $field) {
+            $this->editValues[$field['key']] = $field['value'];
+        }
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->editingKey = null;
+        $this->editFields = [];
+        $this->editValues = [];
+        $this->resetValidation();
+    }
+
+    public function saveSettings(): void
+    {
+        if (! $this->canManage() || $this->editingKey === null) {
+            $this->denied();
+
+            return;
+        }
+        $definition = app(IntegrationRegistry::class)->find($this->editingKey);
+        if ($definition === null) {
+            return;
+        }
+
+        foreach ($this->editValues as $key => $value) {
+            if (! is_string($value) || mb_strlen($value) > 10000) {
+                $this->addError('editValues.'.$key, 'Geçersiz veya çok uzun değer.');
+
+                return;
+            }
+        }
+
+        app(IntegrationSettings::class)->save($definition, $this->editValues);
+        AuditLogger::logAsCurrentUser('update', 'integration', $definition->name.' ayarları güncellendi');
+
+        Notification::make()
+            ->title($definition->name)
+            ->body('Entegrasyon ayarları kaydedildi.')
+            ->success()
+            ->send();
+
+        $this->cancelEdit();
         $this->refreshRows();
     }
 

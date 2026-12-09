@@ -120,15 +120,18 @@ class AdminModerationToolsTest extends TestCase
 
         // The severity bands, what each costs, and how long it counts.
         $this->assertSame(1, $policy['bands']['minor']['points']);
-        $this->assertSame(12, $policy['bands']['critical']['points']);
+        $this->assertSame(14, $policy['bands']['critical']['points']);
         $this->assertSame(730, $policy['bands']['critical']['expires_days']);
 
         // The one ladder every path is charged against.
         $this->assertSame('warning', $policy['ladder'][1]['action']);
-        $this->assertSame('posting_restriction', $policy['ladder'][3]['action']);
-        $this->assertSame(24, $policy['ladder'][3]['hours']);
-        $this->assertSame(72, $policy['ladder'][6]['hours']);
-        $this->assertSame(168, $policy['ladder'][12]['hours']);
+        $this->assertSame('posting_restriction', $policy['ladder'][4]['action']);
+        $this->assertSame(24, $policy['ladder'][4]['hours']);
+        $this->assertSame('posting_restriction', $policy['ladder'][7]['action']);
+        $this->assertSame(72, $policy['ladder'][7]['hours']);
+        $this->assertSame('temporary_suspension', $policy['ladder'][10]['action']);
+        $this->assertSame(72, $policy['ladder'][10]['hours']);
+        $this->assertSame(168, $policy['ladder'][14]['hours']);
         $this->assertSame(720, $policy['ladder'][20]['hours']);
 
         // Nothing on the published ladder is permanent.
@@ -145,6 +148,8 @@ class AdminModerationToolsTest extends TestCase
         $user = User::factory()->create(['strikes' => 1, 'last_violation_at' => now()]);
         app(AccountEnforcementPolicy::class)
             ->recordConfirmedViolation($user, 'harassment', 'serious', 'idem-offender');
+        app(AccountEnforcementPolicy::class)
+            ->recordConfirmedViolation($user, 'harassment', 'serious', 'idem-offender-2');
 
         $this->actingAsRole('moderator');
 
@@ -152,12 +157,12 @@ class AdminModerationToolsTest extends TestCase
 
         $offender = collect($users)->firstWhere('id', (string) $user->id);
         $this->assertNotNull($offender);
-        $this->assertSame(3, $offender['points']);
+        $this->assertSame(4, $offender['points']);
         $this->assertSame('posting_restriction', $offender['standing']['action']);
         $this->assertTrue($offender['postingRestricted']);
         $this->assertFalse($offender['currentlyBanned'],
             'A posting restriction is not a suspension.');
-        // One more point does not change the rung; the next one at 6 does.
+        // One more point does not change the rung; the next one at 7 does.
         $this->assertSame('posting_restriction', $offender['nextPenalty']['action']);
     }
 }

@@ -122,9 +122,8 @@ class _SportApplicationScreenState extends State<SportApplicationScreen> {
                     style: const TextStyle(
                         fontWeight: FontWeight.w900, fontSize: 15)),
                 const SizedBox(height: 8),
-                const Text(
-                  'Bu spora katılmak için ön başvuru doldurulur; ilgili spor '
-                  'sorumlusu inceler. Onay sonrası detay formu e-posta ile gelir.',
+                Text(
+                  s.t('sport_apply_about'),
                   style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 const SizedBox(height: 28),

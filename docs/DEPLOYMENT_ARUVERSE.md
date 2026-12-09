@@ -124,34 +124,39 @@ hosts read it from.
 
 ## 4. TLS
 
-The HTTPS server blocks reference certificates that do not exist yet, so
-**issue certificates before enabling those blocks** or `nginx -t` fails on a
-missing file.
+Production uses ARUCAD's wildcard certificate for all three hosts. It must
+cover `*.arucad.edu.tr`, include its issuing chain, and match the private key.
+The nginx files reference these fixed paths:
+
+- certificate bundle: `/etc/ssl/certs/star3_arucad_bundle.crt`
+- private key: `/etc/ssl/private/star3.arucad.key`
 
 ```bash
-# 1. HTTP only first: the redirect block serves the ACME challenge.
-sudo rm -f /etc/nginx/sites-enabled/{app,api,admin}-aruverse.conf
-sudo mkdir -p /var/www/certbot
-sudo nginx -t && sudo systemctl reload nginx
+# Never leave the private key world-readable.
+sudo chown root:root /etc/ssl/private/star3.arucad.key
+sudo chmod 600 /etc/ssl/private/star3.arucad.key
 
-# 2. One certificate per hostname (separate certs, so one name can be
-#    re-issued or moved without touching the others).
-sudo certbot certonly --webroot -w /var/www/certbot \
-  -d app-aruverse.arucad.edu.tr
-sudo certbot certonly --webroot -w /var/www/certbot \
-  -d api-aruverse.arucad.edu.tr
-sudo certbot certonly --webroot -w /var/www/certbot \
-  -d admin-aruverse.arucad.edu.tr
+# Verify the leaf certificate, names, dates, and key match before reload.
+sudo openssl x509 -in /etc/ssl/certs/star3_arucad_bundle.crt \
+  -noout -subject -issuer -dates -ext subjectAltName
+sudo openssl x509 -in /etc/ssl/certs/star3_arucad_bundle.crt -pubkey -noout \
+  | openssl pkey -pubin -outform DER | sha256sum
+sudo openssl pkey -in /etc/ssl/private/star3.arucad.key -pubout -outform DER \
+  | sha256sum
 
-# 3. Now enable the TLS blocks.
+# Enable the shared HTTP redirect and the three TLS hosts.
+sudo ln -sf /etc/nginx/sites-available/00-http-redirect.conf \
+  /etc/nginx/sites-enabled/00-http-redirect.conf
 for f in app-aruverse api-aruverse admin-aruverse; do
   sudo ln -sf "/etc/nginx/sites-available/$f.conf" "/etc/nginx/sites-enabled/$f.conf"
 done
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Renewal is certbot's systemd timer; confirm it with `systemctl list-timers |
-grep certbot` and test with `sudo certbot renew --dry-run`.
+This is an externally supplied institutional certificate, not a Certbot-managed
+certificate. ARUCAD IT must replace both files before expiry and repeat the
+key-match and `nginx -t` checks above. As installed on 10 November 2026, the
+certificate expires on **1 March 2027**.
 
 ### HSTS — after, not during
 
@@ -341,6 +346,7 @@ blocks only its own line item.
 | SMTP host / user / password | `MAIL_*`; e-mail integration stays *Not Configured* | ARUCAD IT |
 | Reverb app id / key / secret | realtime; generated at deploy | Deployer |
 | Entra tenant + client id, redirect URI | Microsoft sign-in stays *Not Configured* | ARUCAD IT |
+| Active Directory host, Base DN, read-only Bind DN/password and CA trust | Active Directory sign-in stays *Not Configured* | ARUCAD IT |
 | Firebase service account (project id, client e-mail, private key) | push stays *Not Configured*; inbox still works | ARUCAD |
 | `ROUTING_BASE_URL` + `ROUTING_DRIVING_BASE_URL` (OSRM foot + car graphs, Cyprus extract) | the unset mode returns 501; vehicles are never routed over the foot graph | Decision: self-host both (`docker compose --profile routing up -d`, see `deploy/osrm/`) or skip |
 | WordPress site URL + API token | WordPress stays *Not Configured* | ARUCAD web team |

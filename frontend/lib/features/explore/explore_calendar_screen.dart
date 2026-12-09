@@ -202,7 +202,6 @@ class _ExploreCalendarScreenState extends State<ExploreCalendarScreen> {
                     LoadMoreButton(
                       shown: dayShown,
                       total: dayItems.length,
-                      itemLabel: 'kayıt',
                       showCompleteLabel: false,
                       onTap: () =>
                           setState(() => _visibleDayCount += kPageSize),
@@ -358,7 +357,7 @@ class _MonthGrid extends StatelessWidget {
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final leading = (first.weekday + 6) % 7;
     final totalCells = ((leading + daysInMonth + 6) ~/ 7) * 7;
-    final labels = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    final labels = AppLocale.of(context).t('cal_weekdays_short').split(',');
 
     return Column(
       children: [

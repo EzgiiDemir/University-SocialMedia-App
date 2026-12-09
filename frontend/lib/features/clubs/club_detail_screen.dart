@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:collection/collection.dart';
 
+import 'package:arucad_campus_prototype/core/config/content_categories.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/config/campus_life_config.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
@@ -124,7 +125,10 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
   /// membership (see [_finalizeJoin]/[isApproved]) — the button itself
   /// flips to "Katıldın" as soon as the application exists, though.
   Future<void> _apply() async {
-    final isCommunity = widget.club.category.toLowerCase() == 'community';
+    // The catalogue spells it "Topluluk"; comparing with 'community' alone
+    // never matched, so community clubs got the plain club form.
+    final isCommunity =
+        activityCategoryKey(widget.club.category) == 'act_cat_community';
     final joined = await showApplyBottomSheet(
       context,
       repository: widget.repository,
@@ -206,7 +210,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(club.category,
+                      Text(localizedActivityCategory(s, club.category),
                           style: TextStyle(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -279,7 +283,8 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: _finalizeJoin,
-                      child: const Text('Üyeliği tamamla'),
+                      child: Text(
+                          AppLocale.of(context).t('club_complete_membership')),
                     ),
                   )
                 else

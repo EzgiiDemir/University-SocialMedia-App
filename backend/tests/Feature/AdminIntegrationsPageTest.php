@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Integrations;
+use App\Models\AppSetting;
 use App\Models\IntegrationState;
 use App\Models\RoleGrant;
 use App\Services\Integrations\IntegrationRegistry;
@@ -135,6 +136,42 @@ class AdminIntegrationsPageTest extends TestCase
         );
     }
 
+    public function test_the_last_usable_login_method_cannot_be_disabled(): void
+    {
+        config([
+            'services.entra.tenant_id' => 't', 'services.entra.client_id' => 'c',
+            'services.active_directory.host' => '',
+            'services.auth.local_password_enabled' => false,
+        ]);
+        $this->actingAsRole();
+
+        Livewire::test(Integrations::class)->call('toggle', 'entra', false);
+
+        $this->assertNull(IntegrationState::find('entra'));
+    }
+
+    public function test_an_unconfigured_login_method_cannot_be_enabled(): void
+    {
+        config(['services.active_directory.host' => '']);
+        $this->actingAsRole();
+
+        Livewire::test(Integrations::class)->call('toggle', 'active_directory', true);
+
+        $this->assertNull(IntegrationState::find('active_directory'));
+    }
+
+    public function test_password_sign_in_is_throttled_per_identifier(): void
+    {
+        config(['services.auth.local_password_enabled' => false]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/v1/auth/session', ['email' => 'a@arucad.edu.tr', 'password' => 'x'])
+                ->assertForbidden();
+        }
+        $this->postJson('/api/v1/auth/session', ['email' => 'a@arucad.edu.tr', 'password' => 'x'])
+            ->assertStatus(429);
+    }
+
     public function test_test_button_records_a_failure_without_throwing(): void
     {
         config()->set('services.groq.key', 'gsk_live_key_value_here_1234');
@@ -146,5 +183,63 @@ class AdminIntegrationsPageTest extends TestCase
             ->assertSuccessful();
 
         $this->assertFalse(IntegrationState::find('groq')->last_test_ok);
+    }
+
+    public function test_admin_can_edit_and_save_entra_configuration(): void
+    {
+        $this->actingAsRole('superAdmin');
+
+        Livewire::test(Integrations::class)
+            ->call('edit', 'entra')
+            ->assertSet('editingKey', 'entra')
+            ->set('editValues.ENTRA_TENANT_ID', 'tenant-from-panel')
+            ->set('editValues.ENTRA_CLIENT_ID', 'client-from-panel')
+            ->set('editValues.ENTRA_REDIRECT_URI', 'https://app.example.test/auth/callback')
+            ->call('saveSettings')
+            ->assertHasNoErrors()
+            ->assertSet('editingKey', null);
+
+        $this->assertSame('tenant-from-panel', AppSetting::getValue('entra.tenantId'));
+        $this->assertSame('client-from-panel', AppSetting::getValue('entra.clientId'));
+        $this->assertSame('https://app.example.test/auth/callback', AppSetting::getValue('entra.redirectUri'));
+        $this->assertSame('tenant-from-panel', config('services.entra.tenant_id'));
+    }
+
+    public function test_entra_client_secret_is_available_as_a_write_only_field(): void
+    {
+        $this->actingAsRole('superAdmin');
+
+        Livewire::test(Integrations::class)
+            ->call('edit', 'entra')
+            ->assertSet('editValues.ENTRA_CLIENT_SECRET', '')
+            ->set('editValues.ENTRA_CLIENT_SECRET', 'entra-panel-secret-value')
+            ->call('saveSettings')
+            ->assertHasNoErrors()
+            ->assertDontSee('entra-panel-secret-value')
+            ->call('edit', 'entra')
+            ->assertSet('editValues.ENTRA_CLIENT_SECRET', '');
+
+        $stored = (string) AppSetting::getValue('integration.config.ENTRA_CLIENT_SECRET');
+        $this->assertStringStartsWith('encrypted:', $stored);
+        $this->assertStringNotContainsString('entra-panel-secret-value', $stored);
+    }
+
+    public function test_secret_editor_is_write_only_and_persists_encrypted(): void
+    {
+        $this->actingAsRole('superAdmin');
+
+        $component = Livewire::test(Integrations::class)
+            ->call('edit', 'groq')
+            ->set('editValues.GROQ_API_KEY', 'gsk_new_panel_secret_123456')
+            ->call('saveSettings')
+            ->assertHasNoErrors()
+            ->assertDontSee('gsk_new_panel_secret_123456');
+
+        $stored = (string) AppSetting::getValue('integration.config.GROQ_API_KEY');
+        $this->assertStringStartsWith('encrypted:', $stored);
+        $this->assertStringNotContainsString('gsk_new_panel_secret_123456', $stored);
+
+        $component->call('edit', 'groq')
+            ->assertSet('editValues.GROQ_API_KEY', '');
     }
 }

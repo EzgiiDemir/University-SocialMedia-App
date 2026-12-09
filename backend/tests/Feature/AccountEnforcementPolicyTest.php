@@ -55,7 +55,7 @@ class AccountEnforcementPolicyTest extends TestCase
         $this->assertFalse($first['duplicate']);
         $this->assertTrue($second['duplicate']);
         $this->assertSame(1, UserViolation::where('user_id', $user->id)->count());
-        $this->assertSame(6, $policy->activePoints($user));
+        $this->assertSame(3, $policy->activePoints($user));
     }
 
     /** Expired points stop counting; an old mistake must not compound forever. */

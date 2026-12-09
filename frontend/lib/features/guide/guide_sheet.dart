@@ -248,7 +248,7 @@ class _GuideSheetState extends State<GuideSheet> {
                             ?.copyWith(fontWeight: FontWeight.w900))),
                 if (widget.onOpenFullChat != null)
                   IconButton(
-                    tooltip: 'Tam sohbete git',
+                    tooltip: AppLocale.of(context).t('guide_open_full'),
                     onPressed: widget.onOpenFullChat,
                     icon: const Icon(Icons.open_in_full, size: 19),
                   ),
@@ -263,18 +263,20 @@ class _GuideSheetState extends State<GuideSheet> {
                         controller: controller,
                         autofocus: true,
                         onSubmitted: (v) => ask(v),
-                        decoration: const InputDecoration(
-                            hintText:
-                                'Kampüs, servis veya etkinlik hakkında sor...'))),
+                        decoration: InputDecoration(
+                            hintText: AppLocale.of(context).t('ask_hint')))),
                 const SizedBox(width: 8),
-                FilledButton(
-                    onPressed: () => ask(controller.text),
-                    child: const Icon(Icons.send)),
+                Tooltip(
+                  message: AppLocale.of(context).t('social_send'),
+                  child: FilledButton(
+                      onPressed: () => ask(controller.text),
+                      child: const Icon(Icons.send)),
+                ),
               ]),
               if (!loading && answer.isEmpty) ...[
                 const SizedBox(height: 12),
                 Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final prompt in _quickPrompts)
+                  for (final prompt in _quickPrompts.map(AppLocale.of(context).t))
                     ActionChip(
                       label: Text(prompt, style: const TextStyle(fontSize: 12)),
                       onPressed: () => ask(prompt),
@@ -305,7 +307,7 @@ class _GuideSheetState extends State<GuideSheet> {
                                       onPressed: () =>
                                           _startNavigation(matchedPlace!),
                                       icon: const Icon(Icons.directions_walk),
-                                      label: const Text('Yol Tarifi'),
+                                      label: Text(AppLocale.of(context).t('common_directions')),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
@@ -314,7 +316,7 @@ class _GuideSheetState extends State<GuideSheet> {
                                       onPressed: () =>
                                           _openDetails(matchedPlace!),
                                       icon: const Icon(Icons.info_outline),
-                                      label: const Text('Aç'),
+                                      label: Text(AppLocale.of(context).t('common_open')),
                                     ),
                                   ),
                                 ]),
@@ -357,7 +359,7 @@ class _GuideSheetState extends State<GuideSheet> {
                                       onPressed: () =>
                                           _contactService(matchedService!),
                                       icon: const Icon(Icons.send_outlined),
-                                      label: const Text('Ön Başvuru'),
+                                      label: Text(AppLocale.of(context).t('guide_pre_apply')),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
@@ -366,7 +368,7 @@ class _GuideSheetState extends State<GuideSheet> {
                                       onPressed: () =>
                                           _openServiceDetails(matchedService!),
                                       icon: const Icon(Icons.info_outline),
-                                      label: const Text('Detaylar'),
+                                      label: Text(AppLocale.of(context).t('common_details')),
                                     ),
                                   ),
                                 ]),
@@ -378,7 +380,7 @@ class _GuideSheetState extends State<GuideSheet> {
                                   child: OutlinedButton.icon(
                                     onPressed: () => _openClub(matchedClub!),
                                     icon: const Icon(Icons.groups_outlined),
-                                    label: const Text('Kulübü Aç'),
+                                    label: Text(AppLocale.of(context).t('guide_open_club')),
                                   ),
                                 ),
                               ],
@@ -390,7 +392,7 @@ class _GuideSheetState extends State<GuideSheet> {
                                     onPressed: () =>
                                         _contactSport(matchedSport!),
                                     icon: const Icon(Icons.mail_outline),
-                                    label: const Text('Ön Başvuru / Katıl'),
+                                    label: Text(AppLocale.of(context).t('guide_pre_apply_join')),
                                   ),
                                 ),
                               ],
@@ -401,7 +403,7 @@ class _GuideSheetState extends State<GuideSheet> {
                     child: TextButton.icon(
                       onPressed: widget.onOpenFullChat,
                       icon: const Icon(Icons.forum_outlined, size: 16),
-                      label: const Text('Sohbete devam et'),
+                      label: Text(AppLocale.of(context).t('guide_continue_chat')),
                     ),
                   ),
                 ],
@@ -412,8 +414,5 @@ class _GuideSheetState extends State<GuideSheet> {
   }
 }
 
-const _quickPrompts = [
-  'Şu an en yoğun yer neresi?',
-  'Bugün hangi etkinlikler var?',
-  'Kütüphane saatleri nedir?',
-];
+/// String-table keys, shared with the AICAD screen's suggestions.
+const _quickPrompts = ['ask_prompt_busy', 'ask_prompt_events', 'ask_prompt_library'];

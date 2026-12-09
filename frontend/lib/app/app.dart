@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:geolocator/geolocator.dart';
@@ -17,6 +18,7 @@ import '../core/network/api_client.dart';
 import '../core/services/audit_log_store.dart';
 import '../core/services/contracts.dart';
 import '../core/services/location_service.dart';
+import '../core/services/web_camera.dart' show webContextIsSecure;
 import '../core/services/mock_auth_provider.dart';
 import '../core/services/push_notification_service.dart';
 import '../core/services/push_payload.dart';
@@ -339,7 +341,7 @@ class _DemoSessionState extends State<_DemoSession>
       await SessionStore.clear(
           portal: auth is RestAuthProvider ? auth.portal : 'student');
       if (e.code == 'ACCOUNT_BANNED' && mounted) {
-        setState(() => error = e.displayMessage);
+        setState(() => error = e.displayMessage(AppLocale.of(context)));
         unawaited(AppSettingsStore.disableBiometric());
       }
     } catch (_) {
@@ -503,6 +505,22 @@ class _DemoSessionState extends State<_DemoSession>
   Future<void> _ensureLocationPermission() async {
     const location = LocationService();
     final strings = AppLocale.of(context);
+
+    // Browsers only give a position to HTTPS pages: on plain HTTP the
+    // permission prompt can be accepted and the location still never
+    // arrives, which read as "location permission was not granted". Say
+    // what is actually wrong, and leave the permission unhandled so the
+    // normal prompt runs once the site is served over HTTPS.
+    if (kIsWeb && !webContextIsSecure) {
+      widget.analyticsTracker
+          .track('location_permission', {'result': 'insecure_context'});
+      rootMessengerKey.currentState?.showSnackBar(SnackBar(
+        content: Text(strings.t('location_needs_https')),
+        duration: const Duration(seconds: 6),
+      ));
+      return;
+    }
+
     try {
       if (await location.hasGranted()) {
         await location.markPermissionHandled();
@@ -585,10 +603,9 @@ class _DemoSessionState extends State<_DemoSession>
         return;
       }
 
-      rootMessengerKey.currentState?.showSnackBar(const SnackBar(
-          content: Text(
-              'Konum izni verilmedi — yakınındaki yerler, canlı harita, navigasyon ve check-in doğrulaması kısıtlı çalışacak.'),
-          duration: Duration(seconds: 5)));
+      rootMessengerKey.currentState?.showSnackBar(SnackBar(
+          content: Text(strings.t('location_permission_denied')),
+          duration: const Duration(seconds: 5)));
       await location.markPermissionHandled();
     } catch (e) {
       widget.analyticsTracker.track(
@@ -615,13 +632,14 @@ class _DemoSessionState extends State<_DemoSession>
       if (e.code == 'ACCOUNT_BANNED') {
         unawaited(AppSettingsStore.disableBiometric());
       }
-      setState(() => error = e.displayMessage);
+      setState(() => error = e.displayMessage(AppLocale.of(context)));
       widget.analyticsTracker.track(
           'auth_failure', {'method': method, 'error': e.code ?? e.toString()});
     } catch (e) {
       if (!mounted) return;
-      setState(() => error =
-          isNetworkFailure(e) ? describeNetworkFailure(e) : e.toString());
+      setState(() => error = isNetworkFailure(e)
+          ? describeNetworkFailure(e, strings: AppLocale.of(context))
+          : e.toString());
       widget.analyticsTracker
           .track('auth_failure', {'method': method, 'error': e.toString()});
     } finally {
@@ -643,6 +661,10 @@ class _DemoSessionState extends State<_DemoSession>
       widget.authProvider is EntraAuthProvider ||
       (widget.authProvider is RestAuthProvider &&
           (widget.authProvider as RestAuthProvider).microsoftSignInAvailable);
+
+  bool get _passwordActive =>
+      widget.authProvider is! RestAuthProvider ||
+      (widget.authProvider as RestAuthProvider).passwordSignInAvailable;
 
   Future<void> _signInWithMicrosoft() =>
       _runSignIn('microsoft', () => widget.authProvider.signIn());
@@ -711,6 +733,7 @@ class _DemoSessionState extends State<_DemoSession>
         // Connection details are a build/deployment concern, never a task for
         // a student at sign-in. Settings contains only account preferences.
         onOpenSettings: _openSettings,
+        showPasswordSignIn: _passwordActive,
         showMicrosoftSignIn: _entraActive,
         onSignInWithMicrosoft: _signInWithMicrosoft,
       ));
@@ -774,6 +797,7 @@ class _DemoLoginScreen extends StatefulWidget {
       onSignInWithCredentials;
   final Future<void> Function() onSignInWithBiometrics;
   final VoidCallback? onOpenSettings;
+  final bool showPasswordSignIn;
   final bool showMicrosoftSignIn;
   final Future<void> Function() onSignInWithMicrosoft;
 
@@ -784,6 +808,7 @@ class _DemoLoginScreen extends StatefulWidget {
     required this.onSignInWithCredentials,
     required this.onSignInWithBiometrics,
     required this.onOpenSettings,
+    required this.showPasswordSignIn,
     required this.showMicrosoftSignIn,
     required this.onSignInWithMicrosoft,
   });
@@ -885,56 +910,59 @@ class _DemoLoginScreenState extends State<_DemoLoginScreen> {
                           style: const TextStyle(color: ArucadColors.danger)),
                       const SizedBox(height: 16),
                     ],
-                    TextField(
-                      controller: _identifierController,
-                      decoration: InputDecoration(
-                        labelText: s.t('login_identifier'),
-                        prefixIcon: const Icon(Icons.person_outline),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _passwordController,
-                      obscureText: _obscure,
-                      onSubmitted: (_) => _submitPassword(),
-                      decoration: InputDecoration(
-                        labelText: s.t('login_password'),
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(_obscure
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined),
+                    if (widget.showPasswordSignIn) ...[
+                      TextField(
+                        controller: _identifierController,
+                        decoration: InputDecoration(
+                          labelText: s.t('login_identifier'),
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      Checkbox(
-                        value: _rememberMe,
-                        onChanged: (v) =>
-                            setState(() => _rememberMe = v ?? false),
-                      ),
-                      Text(s.t('login_remember')),
-                    ]),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: ArucadColors.primary,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(ArucadRadius.compact)),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _passwordController,
+                        obscureText: _obscure,
+                        onSubmitted: (_) => _submitPassword(),
+                        decoration: InputDecoration(
+                          labelText: s.t('login_password'),
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
+                            icon: Icon(_obscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined),
+                          ),
                         ),
-                        onPressed: widget.loading ? null : _submitPassword,
-                        child: Text(s.t('login_submit'),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
                       ),
-                    ),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        Checkbox(
+                          value: _rememberMe,
+                          onChanged: (v) =>
+                              setState(() => _rememberMe = v ?? false),
+                        ),
+                        Text(s.t('login_remember')),
+                      ]),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ArucadColors.primary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    ArucadRadius.compact)),
+                          ),
+                          onPressed: widget.loading ? null : _submitPassword,
+                          child: Text(s.t('login_submit'),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                    ],
                     if (widget.showMicrosoftSignIn) ...[
                       const SizedBox(height: 12),
                       SizedBox(

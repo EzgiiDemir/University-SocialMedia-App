@@ -191,7 +191,9 @@ class _QuestsScreenState extends State<QuestsScreen> {
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(color: Colors.white24),
                             ),
-                            child: Text('LEVEL ${widget.user.level}',
+                            child: Text(
+                                AppLocale.of(context).t('quests_level',
+                                    {'level': widget.user.level}),
                                 style: ArucadTextStyles.display(
                                     color:
                                         onAccent(levelColor(widget.user.level)),
@@ -216,7 +218,8 @@ class _QuestsScreenState extends State<QuestsScreen> {
                             color: ArucadColors.ink),
                         const SizedBox(height: 8),
                         Text(
-                            'Hedef: $_yearGoalXp XP · her yıl başında sıfırlanır, geçmiş istatistiklerin kalır',
+                            AppLocale.of(context)
+                                .t('quests_year_goal', {'xp': _yearGoalXp}),
                             style: const TextStyle(
                                 color: ArucadColors.ink, fontSize: 12)),
                       ]),
@@ -251,8 +254,8 @@ class _QuestsScreenState extends State<QuestsScreen> {
                                   value:
                                       quest.progress / quest.target.toDouble()),
                               const SizedBox(height: 6),
-                              Text(
-                                  '${quest.progress}/${quest.target} tamamlandı'),
+                              Text(AppLocale.of(context).t('quests_progress',
+                                  {'done': quest.progress, 'target': quest.target})),
                             ]),
                       ),
                     ),
@@ -270,7 +273,8 @@ class _QuestsScreenState extends State<QuestsScreen> {
                       ListTile(
                         leading: const Icon(Icons.explore_outlined,
                             color: ArucadColors.primary),
-                        title: Text('${place.name} henüz gitmedin'),
+                        title: Text(AppLocale.of(context)
+                            .t('quests_unvisited', {'place': place.name})),
                         subtitle:
                             Text(AppLocale.of(context).t('qs_checkin_reward')),
                         trailing: const Icon(Icons.chevron_right),
@@ -290,8 +294,8 @@ class _QuestsScreenState extends State<QuestsScreen> {
                       ListTile(
                         leading: const Icon(Icons.event_available_outlined,
                             color: ArucadColors.blue),
-                        title:
-                            Text('${event.title} var, katılmak ister misin?'),
+                        title: Text(AppLocale.of(context)
+                            .t('quests_join_event', {'event': event.title})),
                         subtitle: Text(
                             '${event.placeName} · ${event.time} · +${event.xp} XP'),
                       ),
@@ -385,7 +389,6 @@ class _QuestsScreenState extends State<QuestsScreen> {
                     LoadMoreButton(
                       shown: shown,
                       total: filtered.length,
-                      itemLabel: 'kişi',
                       onTap: () => setState(() => _visibleLeaders += kPageSize),
                     ),
                 ]);
@@ -429,8 +432,7 @@ class _CampusJourneyCard extends StatelessWidget {
               style:
                   const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           const SizedBox(height: 4),
-          const Text(
-              'Skor XP\'yi ölçer; bu ise bu yıl kampüsü nasıl kullandığını gösterir.',
+          Text(AppLocale.of(context).t('quests_journey_sub'),
               style: TextStyle(color: ArucadColors.muted, fontSize: 12)),
           const SizedBox(height: 16),
           if (total == 0)

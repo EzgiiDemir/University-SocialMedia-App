@@ -5,6 +5,7 @@ import 'package:arucad_campus_prototype/core/services/contracts.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/features/widgets/block_renderer.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_back_button.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// Student-facing list of published Pages (Admin → Sayfalar) — the
 /// "Hakkımızda / SSS / Gizlilik Politikası" style informational pages an
@@ -32,17 +33,17 @@ class _PagesListScreenState extends State<PagesListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sayfalar'), leading: const CampusBackButton()),
+      appBar: AppBar(title: Text(AppLocale.of(context).t('pages_title')), leading: const CampusBackButton()),
       body: FutureBuilder<List<AdminPage>>(
         future: _future,
         builder: (context, snap) {
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final pages = snap.data!;
           if (pages.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Henüz yayınlanmış bir sayfa yok.',
+                child: Text(AppLocale.of(context).t('pages_empty'),
                     style: TextStyle(color: ArucadColors.muted)),
               ),
             );
@@ -81,7 +82,7 @@ class _PageDetailScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
             if (page.blocks.isEmpty)
-              const Text('Bu sayfanın içeriği henüz girilmedi.',
+              Text(AppLocale.of(context).t('pages_no_content'),
                   style: TextStyle(color: ArucadColors.muted))
             else
               BlockRenderer(blocks: page.blocks),

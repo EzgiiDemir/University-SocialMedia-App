@@ -61,6 +61,18 @@ void main() {
     expect(tappableSpans(tester), hasLength(2));
   });
 
+  testWidgets('a markdown link shows its label, not the brackets',
+      (tester) async {
+    await pump(tester,
+        'Ayrıntılar [burs sayfasında](https://aday.arucad.edu.tr/burs/).');
+
+    final links = tappableSpans(tester);
+    expect(links, hasLength(1));
+    expect(links.single.text, 'burs sayfasında');
+    final plain = tester.widget<Text>(find.byType(Text)).textSpan!;
+    expect(plain.toPlainText(), 'Ayrıntılar burs sayfasında.');
+  });
+
   testWidgets('plain text carries no links', (tester) async {
     await pump(tester, 'Bu bilgiyi kaynaklarda bulamadım.');
 

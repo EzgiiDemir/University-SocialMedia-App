@@ -131,7 +131,6 @@ class _EmailLogTabState extends State<_EmailLogTab> {
                         return LoadMoreButton(
                           shown: _logs.length,
                           total: _total,
-                          itemLabel: 'kayıt',
                           onTap: _hasMore && !_loadingMore ? _loadMore : () {},
                         );
                       }

@@ -22,6 +22,8 @@
        OpenFreeMap, no API key) instead of Google Maps. -->
   <script src='https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js'></script>
   <link href='https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css' rel='stylesheet'/>
+  <!-- Must load after maplibre-gl.js and before the app creates a map. -->
+  <script src='maplibre_fixes.js'></script>
 
   <!-- Warms the DNS/TLS connection to the 360° tour host in the
        background as soon as the app loads, so tapping "360° Kampüs Turu"

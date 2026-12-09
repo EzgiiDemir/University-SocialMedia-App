@@ -22,7 +22,7 @@ gerçek PKCE OAuth akışı, `flutter_appauth` ile.
 **ARUCAD'in yapması gerekenler:**
 1. Azure Portal → Microsoft Entra ID → App registrations → New registration.
 2. Platform: "Mobile and desktop applications" → Redirect URI olarak
-   `com.example.arucad_campus_prototype://oauthredirect` ekle (yukarıdaki
+   `com.example.arucad_campus_prototype:/oauthredirect` ekle (yukarıdaki
    scheme ile birebir eşleşmeli — farklı bir scheme istenirse hem Azure'da
    hem `build.gradle.kts`/`Info.plist`'te birlikte değişmeli).
 3. Şu üç değeri bana ver:
@@ -35,6 +35,16 @@ Microsoft Entra alanları (`SiteSettingsStore`) — girildiği an
 `main.dart` gerçek `EntraAuthProvider`'ı devreye sokuyor, "Microsoft ile
 Giriş Yap" butonu otomatik beliriyor. **Client Secret alanı yok** — native/
 mobil OAuth PKCE kullanır, secret taşımaz.
+
+**Sunucu:** `backend/.env` → `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID` ve
+`ENTRA_REDIRECT_URI=com.example.arucad_campus_prototype:/oauthredirect`.
+Uygulama redirect URI'yi sunucudan okur; Azure'dakiyle birebir aynı olmalı.
+
+**Web:** `flutter_appauth` yalnızca Android/iOS/macOS destekler, bu yüzden
+web sürümü "Microsoft ile Giriş" düğmesini göstermez. Web'de Microsoft girişi
+ayrı bir akış ister (Azure'da "Single-page application" platformu,
+`https://app-aruverse.arucad.edu.tr/auth/callback`) ve Azure bu platformda
+yalnızca HTTPS adres kabul eder; sertifika gelmeden yapılamaz.
 
 **Backend:** `GET /api/v1/auth/entra/config` and `POST /api/v1/auth/entra`
 verify the ID token (JWKS/RS256) and issue a Sanctum session. Empty

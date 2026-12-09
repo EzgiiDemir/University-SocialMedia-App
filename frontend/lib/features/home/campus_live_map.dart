@@ -238,7 +238,7 @@ extension CampusVisibilityLabel on CampusVisibility {
 }
 
 /// Opens the shared place-info bottom sheet (density, live counts, events,
-/// floor plan, workshop status) from anywhere in the app — the map and
+/// workshop status) from anywhere in the app — the map and
 /// Galatea both show the same panel for a given place.
 Future<void> showPlaceInfoSheet(
   BuildContext context, {
@@ -295,35 +295,6 @@ Widget _checkinEntryLabel(BuildContext context, CampusCheckinEntry entry) {
     LiveTimeAgo(at, style: style),
     Text(' ${strings.t('map_checkin_by')}', style: style),
   ]);
-}
-
-List<String> _floorPlanFor(String category) {
-  final c = category.toLowerCase();
-  if (c.contains('workshop') ||
-      c.contains('studio') ||
-      c.contains('gallery') ||
-      c.contains('atölye') ||
-      c.contains('stüdyo') ||
-      c.contains('galeri')) {
-    return const [
-      'Kat 1: Atölyeler',
-      'Kat 2: Tasarım Stüdyoları',
-      'Kat 3: Sergi Alanı'
-    ];
-  }
-  if (c.contains('campus') ||
-      c.contains('admin') ||
-      c.contains('idari') ||
-      c.contains('kampüs')) {
-    return const ['Kat 1: Danışma & İdari Ofisler', 'Kat 2: Derslikler'];
-  }
-  if (c.contains('library') || c.contains('kütüphane')) {
-    return const [
-      'Kat 1: Okuma Salonu',
-      'Kat 2: Dijital Kütüphane & Konferans'
-    ];
-  }
-  return const [];
 }
 
 bool _isWorkshopCategory(String category) {
@@ -1346,7 +1317,6 @@ class PlaceInfoSheet extends StatefulWidget {
 }
 
 class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
-  bool _showFloorPlan = false;
   WorkshopInfo? _workshop;
   bool _postingCollaboration = false;
   final _collaborationController = TextEditingController();
@@ -1404,7 +1374,7 @@ class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(e is ContentModerationException
               ? e.reason
-              : 'İlan paylaşılamadı. Tekrar dene.')));
+              : AppLocale.of(context).t('map_listing_failed'))));
     }
   }
 
@@ -1421,7 +1391,6 @@ class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
             ? campusPresenceCount(widget.place!)
             : campusOnlineCount(widget.poi.name));
     final checkins = widget.place?.recentCheckinEntries ?? const [];
-    final floors = _floorPlanFor(widget.poi.category);
     final isWorkshop = _isWorkshopCategory(widget.poi.category);
 
     return Container(
@@ -1447,7 +1416,9 @@ class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close)),
                 ]),
-                Text(normalizeCategory(widget.poi.category),
+                Text(
+                    localizedPlaceCategory(
+                        AppLocale.of(context), widget.poi.category),
                     style: const TextStyle(
                         color: ArucadColors.muted,
                         fontWeight: FontWeight.w700)),
@@ -1460,7 +1431,7 @@ class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   _InfoChip(
                       icon: Icons.people_outline,
-                      label: densityLabel,
+                      label: AppLocale.of(context).t(densityLabel),
                       color: densityColor),
                   _InfoChip(
                       icon: Icons.wifi_tethering,
@@ -1478,7 +1449,8 @@ class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
                   if (activeCount > 0)
                     _InfoChip(
                         icon: Icons.groups_outlined,
-                        label: '$activeCount aktif katılımcı',
+                        label: AppLocale.of(context)
+                            .t('map_active_participants', {'count': activeCount}),
                         color: ArucadColors.blue),
                 ]),
                 if (widget.events.isNotEmpty) ...[
@@ -1513,41 +1485,6 @@ class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
                         Expanded(child: _checkinEntryLabel(context, c)),
                       ]),
                     ),
-                if (floors.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  InkWell(
-                    onTap: () =>
-                        setState(() => _showFloorPlan = !_showFloorPlan),
-                    child: Row(children: [
-                      const Icon(Icons.layers_outlined,
-                          size: 17, color: ArucadColors.primary),
-                      const SizedBox(width: 6),
-                      Text(AppLocale.of(context).t('clm_floor_plan'),
-                          style: TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 13)),
-                      Icon(
-                          _showFloorPlan
-                              ? Icons.expand_less
-                              : Icons.expand_more,
-                          size: 18),
-                    ]),
-                  ),
-                  if (_showFloorPlan)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6, left: 23),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final f in floors)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Text(f,
-                                    style: const TextStyle(
-                                        color: ArucadColors.muted)),
-                              ),
-                          ]),
-                    ),
-                ],
                 if (isWorkshop) ...[
                   const SizedBox(height: 14),
                   Text(AppLocale.of(context).t('clm_workshop_status'),
@@ -1635,6 +1572,7 @@ class _PlaceInfoSheetState extends State<PlaceInfoSheet> {
                       ),
                       const SizedBox(width: 8),
                       IconButton(
+                        tooltip: AppLocale.of(context).t('social_send'),
                         onPressed:
                             _postingCollaboration ? null : _postCollaboration,
                         icon: _postingCollaboration
@@ -1943,10 +1881,10 @@ class _CampusMapFullScreenState extends State<CampusMapFullScreen> {
                           Theme.of(sheetContext).colorScheme.onSurfaceVariant)),
             ),
             const SizedBox(height: 10),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Harita rotası doğrulanmış bina girişine gider. 360° düğmesi seçtiğiniz oda veya hizmet noktasını açar.',
+                AppLocale.of(context).t('map_route_note'),
                 style: TextStyle(color: ArucadColors.muted, fontSize: 12),
               ),
             ),
@@ -1955,7 +1893,7 @@ class _CampusMapFullScreenState extends State<CampusMapFullScreen> {
               Expanded(
                 child: FilledButton.icon(
                   icon: const Icon(Icons.directions),
-                  label: const Text('Bina girişine rota'),
+                  label: Text(AppLocale.of(context).t('map_route_entrance')),
                   onPressed: () {
                     Navigator.of(sheetContext).pop();
                     Navigator.of(context).push(MaterialPageRoute(
@@ -1973,7 +1911,7 @@ class _CampusMapFullScreenState extends State<CampusMapFullScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.threesixty),
-                  label: const Text('Odayı 360° aç'),
+                  label: Text(AppLocale.of(context).t('map_room_360')),
                   onPressed: tourUrl == null
                       ? null
                       : () => open360Tour(

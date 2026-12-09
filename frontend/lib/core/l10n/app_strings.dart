@@ -75,6 +75,1597 @@ class AppStrings {
       AppLanguage.en: 'Nothing nearby right now',
       AppLanguage.ru: 'Сейчас рядом ничего нет'
     },
+    'common_close': {
+      AppLanguage.tr: 'Kapat',
+      AppLanguage.en: 'Close',
+      AppLanguage.ru: 'Закрыть'
+    },
+    'common_delete': {
+      AppLanguage.tr: 'Sil',
+      AppLanguage.en: 'Delete',
+      AppLanguage.ru: 'Удалить'
+    },
+    'common_save': {
+      AppLanguage.tr: 'Kaydet',
+      AppLanguage.en: 'Save',
+      AppLanguage.ru: 'Сохранить'
+    },
+    'common_back': {
+      AppLanguage.tr: 'Geri',
+      AppLanguage.en: 'Back',
+      AppLanguage.ru: 'Назад'
+    },
+    'common_message': {
+      AppLanguage.tr: 'Mesaj',
+      AppLanguage.en: 'Message',
+      AppLanguage.ru: 'Сообщение'
+    },
+    'common_got_it': {
+      AppLanguage.tr: 'Anladım',
+      AppLanguage.en: 'Got it',
+      AppLanguage.ru: 'Понятно'
+    },
+    'common_open': {
+      AppLanguage.tr: 'Aç',
+      AppLanguage.en: 'Open',
+      AppLanguage.ru: 'Открыть'
+    },
+    'common_details': {
+      AppLanguage.tr: 'Detaylar',
+      AppLanguage.en: 'Details',
+      AppLanguage.ru: 'Подробнее'
+    },
+    'common_directions': {
+      AppLanguage.tr: 'Yol Tarifi',
+      AppLanguage.en: 'Directions',
+      AppLanguage.ru: 'Маршрут'
+    },
+    'common_filter': {
+      AppLanguage.tr: 'Filtrele',
+      AppLanguage.en: 'Filter',
+      AppLanguage.ru: 'Фильтр'
+    },
+    'common_tour_360': {
+      AppLanguage.tr: '360° Tur',
+      AppLanguage.en: '360° Tour',
+      AppLanguage.ru: 'Тур 360°'
+    },
+    'list_all_shown': {
+      AppLanguage.tr: 'Tümü listelendi · {total}',
+      AppLanguage.en: 'All shown · {total}',
+      AppLanguage.ru: 'Показаны все · {total}'
+    },
+    'list_show_more': {
+      AppLanguage.tr: 'Daha fazla göster ({count})',
+      AppLanguage.en: 'Show more ({count})',
+      AppLanguage.ru: 'Показать ещё ({count})'
+    },
+    'place_has_event': {
+      AppLanguage.tr: 'Etkinlik var',
+      AppLanguage.en: 'Event on',
+      AppLanguage.ru: 'Есть мероприятие'
+    },
+    'link_open_failed': {
+      AppLanguage.tr: 'Bağlantı açılamadı.',
+      AppLanguage.en: 'Could not open the link.',
+      AppLanguage.ru: 'Не удалось открыть ссылку.'
+    },
+    'media_crop': {
+      AppLanguage.tr: 'Kırp / konumlandır',
+      AppLanguage.en: 'Crop / reposition',
+      AppLanguage.ru: 'Обрезать / переместить'
+    },
+    'social_type_official': {
+      AppLanguage.tr: 'Resmî',
+      AppLanguage.en: 'Official',
+      AppLanguage.ru: 'Официальные'
+    },
+    'social_type_campus': {
+      AppLanguage.tr: 'Kampüs',
+      AppLanguage.en: 'Campus',
+      AppLanguage.ru: 'Кампус'
+    },
+    'social_type_courses': {
+      AppLanguage.tr: 'Dersler',
+      AppLanguage.en: 'Courses',
+      AppLanguage.ru: 'Курсы'
+    },
+    'social_type_events': {
+      AppLanguage.tr: 'Etkinlikler',
+      AppLanguage.en: 'Events',
+      AppLanguage.ru: 'Мероприятия'
+    },
+    'social_content_type': {
+      AppLanguage.tr: 'İçerik türü',
+      AppLanguage.en: 'Content type',
+      AppLanguage.ru: 'Тип контента'
+    },
+    'social_trends': {
+      AppLanguage.tr: 'Trendler',
+      AppLanguage.en: 'Trends',
+      AppLanguage.ru: 'Тренды'
+    },
+    'social_load_failed': {
+      AppLanguage.tr: 'Sosyal akış yüklenemedi.',
+      AppLanguage.en: 'Could not load the feed.',
+      AppLanguage.ru: 'Не удалось загрузить ленту.'
+    },
+    'social_tag_no_place': {
+      AppLanguage.tr: '"{tag}" için eşleşen mekân bulunamadı.',
+      AppLanguage.en: 'No place matches "{tag}".',
+      AppLanguage.ru: 'Нет места, соответствующего «{tag}».'
+    },
+    'social_follow_failed': {
+      AppLanguage.tr: 'Takip işlemi tamamlanamadı.',
+      AppLanguage.en: 'Could not update the follow.',
+      AppLanguage.ru: 'Не удалось изменить подписку.'
+    },
+    'social_block_failed': {
+      AppLanguage.tr: 'Engelleme işlemi tamamlanamadı.',
+      AppLanguage.en: 'Could not update the block.',
+      AppLanguage.ru: 'Не удалось изменить блокировку.'
+    },
+    'social_blocked_toggled': {
+      AppLanguage.tr: '{name} engellendi / engel kaldırıldı',
+      AppLanguage.en: '{name} blocked / unblocked',
+      AppLanguage.ru: '{name}: блокировка изменена'
+    },
+    'post_save_failed': {
+      AppLanguage.tr: 'Kaydetme işlemi tamamlanamadı.',
+      AppLanguage.en: 'Could not save the post.',
+      AppLanguage.ru: 'Не удалось сохранить публикацию.'
+    },
+    'post_like_failed': {
+      AppLanguage.tr: 'Beğeni kaydedilemedi.',
+      AppLanguage.en: 'Could not save the like.',
+      AppLanguage.ru: 'Не удалось сохранить отметку «Нравится».'
+    },
+    'post_comment_failed': {
+      AppLanguage.tr: 'Yorum kaydedilemedi.',
+      AppLanguage.en: 'Could not post the comment.',
+      AppLanguage.ru: 'Не удалось отправить комментарий.'
+    },
+    'post_update_failed': {
+      AppLanguage.tr: 'Gönderi güncellenemedi.',
+      AppLanguage.en: 'Could not update the post.',
+      AppLanguage.ru: 'Не удалось обновить публикацию.'
+    },
+    'post_delete_failed': {
+      AppLanguage.tr: 'Gönderi silinemedi.',
+      AppLanguage.en: 'Could not delete the post.',
+      AppLanguage.ru: 'Не удалось удалить публикацию.'
+    },
+    'post_pin_failed': {
+      AppLanguage.tr: 'Sabitleme yapılamadı.',
+      AppLanguage.en: 'Could not pin the post.',
+      AppLanguage.ru: 'Не удалось закрепить публикацию.'
+    },
+    'post_place_failed': {
+      AppLanguage.tr: 'Mekân açılamadı.',
+      AppLanguage.en: 'Could not open the place.',
+      AppLanguage.ru: 'Не удалось открыть место.'
+    },
+    'story_view_failed': {
+      AppLanguage.tr: 'Hikâye görüntülenmesi kaydedilemedi.',
+      AppLanguage.en: 'Could not record the story view.',
+      AppLanguage.ru: 'Не удалось сохранить просмотр истории.'
+    },
+    'story_share_failed': {
+      AppLanguage.tr: 'Hikâye paylaşılamadı.',
+      AppLanguage.en: 'Could not share the story.',
+      AppLanguage.ru: 'Не удалось опубликовать историю.'
+    },
+    'story_delete_failed': {
+      AppLanguage.tr: 'Hikâye silinemedi.',
+      AppLanguage.en: 'Could not delete the story.',
+      AppLanguage.ru: 'Не удалось удалить историю.'
+    },
+    'story_delete_confirm': {
+      AppLanguage.tr: 'Hikâye silinsin mi?',
+      AppLanguage.en: 'Delete this story?',
+      AppLanguage.ru: 'Удалить историю?'
+    },
+    'story_viewers': {
+      AppLanguage.tr: 'Görenler ({count})',
+      AppLanguage.en: 'Viewers ({count})',
+      AppLanguage.ru: 'Просмотры ({count})'
+    },
+    'story_with': {
+      AppLanguage.tr: 'ile · {names}',
+      AppLanguage.en: 'with · {names}',
+      AppLanguage.ru: 'с · {names}'
+    },
+    'story_tag_search': {
+      AppLanguage.tr: 'Kişi ara…',
+      AppLanguage.en: 'Search people…',
+      AppLanguage.ru: 'Поиск людей…'
+    },
+    'story_tag_empty': {
+      AppLanguage.tr: 'Etiketlenecek kişi bulunamadı.',
+      AppLanguage.en: 'No one found to tag.',
+      AppLanguage.ru: 'Некого отметить.'
+    },
+    'story_tool_palette': {
+      AppLanguage.tr: 'Palet',
+      AppLanguage.en: 'Palette',
+      AppLanguage.ru: 'Палитра'
+    },
+    'story_tool_gradient': {
+      AppLanguage.tr: 'Gradyan',
+      AppLanguage.en: 'Gradient',
+      AppLanguage.ru: 'Градиент'
+    },
+    'story_tool_text': {
+      AppLanguage.tr: 'Yazı',
+      AppLanguage.en: 'Text',
+      AppLanguage.ru: 'Текст'
+    },
+    'story_tool_font': {
+      AppLanguage.tr: 'Yazı tipi',
+      AppLanguage.en: 'Font',
+      AppLanguage.ru: 'Шрифт'
+    },
+    'story_tool_people': {
+      AppLanguage.tr: 'Kişi',
+      AppLanguage.en: 'People',
+      AppLanguage.ru: 'Люди'
+    },
+    'report_failed': {
+      AppLanguage.tr: 'Şikâyet gönderilemedi.',
+      AppLanguage.en: 'Could not send the report.',
+      AppLanguage.ru: 'Не удалось отправить жалобу.'
+    },
+    'chat_setting_failed': {
+      AppLanguage.tr: 'Mesaj ayarı kaydedilemedi.',
+      AppLanguage.en: 'Could not save the message setting.',
+      AppLanguage.ru: 'Не удалось сохранить настройку сообщений.'
+    },
+    'chat_create_group': {
+      AppLanguage.tr: 'Grup kur',
+      AppLanguage.en: 'Create group',
+      AppLanguage.ru: 'Создать группу'
+    },
+    'chat_group_created': {
+      AppLanguage.tr: '"{name}" grubu oluşturuldu',
+      AppLanguage.en: 'Group "{name}" created',
+      AppLanguage.ru: 'Группа «{name}» создана'
+    },
+    'chat_search_hint': {
+      AppLanguage.tr: 'Mesajlarda ara...',
+      AppLanguage.en: 'Search messages...',
+      AppLanguage.ru: 'Поиск по сообщениям...'
+    },
+    'chat_unread': {
+      AppLanguage.tr: 'Okunmamış',
+      AppLanguage.en: 'Unread',
+      AppLanguage.ru: 'Непрочитанные'
+    },
+    'chat_groups': {
+      AppLanguage.tr: 'Gruplar',
+      AppLanguage.en: 'Groups',
+      AppLanguage.ru: 'Группы'
+    },
+    'chat_options': {
+      AppLanguage.tr: 'Sohbet seçenekleri',
+      AppLanguage.en: 'Chat options',
+      AppLanguage.ru: 'Параметры чата'
+    },
+    'chat_mute': {
+      AppLanguage.tr: 'Sessize al',
+      AppLanguage.en: 'Mute',
+      AppLanguage.ru: 'Отключить звук'
+    },
+    'chat_unmute': {
+      AppLanguage.tr: 'Sessizi kaldır',
+      AppLanguage.en: 'Unmute',
+      AppLanguage.ru: 'Включить звук'
+    },
+    'chat_archive': {
+      AppLanguage.tr: 'Arşivle',
+      AppLanguage.en: 'Archive',
+      AppLanguage.ru: 'Архивировать'
+    },
+    'chat_unarchive': {
+      AppLanguage.tr: 'Arşivden çıkar',
+      AppLanguage.en: 'Unarchive',
+      AppLanguage.ru: 'Вернуть из архива'
+    },
+    'chat_muted': {
+      AppLanguage.tr: 'Sessize alındı',
+      AppLanguage.en: 'Muted',
+      AppLanguage.ru: 'Звук отключён'
+    },
+    'chat_unmuted': {
+      AppLanguage.tr: 'Sessiz kaldırıldı',
+      AppLanguage.en: 'Unmuted',
+      AppLanguage.ru: 'Звук включён'
+    },
+    'chat_archived': {
+      AppLanguage.tr: 'Arşive alındı',
+      AppLanguage.en: 'Archived',
+      AppLanguage.ru: 'Перемещено в архив'
+    },
+    'chat_unarchived': {
+      AppLanguage.tr: 'Arşivden çıkarıldı',
+      AppLanguage.en: 'Moved out of the archive',
+      AppLanguage.ru: 'Возвращено из архива'
+    },
+    'chat_restricted': {
+      AppLanguage.tr: 'Kısıtlandı',
+      AppLanguage.en: 'Restricted',
+      AppLanguage.ru: 'Ограничено'
+    },
+    'chat_unrestricted': {
+      AppLanguage.tr: 'Kısıtlama kaldırıldı',
+      AppLanguage.en: 'Restriction removed',
+      AppLanguage.ru: 'Ограничение снято'
+    },
+    'chat_inbox': {
+      AppLanguage.tr: 'Gelen kutusu',
+      AppLanguage.en: 'Inbox',
+      AppLanguage.ru: 'Входящие'
+    },
+    'chat_archive_title': {
+      AppLanguage.tr: 'Arşiv',
+      AppLanguage.en: 'Archive',
+      AppLanguage.ru: 'Архив'
+    },
+    'chat_archive_empty': {
+      AppLanguage.tr: 'Arşiv boş',
+      AppLanguage.en: 'The archive is empty',
+      AppLanguage.ru: 'Архив пуст'
+    },
+    'chat_members': {
+      AppLanguage.tr: '{count} üye',
+      AppLanguage.en: '{count} members',
+      AppLanguage.ru: 'Участников: {count}'
+    },
+    'chat_open': {
+      AppLanguage.tr: 'Sohbeti aç',
+      AppLanguage.en: 'Open the chat',
+      AppLanguage.ru: 'Открыть чат'
+    },
+    'notif_accept_failed': {
+      AppLanguage.tr: 'Takip isteği kabul edilemedi.',
+      AppLanguage.en: 'Could not accept the follow request.',
+      AppLanguage.ru: 'Не удалось принять запрос на подписку.'
+    },
+    'notif_decline_failed': {
+      AppLanguage.tr: 'Takip isteği reddedilemedi.',
+      AppLanguage.en: 'Could not decline the follow request.',
+      AppLanguage.ru: 'Не удалось отклонить запрос на подписку.'
+    },
+    'notif_search_hint': {
+      AppLanguage.tr: 'Bildirim ara',
+      AppLanguage.en: 'Search notifications',
+      AppLanguage.ru: 'Поиск уведомлений'
+    },
+    'notif_follow_requests': {
+      AppLanguage.tr: 'Takip istekleri',
+      AppLanguage.en: 'Follow requests',
+      AppLanguage.ru: 'Запросы на подписку'
+    },
+    'notif_sent_request': {
+      AppLanguage.tr: 'Takip isteği gönderdi',
+      AppLanguage.en: 'sent you a follow request',
+      AppLanguage.ru: 'отправил(а) запрос на подписку'
+    },
+    'notif_decline': {
+      AppLanguage.tr: 'Reddet',
+      AppLanguage.en: 'Decline',
+      AppLanguage.ru: 'Отклонить'
+    },
+    'notif_accept': {
+      AppLanguage.tr: 'Onayla',
+      AppLanguage.en: 'Accept',
+      AppLanguage.ru: 'Принять'
+    },
+    'people_filter_people': {
+      AppLanguage.tr: 'Kişiler',
+      AppLanguage.en: 'People',
+      AppLanguage.ru: 'Люди'
+    },
+    'people_hashtags': {
+      AppLanguage.tr: 'Hashtagler',
+      AppLanguage.en: 'Hashtags',
+      AppLanguage.ru: 'Хэштеги'
+    },
+    'profile_photo_failed': {
+      AppLanguage.tr: 'Profil fotoğrafı kaydedilemedi. Lütfen tekrar dene.',
+      AppLanguage.en: 'Could not save the profile photo. Please try again.',
+      AppLanguage.ru: 'Не удалось сохранить фото профиля. Попробуйте ещё раз.'
+    },
+    'settings_save_failed': {
+      AppLanguage.tr: 'Ayar kaydedilemedi. Lütfen tekrar dene.',
+      AppLanguage.en: 'Could not save the setting. Please try again.',
+      AppLanguage.ru: 'Не удалось сохранить настройку. Попробуйте ещё раз.'
+    },
+    'sp_projects': {
+      AppLanguage.tr: 'Projeler',
+      AppLanguage.en: 'Projects',
+      AppLanguage.ru: 'Проекты'
+    },
+    'sp_no_archived_posts': {
+      AppLanguage.tr: 'Henüz arşivlenmiş gönderi yok.',
+      AppLanguage.en: 'No archived posts yet.',
+      AppLanguage.ru: 'Архивных публикаций пока нет.'
+    },
+    'sp_no_posts': {
+      AppLanguage.tr: 'Henüz gönderi yok.',
+      AppLanguage.en: 'No posts yet.',
+      AppLanguage.ru: 'Публикаций пока нет.'
+    },
+    'sd_no_coords_main': {
+      AppLanguage.tr: 'Bu birim için kesin bina koordinatı yok; ana kampüse yönlendiriliyor.',
+      AppLanguage.en: 'This unit has no exact building location; directing you to the main campus.',
+      AppLanguage.ru: 'Для этого подразделения нет точного расположения; маршрут ведёт к главному кампусу.'
+    },
+    'sd_no_tour': {
+      AppLanguage.tr: 'Bu birim için 360° tur bağlantısı henüz yok.',
+      AppLanguage.en: 'There is no 360° tour for this unit yet.',
+      AppLanguage.ru: 'Для этого подразделения пока нет тура 360°.'
+    },
+    'sd_help_with': {
+      AppLanguage.tr: 'Ne için yardımcı olabiliriz?',
+      AppLanguage.en: 'What can we help with?',
+      AppLanguage.ru: 'Чем мы можем помочь?'
+    },
+    'sd_info': {
+      AppLanguage.tr: 'Bilgiler',
+      AppLanguage.en: 'Information',
+      AppLanguage.ru: 'Информация'
+    },
+    'sd_hours': {
+      AppLanguage.tr: 'Çalışma Saatleri',
+      AppLanguage.en: 'Opening hours',
+      AppLanguage.ru: 'Часы работы'
+    },
+    'sd_location': {
+      AppLanguage.tr: 'Konum',
+      AppLanguage.en: 'Location',
+      AppLanguage.ru: 'Расположение'
+    },
+    'sd_contact_person': {
+      AppLanguage.tr: 'Yetkili',
+      AppLanguage.en: 'Contact person',
+      AppLanguage.ru: 'Ответственное лицо'
+    },
+    'sd_email': {
+      AppLanguage.tr: 'E-posta',
+      AppLanguage.en: 'Email',
+      AppLanguage.ru: 'Эл. почта'
+    },
+    'sd_not_entered': {
+      AppLanguage.tr: 'Henüz girilmedi',
+      AppLanguage.en: 'Not added yet',
+      AppLanguage.ru: 'Пока не указано'
+    },
+    'sd_related': {
+      AppLanguage.tr: 'İlgili Kişiler / Odalar',
+      AppLanguage.en: 'Related people / rooms',
+      AppLanguage.ru: 'Связанные люди и аудитории'
+    },
+    'sd_book': {
+      AppLanguage.tr: 'Randevu Al',
+      AppLanguage.en: 'Book an appointment',
+      AppLanguage.ru: 'Записаться на приём'
+    },
+    'sd_contact': {
+      AppLanguage.tr: 'İletişime Geç',
+      AppLanguage.en: 'Contact',
+      AppLanguage.ru: 'Связаться'
+    },
+    'sd_go_unit': {
+      AppLanguage.tr: 'Birime Git',
+      AppLanguage.en: 'Go to the unit',
+      AppLanguage.ru: 'Перейти к подразделению'
+    },
+    'sd_go_unit_in': {
+      AppLanguage.tr: 'Birime Git ({building})',
+      AppLanguage.en: 'Go to the unit ({building})',
+      AppLanguage.ru: 'Перейти к подразделению ({building})'
+    },
+    'sd_go_campus': {
+      AppLanguage.tr: 'Kampüse Git',
+      AppLanguage.en: 'Go to campus',
+      AppLanguage.ru: 'На кампус'
+    },
+    'bd_title': {
+      AppLanguage.tr: 'Binalar ve 360° Tur',
+      AppLanguage.en: 'Buildings and 360° Tour',
+      AppLanguage.ru: 'Здания и тур 360°'
+    },
+    'bd_hint_find': {
+      AppLanguage.tr: 'Bir bina bul. Turu aç veya kat ve odaları incele.',
+      AppLanguage.en: 'Find a building. Open its tour or browse floors and rooms.',
+      AppLanguage.ru: 'Найдите здание. Откройте тур или посмотрите этажи и аудитории.'
+    },
+    'bd_hint_floor': {
+      AppLanguage.tr: 'Odaları görmek için bir kat seç.',
+      AppLanguage.en: 'Choose a floor to see its rooms.',
+      AppLanguage.ru: 'Выберите этаж, чтобы увидеть аудитории.'
+    },
+    'bd_hint_room': {
+      AppLanguage.tr: 'Odaya yol tarifi al veya varsa 360° turunu aç.',
+      AppLanguage.en: 'Get directions to a room or open its 360° tour if there is one.',
+      AppLanguage.ru: 'Постройте маршрут до аудитории или откройте её тур 360°, если он есть.'
+    },
+    'bd_no_coords': {
+      AppLanguage.tr: 'Bu bina için doğrulanmış harita koordinatı bulunamadı.',
+      AppLanguage.en: 'No verified map location for this building.',
+      AppLanguage.ru: 'Для этого здания нет проверенного расположения на карте.'
+    },
+    'bd_room_no_coords': {
+      AppLanguage.tr: 'Bu oda için koordinat yok — kampüs haritasını aç.',
+      AppLanguage.en: 'This room has no location — open the campus map.',
+      AppLanguage.ru: 'У этой аудитории нет расположения — откройте карту кампуса.'
+    },
+    'bd_campus_map': {
+      AppLanguage.tr: 'Kampüs Haritası',
+      AppLanguage.en: 'Campus Map',
+      AppLanguage.ru: 'Карта кампуса'
+    },
+    'bd_campus_map_sub': {
+      AppLanguage.tr: 'Binanın kampüsteki konumunu gör',
+      AppLanguage.en: 'See where the building is on campus',
+      AppLanguage.ru: 'Где здание на территории кампуса'
+    },
+    'bd_search_hint': {
+      AppLanguage.tr: 'Bina, oda, birim veya personel ara',
+      AppLanguage.en: 'Search buildings, rooms, units or staff',
+      AppLanguage.ru: 'Поиск зданий, аудиторий, подразделений и сотрудников'
+    },
+    'bd_room_results': {
+      AppLanguage.tr: 'Oda ve birim sonuçları',
+      AppLanguage.en: 'Rooms and units',
+      AppLanguage.ru: 'Аудитории и подразделения'
+    },
+    'bd_room_360': {
+      AppLanguage.tr: 'Bu odayı 360° aç',
+      AppLanguage.en: 'Open this room in 360°',
+      AppLanguage.ru: 'Открыть эту аудиторию в 360°'
+    },
+    'bd_buildings': {
+      AppLanguage.tr: 'Binalar',
+      AppLanguage.en: 'Buildings',
+      AppLanguage.ru: 'Здания'
+    },
+    'bd_floors_failed': {
+      AppLanguage.tr: 'Katlar yüklenemedi.',
+      AppLanguage.en: 'Could not load the floors.',
+      AppLanguage.ru: 'Не удалось загрузить этажи.'
+    },
+    'bd_no_rooms': {
+      AppLanguage.tr: 'Bu katta oda kaydı yok.',
+      AppLanguage.en: 'No rooms are listed on this floor.',
+      AppLanguage.ru: 'На этом этаже нет аудиторий.'
+    },
+    'bd_building_failed': {
+      AppLanguage.tr: 'Bina bilgileri yüklenemedi.',
+      AppLanguage.en: 'Could not load the building.',
+      AppLanguage.ru: 'Не удалось загрузить здание.'
+    },
+    'bd_directory_failed': {
+      AppLanguage.tr: 'Bina dizini yüklenemedi.',
+      AppLanguage.en: 'Could not load the building directory.',
+      AppLanguage.ru: 'Не удалось загрузить справочник зданий.'
+    },
+    'bd_not_found': {
+      AppLanguage.tr: 'Bina bulunamadı.',
+      AppLanguage.en: 'Building not found.',
+      AppLanguage.ru: 'Здание не найдено.'
+    },
+    'bd_open_tour': {
+      AppLanguage.tr: '360° Turu aç',
+      AppLanguage.en: 'Open the 360° tour',
+      AppLanguage.ru: 'Открыть тур 360°'
+    },
+    'bd_floors_rooms': {
+      AppLanguage.tr: 'Katlar ve odalar',
+      AppLanguage.en: 'Floors and rooms',
+      AppLanguage.ru: 'Этажи и аудитории'
+    },
+    'career_kind_internship': {
+      AppLanguage.tr: 'Staj',
+      AppLanguage.en: 'Internship',
+      AppLanguage.ru: 'Стажировка'
+    },
+    'career_kind_job': {
+      AppLanguage.tr: 'İş',
+      AppLanguage.en: 'Job',
+      AppLanguage.ru: 'Работа'
+    },
+    'career_kind_event': {
+      AppLanguage.tr: 'Etkinlik',
+      AppLanguage.en: 'Event',
+      AppLanguage.ru: 'Мероприятие'
+    },
+    'career_kind_resource': {
+      AppLanguage.tr: 'Kaynak',
+      AppLanguage.en: 'Resource',
+      AppLanguage.ru: 'Материал'
+    },
+    'career_my_profile': {
+      AppLanguage.tr: 'Kariyer Profilim',
+      AppLanguage.en: 'My Career Profile',
+      AppLanguage.ru: 'Мой карьерный профиль'
+    },
+    'career_profession': {
+      AppLanguage.tr: 'Meslek',
+      AppLanguage.en: 'Profession',
+      AppLanguage.ru: 'Профессия'
+    },
+    'career_cv_named': {
+      AppLanguage.tr: 'CV: {name}',
+      AppLanguage.en: 'CV: {name}',
+      AppLanguage.ru: 'Резюме: {name}'
+    },
+    'career_cv_uploaded': {
+      AppLanguage.tr: 'yüklendi',
+      AppLanguage.en: 'uploaded',
+      AppLanguage.ru: 'загружено'
+    },
+    'career_no_cv': {
+      AppLanguage.tr: 'Henüz CV yok',
+      AppLanguage.en: 'No CV yet',
+      AppLanguage.ru: 'Резюме пока нет'
+    },
+    'career_cv_change': {
+      AppLanguage.tr: 'CV değiştir',
+      AppLanguage.en: 'Replace CV',
+      AppLanguage.ru: 'Заменить резюме'
+    },
+    'career_cv_upload': {
+      AppLanguage.tr: 'CV Yükle',
+      AppLanguage.en: 'Upload CV',
+      AppLanguage.ru: 'Загрузить резюме'
+    },
+    'career_cv_open_failed': {
+      AppLanguage.tr: 'CV açılamadı.',
+      AppLanguage.en: 'Could not open the CV.',
+      AppLanguage.ru: 'Не удалось открыть резюме.'
+    },
+    'career_cv_delete': {
+      AppLanguage.tr: 'CV sil',
+      AppLanguage.en: 'Delete CV',
+      AppLanguage.ru: 'Удалить резюме'
+    },
+    'career_office': {
+      AppLanguage.tr: 'Kariyer Ofisi',
+      AppLanguage.en: 'Career Office',
+      AppLanguage.ru: 'Карьерный центр'
+    },
+    'career_office_default': {
+      AppLanguage.tr: 'İş/staj fırsatları, kariyer etkinlikleri ve bireysel danışmanlık.',
+      AppLanguage.en: 'Job and internship opportunities, career events and one-to-one advice.',
+      AppLanguage.ru: 'Вакансии и стажировки, карьерные мероприятия и индивидуальные консультации.'
+    },
+    'career_seeking_internship': {
+      AppLanguage.tr: 'Staj arıyor',
+      AppLanguage.en: 'Looking for an internship',
+      AppLanguage.ru: 'Ищет стажировку'
+    },
+    'career_seeking_job': {
+      AppLanguage.tr: 'İş arıyor',
+      AppLanguage.en: 'Looking for a job',
+      AppLanguage.ru: 'Ищет работу'
+    },
+    'career_cv_ready': {
+      AppLanguage.tr: 'CV yüklendi',
+      AppLanguage.en: 'CV uploaded',
+      AppLanguage.ru: 'Резюме загружено'
+    },
+    'career_profile_empty': {
+      AppLanguage.tr: 'Meslek, uzmanlık ve CV ekle',
+      AppLanguage.en: 'Add your profession, expertise and CV',
+      AppLanguage.ru: 'Добавьте профессию, специализацию и резюме'
+    },
+    'consult_note': {
+      AppLanguage.tr: 'Not (isteğe bağlı)',
+      AppLanguage.en: 'Note (optional)',
+      AppLanguage.ru: 'Заметка (необязательно)'
+    },
+    'pages_title': {
+      AppLanguage.tr: 'Sayfalar',
+      AppLanguage.en: 'Pages',
+      AppLanguage.ru: 'Страницы'
+    },
+    'pages_empty': {
+      AppLanguage.tr: 'Henüz yayınlanmış bir sayfa yok.',
+      AppLanguage.en: 'No pages have been published yet.',
+      AppLanguage.ru: 'Опубликованных страниц пока нет.'
+    },
+    'pages_no_content': {
+      AppLanguage.tr: 'Bu sayfanın içeriği henüz girilmedi.',
+      AppLanguage.en: 'This page has no content yet.',
+      AppLanguage.ru: 'Содержимое этой страницы пока не добавлено.'
+    },
+    'pd_cover_denied': {
+      AppLanguage.tr: 'Kapak fotoğrafını yüklemek için yetkin yok.',
+      AppLanguage.en: 'You do not have permission to upload the cover photo.',
+      AppLanguage.ru: 'У вас нет прав на загрузку обложки.'
+    },
+    'pd_cover_failed': {
+      AppLanguage.tr: 'Kapak fotoğrafı yüklenemedi.',
+      AppLanguage.en: 'Could not upload the cover photo.',
+      AppLanguage.ru: 'Не удалось загрузить обложку.'
+    },
+    'pd_checkin_off_campus': {
+      AppLanguage.tr: 'Check-in yalnızca ARUCAD kampüs sınırları içinde yapılabilir.',
+      AppLanguage.en: 'Check-in is only possible inside the ARUCAD campus.',
+      AppLanguage.ru: 'Отметиться можно только на территории кампуса ARUCAD.'
+    },
+    'pd_checkin_too_far': {
+      AppLanguage.tr: 'Bu mekâna çok uzaksın — check-in yapılamadı.',
+      AppLanguage.en: 'You are too far from this place — check-in failed.',
+      AppLanguage.ru: 'Вы слишком далеко от этого места — отметиться не удалось.'
+    },
+    'pd_checkin_too_far_km': {
+      AppLanguage.tr: 'Bu mekâna ~{km} km uzaksın — yakında olmalısın.',
+      AppLanguage.en: 'You are ~{km} km from this place — you need to be nearby.',
+      AppLanguage.ru: 'Вы в ~{km} км от этого места — нужно быть рядом.'
+    },
+    'pd_checkin_too_far_m': {
+      AppLanguage.tr: 'Bu mekâna ~{m} m uzaksın (izin verilen yarıçap aşıldı).',
+      AppLanguage.en: 'You are ~{m} m from this place (outside the allowed radius).',
+      AppLanguage.ru: 'Вы в ~{m} м от этого места (вне допустимого радиуса).'
+    },
+    'pd_checkin_already': {
+      AppLanguage.tr: 'Bu mekânda yakın zamanda check-in yaptın.',
+      AppLanguage.en: 'You checked in here recently.',
+      AppLanguage.ru: 'Вы недавно уже отмечались здесь.'
+    },
+    'pd_checkin_no_location': {
+      AppLanguage.tr: 'Bu mekânın koordinatı yok — check-in kapalı.',
+      AppLanguage.en: 'This place has no location — check-in is unavailable.',
+      AppLanguage.ru: 'У этого места нет координат — отметка недоступна.'
+    },
+    'pd_checkin_success': {
+      AppLanguage.tr: 'Check-in başarılı',
+      AppLanguage.en: 'Checked in',
+      AppLanguage.ru: 'Вы отметились'
+    },
+    'pd_checkin_done_shared': {
+      AppLanguage.tr: '{place} için check-in yapıldı · sosyal akışa eklendi · +10 XP',
+      AppLanguage.en: 'Checked in at {place} · added to the feed · +10 XP',
+      AppLanguage.ru: 'Отметка в «{place}» · добавлено в ленту · +10 XP'
+    },
+    'pd_checkin_done_private': {
+      AppLanguage.tr: '{place} için check-in yapıldı · gizli (+10 XP)',
+      AppLanguage.en: 'Checked in at {place} · private (+10 XP)',
+      AppLanguage.ru: 'Отметка в «{place}» · скрыто (+10 XP)'
+    },
+    'pd_checkin_private': {
+      AppLanguage.tr: 'Paylaşmadan XP kazan',
+      AppLanguage.en: 'Earn XP without sharing',
+      AppLanguage.ru: 'Получить XP без публикации'
+    },
+    'pd_share_feed_xp': {
+      AppLanguage.tr: 'Akışta paylaşılır · +10 XP',
+      AppLanguage.en: 'Posted to the feed · +10 XP',
+      AppLanguage.ru: 'Публикуется в ленте · +10 XP'
+    },
+    'pd_rate': {
+      AppLanguage.tr: 'Puanla',
+      AppLanguage.en: 'Rate',
+      AppLanguage.ru: 'Оценить'
+    },
+    'pd_rate_title': {
+      AppLanguage.tr: '{place} için puan ver',
+      AppLanguage.en: 'Rate {place}',
+      AppLanguage.ru: 'Оцените «{place}»'
+    },
+    'pd_review_hint': {
+      AppLanguage.tr: 'Yorumunu yaz (isteğe bağlı)',
+      AppLanguage.en: 'Write a review (optional)',
+      AppLanguage.ru: 'Напишите отзыв (необязательно)'
+    },
+    'pd_add_photo': {
+      AppLanguage.tr: 'Ekle',
+      AppLanguage.en: 'Add',
+      AppLanguage.ru: 'Добавить'
+    },
+    'pd_report_wrong_info': {
+      AppLanguage.tr: 'Yanlış/eksik bilgi',
+      AppLanguage.en: 'Wrong or missing information',
+      AppLanguage.ru: 'Неверная или неполная информация'
+    },
+    'pd_report_inappropriate': {
+      AppLanguage.tr: 'Uygunsuz içerik',
+      AppLanguage.en: 'Inappropriate content',
+      AppLanguage.ru: 'Неприемлемый контент'
+    },
+    'pd_report_accessibility': {
+      AppLanguage.tr: 'Erişilebilirlik sorunu',
+      AppLanguage.en: 'Accessibility problem',
+      AppLanguage.ru: 'Проблема доступности'
+    },
+    'pd_report_other': {
+      AppLanguage.tr: 'Diğer',
+      AppLanguage.en: 'Other',
+      AppLanguage.ru: 'Другое'
+    },
+    'apps_cancel_title': {
+      AppLanguage.tr: 'Başvurunu iptal et',
+      AppLanguage.en: 'Cancel your application',
+      AppLanguage.ru: 'Отменить заявку'
+    },
+    'apps_cancel_body': {
+      AppLanguage.tr: '“{label}” başvurun iptal edilsin mi? Bu işlem geri alınamaz, ancak sonra tekrar başvurabilirsin.',
+      AppLanguage.en: 'Cancel your application for “{label}”? This cannot be undone, but you can apply again later.',
+      AppLanguage.ru: 'Отменить заявку «{label}»? Это действие нельзя отменить, но позже можно подать заявку снова.'
+    },
+    'apps_keep': {
+      AppLanguage.tr: 'Vazgeç',
+      AppLanguage.en: 'Keep it',
+      AppLanguage.ru: 'Оставить'
+    },
+    'apps_cancel_confirm': {
+      AppLanguage.tr: 'İptal et',
+      AppLanguage.en: 'Cancel application',
+      AppLanguage.ru: 'Отменить заявку'
+    },
+    'apps_cancel': {
+      AppLanguage.tr: 'İptal',
+      AppLanguage.en: 'Cancel',
+      AppLanguage.ru: 'Отменить'
+    },
+    'apps_responsible': {
+      AppLanguage.tr: 'Sorumlu: {name}',
+      AppLanguage.en: 'Responsible: {name}',
+      AppLanguage.ru: 'Ответственный: {name}'
+    },
+    'apps_detail_form_sent': {
+      AppLanguage.tr: 'Detaylı başvuru formu e-posta adresine gönderildi. Başvurunun ilerlemesi için formu doldurman gerekiyor.',
+      AppLanguage.en: 'The detailed application form was sent to your email. Fill it in so your application can move forward.',
+      AppLanguage.ru: 'Подробная форма заявки отправлена на вашу почту. Заполните её, чтобы заявка продвинулась.'
+    },
+    'profile_level': {
+      AppLanguage.tr: 'Seviye {level}',
+      AppLanguage.en: 'Level {level}',
+      AppLanguage.ru: 'Уровень {level}'
+    },
+    'quests_level': {
+      AppLanguage.tr: 'SEVİYE {level}',
+      AppLanguage.en: 'LEVEL {level}',
+      AppLanguage.ru: 'УРОВЕНЬ {level}'
+    },
+    'profile_stat_places': {
+      AppLanguage.tr: 'Mekânlar',
+      AppLanguage.en: 'Places',
+      AppLanguage.ru: 'Места'
+    },
+    'profile_stat_events': {
+      AppLanguage.tr: 'Etkinlikler',
+      AppLanguage.en: 'Events',
+      AppLanguage.ru: 'Мероприятия'
+    },
+    'profile_stat_memories': {
+      AppLanguage.tr: 'Anılar',
+      AppLanguage.en: 'Memories',
+      AppLanguage.ru: 'Воспоминания'
+    },
+    'quests_year_goal': {
+      AppLanguage.tr: 'Hedef: {xp} XP · her yıl başında sıfırlanır, geçmiş istatistiklerin kalır',
+      AppLanguage.en: 'Goal: {xp} XP · resets every year; your past stats stay',
+      AppLanguage.ru: 'Цель: {xp} XP · обнуляется каждый год, прошлая статистика сохраняется'
+    },
+    'quests_progress': {
+      AppLanguage.tr: '{done}/{target} tamamlandı',
+      AppLanguage.en: '{done}/{target} done',
+      AppLanguage.ru: 'Выполнено {done}/{target}'
+    },
+    'quests_unvisited': {
+      AppLanguage.tr: '{place} — henüz gitmedin',
+      AppLanguage.en: '{place} — not visited yet',
+      AppLanguage.ru: '{place} — вы ещё не были здесь'
+    },
+    'quests_join_event': {
+      AppLanguage.tr: '{event} var, katılmak ister misin?',
+      AppLanguage.en: '{event} is on — want to join?',
+      AppLanguage.ru: '{event} — хотите присоединиться?'
+    },
+    'quests_journey_sub': {
+      AppLanguage.tr: 'Skor XP\'yi ölçer; bu ise bu yıl kampüsü nasıl kullandığını gösterir.',
+      AppLanguage.en: 'Your score measures XP; this shows how you used the campus this year.',
+      AppLanguage.ru: 'Счёт показывает XP, а это — как вы пользовались кампусом в этом году.'
+    },
+    'apply_sent_email': {
+      AppLanguage.tr: 'Başvurunuz ilgili departman başkanına iletildi. Katılımınızı tamamlamak için e-posta adresinize gönderilen katılım formunu doldurmanız gerekiyor.',
+      AppLanguage.en: 'Your application was sent to the department head. To complete it, fill in the form sent to your email.',
+      AppLanguage.ru: 'Заявка отправлена заведующему кафедрой. Чтобы завершить её, заполните форму, отправленную на вашу почту.'
+    },
+    'apply_err_target_missing': {
+      AppLanguage.tr: 'Bu kayıt henüz sistemde yok. Keşfet’i yenileyip tekrar dene.',
+      AppLanguage.en: 'This item is not in the system yet. Refresh Discover and try again.',
+      AppLanguage.ru: 'Этой записи пока нет в системе. Обновите раздел «Обзор» и попробуйте снова.'
+    },
+    'apply_err_already_applied': {
+      AppLanguage.tr: 'Bu hedef için açık bir başvurunuz var.',
+      AppLanguage.en: 'You already have an open application for this.',
+      AppLanguage.ru: 'У вас уже есть открытая заявка.'
+    },
+    'apply_err_already_approved': {
+      AppLanguage.tr: 'Bu hedef için zaten onaylandınız.',
+      AppLanguage.en: 'You are already approved for this.',
+      AppLanguage.ru: 'Вы уже одобрены.'
+    },
+    'apply_err_already_member': {
+      AppLanguage.tr: 'Bu kulübün üyesisiniz.',
+      AppLanguage.en: 'You are already a member of this club.',
+      AppLanguage.ru: 'Вы уже состоите в этом клубе.'
+    },
+    'apply_title_received': {
+      AppLanguage.tr: 'Başvurunuz Alındı ✓',
+      AppLanguage.en: 'Application received ✓',
+      AppLanguage.ru: 'Заявка получена ✓'
+    },
+    'apply_title_member': {
+      AppLanguage.tr: 'Zaten Katılımcısınız',
+      AppLanguage.en: 'You are already in',
+      AppLanguage.ru: 'Вы уже участвуете'
+    },
+    'apply_msg_approved': {
+      AppLanguage.tr: '"{label}" için başvurunuz daha önce onaylandı.',
+      AppLanguage.en: 'Your application for "{label}" was already approved.',
+      AppLanguage.ru: 'Ваша заявка на «{label}» уже одобрена.'
+    },
+    'apply_title_revision': {
+      AppLanguage.tr: 'Revizyon Bekleniyor',
+      AppLanguage.en: 'Revision requested',
+      AppLanguage.ru: 'Требуются исправления'
+    },
+    'apply_msg_revision': {
+      AppLanguage.tr: 'Başvurunuzda revizyon isteniyor — e-postanıza gönderilen formu güncelleyip tekrar gönderin.',
+      AppLanguage.en: 'Your application needs changes — update the form sent to your email and send it again.',
+      AppLanguage.ru: 'В заявку нужно внести исправления — обновите форму из письма и отправьте её снова.'
+    },
+    'apply_title_review': {
+      AppLanguage.tr: 'Başvurunuz İnceleniyor',
+      AppLanguage.en: 'Application under review',
+      AppLanguage.ru: 'Заявка на рассмотрении'
+    },
+    'apply_msg_review': {
+      AppLanguage.tr: '"{label}" için başvurunuz {reviewer} tarafından inceleniyor. Karar uygulama bildirimi ve e-posta ile gelecek.',
+      AppLanguage.en: 'Your application for "{label}" is being reviewed by {reviewer}. You will get the decision as a notification and by email.',
+      AppLanguage.ru: 'Заявку на «{label}» рассматривает {reviewer}. Решение придёт уведомлением и по почте.'
+    },
+    'apply_reviewer_default': {
+      AppLanguage.tr: 'ilgili birim',
+      AppLanguage.en: 'the responsible unit',
+      AppLanguage.ru: 'ответственное подразделение'
+    },
+    'apply_title_failed': {
+      AppLanguage.tr: 'Başvuru Gönderilemedi',
+      AppLanguage.en: 'Application not sent',
+      AppLanguage.ru: 'Заявка не отправлена'
+    },
+    'apply_msg_failed': {
+      AppLanguage.tr: 'Bir şeyler ters gitti. Lütfen tekrar dene.',
+      AppLanguage.en: 'Something went wrong. Please try again.',
+      AppLanguage.ru: 'Что-то пошло не так. Попробуйте ещё раз.'
+    },
+    'detail_load_failed': {
+      AppLanguage.tr: 'Bilgiler yüklenemedi. Lütfen tekrar dene.',
+      AppLanguage.en: 'Could not load the details. Please try again.',
+      AppLanguage.ru: 'Не удалось загрузить данные. Попробуйте ещё раз.'
+    },
+    'detail_applied': {
+      AppLanguage.tr: 'Başvurun alındı.',
+      AppLanguage.en: 'Your application was received.',
+      AppLanguage.ru: 'Ваша заявка получена.'
+    },
+    'common_sending': {
+      AppLanguage.tr: 'Gönderiliyor…',
+      AppLanguage.en: 'Sending…',
+      AppLanguage.ru: 'Отправка…'
+    },
+    'co_title': {
+      AppLanguage.tr: 'İlan',
+      AppLanguage.en: 'Listing',
+      AppLanguage.ru: 'Объявление'
+    },
+    'co_already_applied': {
+      AppLanguage.tr: 'Bu ilana zaten başvurdunuz.',
+      AppLanguage.en: 'You have already applied to this listing.',
+      AppLanguage.ru: 'Вы уже откликнулись на это объявление.'
+    },
+    'co_cv_required': {
+      AppLanguage.tr: 'Önce CV yükleyin.',
+      AppLanguage.en: 'Upload a CV first.',
+      AppLanguage.ru: 'Сначала загрузите резюме.'
+    },
+    'co_description': {
+      AppLanguage.tr: 'İş tanımı',
+      AppLanguage.en: 'Job description',
+      AppLanguage.ru: 'Описание работы'
+    },
+    'co_purpose': {
+      AppLanguage.tr: 'Pozisyon amacı',
+      AppLanguage.en: 'Purpose of the role',
+      AppLanguage.ru: 'Цель должности'
+    },
+    'co_skills': {
+      AppLanguage.tr: 'Aranan yetkinlikler',
+      AppLanguage.en: 'Skills sought',
+      AppLanguage.ru: 'Требуемые навыки'
+    },
+    'co_experience': {
+      AppLanguage.tr: 'Aranan deneyim',
+      AppLanguage.en: 'Experience sought',
+      AppLanguage.ru: 'Требуемый опыт'
+    },
+    'co_education': {
+      AppLanguage.tr: 'Eğitim şartları',
+      AppLanguage.en: 'Education requirements',
+      AppLanguage.ru: 'Требования к образованию'
+    },
+    'co_extra': {
+      AppLanguage.tr: 'Ek bilgiler',
+      AppLanguage.en: 'Additional information',
+      AppLanguage.ru: 'Дополнительная информация'
+    },
+    'co_deadline': {
+      AppLanguage.tr: 'Son başvuru',
+      AppLanguage.en: 'Application deadline',
+      AppLanguage.ru: 'Срок подачи'
+    },
+    'co_posted': {
+      AppLanguage.tr: 'Yayın tarihi',
+      AppLanguage.en: 'Posted on',
+      AppLanguage.ru: 'Дата публикации'
+    },
+    'co_cv_saved': {
+      AppLanguage.tr: 'Kayıtlı CV: {name}',
+      AppLanguage.en: 'Saved CV: {name}',
+      AppLanguage.ru: 'Сохранённое резюме: {name}'
+    },
+    'co_cv_needed': {
+      AppLanguage.tr: 'Başvurmak için bir CV yükleyin.',
+      AppLanguage.en: 'Upload a CV to apply.',
+      AppLanguage.ru: 'Загрузите резюме, чтобы откликнуться.'
+    },
+    'co_send_apply': {
+      AppLanguage.tr: 'CV’ni Gönder ve Başvur',
+      AppLanguage.en: 'Send your CV and apply',
+      AppLanguage.ru: 'Отправить резюме и откликнуться'
+    },
+    'cs_title': {
+      AppLanguage.tr: 'Danışmanlık',
+      AppLanguage.en: 'Consultation',
+      AppLanguage.ru: 'Консультация'
+    },
+    'cs_already_applied': {
+      AppLanguage.tr: 'Bu danışmanlığa zaten başvurdunuz.',
+      AppLanguage.en: 'You have already applied for this consultation.',
+      AppLanguage.ru: 'Вы уже записались на эту консультацию.'
+    },
+    'cs_purpose': {
+      AppLanguage.tr: 'Amaç',
+      AppLanguage.en: 'Purpose',
+      AppLanguage.ru: 'Цель'
+    },
+    'cs_audience': {
+      AppLanguage.tr: 'Kimler için uygun',
+      AppLanguage.en: 'Who it is for',
+      AppLanguage.ru: 'Для кого'
+    },
+    'cs_content': {
+      AppLanguage.tr: 'İçerik',
+      AppLanguage.en: 'Content',
+      AppLanguage.ru: 'Содержание'
+    },
+    'cs_outcomes': {
+      AppLanguage.tr: 'Neler kazandırır',
+      AppLanguage.en: 'What you gain',
+      AppLanguage.ru: 'Что даёт'
+    },
+    'cs_duration': {
+      AppLanguage.tr: 'Süre',
+      AppLanguage.en: 'Duration',
+      AppLanguage.ru: 'Продолжительность'
+    },
+    'cs_format': {
+      AppLanguage.tr: 'Uygulanma şekli',
+      AppLanguage.en: 'Format',
+      AppLanguage.ru: 'Формат'
+    },
+    'cs_requirements': {
+      AppLanguage.tr: 'Gerekli koşullar',
+      AppLanguage.en: 'Requirements',
+      AppLanguage.ru: 'Условия'
+    },
+    'cs_counselor': {
+      AppLanguage.tr: 'Danışman',
+      AppLanguage.en: 'Counselor',
+      AppLanguage.ru: 'Консультант'
+    },
+    'cs_apply': {
+      AppLanguage.tr: 'Başvur',
+      AppLanguage.en: 'Apply',
+      AppLanguage.ru: 'Записаться'
+    },
+    'tour_open_new_tab': {
+      AppLanguage.tr: '360° turu yeni sekmede açıp gezebilirsin. Bu sayfaya dönerek devam edebilirsin.',
+      AppLanguage.en: 'Open the 360° tour in a new tab to explore it, then come back here.',
+      AppLanguage.ru: 'Откройте тур 360° в новой вкладке, а затем вернитесь сюда.'
+    },
+    'tour_open_browser_hint': {
+      AppLanguage.tr: '360° turu tarayıcıda açıp gezebilirsin.',
+      AppLanguage.en: 'Open the 360° tour in your browser to explore it.',
+      AppLanguage.ru: 'Откройте тур 360° в браузере.'
+    },
+    'tour_load_failed': {
+      AppLanguage.tr: '360° tur yüklenemedi.',
+      AppLanguage.en: 'Could not load the 360° tour.',
+      AppLanguage.ru: 'Не удалось загрузить тур 360°.'
+    },
+    'tour_open_browser': {
+      AppLanguage.tr: 'Turu tarayıcıda aç',
+      AppLanguage.en: 'Open the tour in the browser',
+      AppLanguage.ru: 'Открыть тур в браузере'
+    },
+    'tour_open_failed': {
+      AppLanguage.tr: 'Tur açılamadı. Lütfen tekrar deneyin.',
+      AppLanguage.en: 'Could not open the tour. Please try again.',
+      AppLanguage.ru: 'Не удалось открыть тур. Попробуйте ещё раз.'
+    },
+    'food_empty': {
+      AppLanguage.tr: 'Henüz yemek noktası yok',
+      AppLanguage.en: 'No food venues yet',
+      AppLanguage.ru: 'Пока нет мест питания'
+    },
+    'food_today': {
+      AppLanguage.tr: 'Bugün',
+      AppLanguage.en: 'Today',
+      AppLanguage.ru: 'Сегодня'
+    },
+    'food_no_menu_day': {
+      AppLanguage.tr: '{day} için menü henüz girilmedi.',
+      AppLanguage.en: 'No menu has been added for {day} yet.',
+      AppLanguage.ru: 'Меню на {day} пока не добавлено.'
+    },
+    'food_no_menu_detail': {
+      AppLanguage.tr: 'Menü detayı girilmedi',
+      AppLanguage.en: 'No menu details',
+      AppLanguage.ru: 'Нет подробностей меню'
+    },
+    'food_monthly_menu': {
+      AppLanguage.tr: 'Aylık Menüyü Aç / İndir',
+      AppLanguage.en: 'Open / download the monthly menu',
+      AppLanguage.ru: 'Открыть / скачать меню на месяц'
+    },
+    'places_buildings_tour': {
+      AppLanguage.tr: 'Binalar & 360° Tur',
+      AppLanguage.en: 'Buildings & 360° Tour',
+      AppLanguage.ru: 'Здания и тур 360°'
+    },
+    'places_buildings_tour_sub': {
+      AppLanguage.tr: 'Bina, kat ve odalara göz at',
+      AppLanguage.en: 'Browse buildings, floors and rooms',
+      AppLanguage.ru: 'Здания, этажи и аудитории'
+    },
+    'cal_weekdays_short': {
+      AppLanguage.tr: 'Pzt,Sal,Çar,Per,Cum,Cmt,Paz',
+      AppLanguage.en: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun',
+      AppLanguage.ru: 'Пн,Вт,Ср,Чт,Пт,Сб,Вс'
+    },
+    'survey_title': {
+      AppLanguage.tr: 'Hızlı Anket',
+      AppLanguage.en: 'Quick Poll',
+      AppLanguage.ru: 'Быстрый опрос'
+    },
+    'survey_vote': {
+      AppLanguage.tr: 'Oyla',
+      AppLanguage.en: 'Vote',
+      AppLanguage.ru: 'Голосовать'
+    },
+    'survey_vote_failed': {
+      AppLanguage.tr: 'Oy gönderilemedi. Seçimini koruduk, tekrar deneyebilirsin.',
+      AppLanguage.en: 'Could not send your vote. We kept your choice — you can try again.',
+      AppLanguage.ru: 'Не удалось отправить голос. Ваш выбор сохранён — попробуйте ещё раз.'
+    },
+    'survey_saved_hidden': {
+      AppLanguage.tr: 'Oyun kaydedildi. Sonuçlar bu anket için gösterilmiyor.',
+      AppLanguage.en: 'Your vote was saved. Results are not shown for this poll.',
+      AppLanguage.ru: 'Ваш голос сохранён. Результаты этого опроса не показываются.'
+    },
+    'shuttle_title': {
+      AppLanguage.tr: 'Servis Güzergâhları',
+      AppLanguage.en: 'Shuttle Routes',
+      AppLanguage.ru: 'Маршруты шаттлов'
+    },
+    'shuttle_load_failed': {
+      AppLanguage.tr: 'Servis güzergâhları yüklenemedi.',
+      AppLanguage.en: 'Could not load shuttle routes.',
+      AppLanguage.ru: 'Не удалось загрузить маршруты шаттлов.'
+    },
+    'shuttle_empty': {
+      AppLanguage.tr: 'Henüz servis hattı eklenmedi.',
+      AppLanguage.en: 'No shuttle lines have been added yet.',
+      AppLanguage.ru: 'Маршруты шаттлов пока не добавлены.'
+    },
+    'map_listing_failed': {
+      AppLanguage.tr: 'İlan paylaşılamadı. Tekrar dene.',
+      AppLanguage.en: 'Could not share the listing. Please try again.',
+      AppLanguage.ru: 'Не удалось опубликовать объявление. Попробуйте ещё раз.'
+    },
+    'map_active_participants': {
+      AppLanguage.tr: '{count} aktif katılımcı',
+      AppLanguage.en: '{count} active participants',
+      AppLanguage.ru: 'Активных участников: {count}'
+    },
+    'map_route_entrance': {
+      AppLanguage.tr: 'Bina girişine rota',
+      AppLanguage.en: 'Route to the building entrance',
+      AppLanguage.ru: 'Маршрут ко входу в здание'
+    },
+    'map_room_360': {
+      AppLanguage.tr: 'Odayı 360° aç',
+      AppLanguage.en: 'Open the room in 360°',
+      AppLanguage.ru: 'Открыть аудиторию в 360°'
+    },
+    'map_my_location': {
+      AppLanguage.tr: 'Canlı konumum',
+      AppLanguage.en: 'My live location',
+      AppLanguage.ru: 'Моё местоположение'
+    },
+    'map_user_location': {
+      AppLanguage.tr: '{name} canlı konumu',
+      AppLanguage.en: 'Live location of {name}',
+      AppLanguage.ru: 'Местоположение: {name}'
+    },
+    'ns_congrats': {
+      AppLanguage.tr: 'Tebrikler!',
+      AppLanguage.en: 'Congratulations!',
+      AppLanguage.ru: 'Поздравляем!'
+    },
+    'ns_done_body': {
+      AppLanguage.tr: 'ARUCAD\'a gerçekten hoş geldin — ilk 30 gün rehberini tamamladın. Artık kampüsü kendi başına keşfetmeye hazırsın.',
+      AppLanguage.en: 'Welcome to ARUCAD — you have finished the first 30 days guide. You are ready to explore campus on your own.',
+      AppLanguage.ru: 'Добро пожаловать в ARUCAD — вы прошли гид по первым 30 дням. Теперь вы готовы исследовать кампус самостоятельно.'
+    },
+    'ns_thanks': {
+      AppLanguage.tr: 'Teşekkürler!',
+      AppLanguage.en: 'Thank you!',
+      AppLanguage.ru: 'Спасибо!'
+    },
+    'ns_welcome': {
+      AppLanguage.tr: 'Kampüse Hoş Geldin',
+      AppLanguage.en: 'Welcome to Campus',
+      AppLanguage.ru: 'Добро пожаловать в кампус'
+    },
+    'ns_first_30': {
+      AppLanguage.tr: 'İlk 30 Gün',
+      AppLanguage.en: 'Your First 30 Days',
+      AppLanguage.ru: 'Первые 30 дней'
+    },
+    'ns_progress': {
+      AppLanguage.tr: '{done} / {total} tamamlandı',
+      AppLanguage.en: '{done} / {total} done',
+      AppLanguage.ru: 'Выполнено {done} / {total}'
+    },
+    'ns_details': {
+      AppLanguage.tr: 'Detay / Keşfet',
+      AppLanguage.en: 'Details / Explore',
+      AppLanguage.ru: 'Подробнее'
+    },
+    'guide_open_full': {
+      AppLanguage.tr: 'Tam sohbete git',
+      AppLanguage.en: 'Open the full chat',
+      AppLanguage.ru: 'Открыть полный чат'
+    },
+    'guide_pre_apply': {
+      AppLanguage.tr: 'Ön Başvuru',
+      AppLanguage.en: 'Pre-apply',
+      AppLanguage.ru: 'Предварительная заявка'
+    },
+    'guide_open_club': {
+      AppLanguage.tr: 'Kulübü Aç',
+      AppLanguage.en: 'Open club',
+      AppLanguage.ru: 'Открыть клуб'
+    },
+    'guide_pre_apply_join': {
+      AppLanguage.tr: 'Ön Başvuru / Katıl',
+      AppLanguage.en: 'Pre-apply / Join',
+      AppLanguage.ru: 'Заявка / Вступить'
+    },
+    'guide_continue_chat': {
+      AppLanguage.tr: 'Sohbete devam et',
+      AppLanguage.en: 'Continue the chat',
+      AppLanguage.ru: 'Продолжить чат'
+    },
+    'ask_delete_failed': {
+      AppLanguage.tr: 'Sohbet silinemedi. Tekrar deneyin.',
+      AppLanguage.en: 'Could not delete the chat. Please try again.',
+      AppLanguage.ru: 'Не удалось удалить чат. Попробуйте ещё раз.'
+    },
+    'sport_apply_about': {
+      AppLanguage.tr: 'Bu spora katılmak için ön başvuru doldurulur; ilgili spor sorumlusu inceler. Onay sonrası detay formu e-posta ile gelir.',
+      AppLanguage.en: 'To join this sport, fill in a pre-application; the sport coordinator reviews it. After approval, the detailed form arrives by email.',
+      AppLanguage.ru: 'Чтобы присоединиться, заполните предварительную заявку; её рассмотрит ответственный за спорт. После одобрения подробная форма придёт по почте.'
+    },
+    'photo_camera': {
+      AppLanguage.tr: 'Kameradan çek',
+      AppLanguage.en: 'Take a photo',
+      AppLanguage.ru: 'Сделать фото'
+    },
+    'photo_camera_insecure': {
+      AppLanguage.tr: 'Kamera yalnızca güvenli (https) bağlantıda kullanılabilir',
+      AppLanguage.en: 'The camera only works on a secure (https) connection',
+      AppLanguage.ru: 'Камера работает только при защищённом (https) соединении'
+    },
+    'photo_gallery': {
+      AppLanguage.tr: 'Galeriden fotoğraf',
+      AppLanguage.en: 'Photo from gallery',
+      AppLanguage.ru: 'Фото из галереи'
+    },
+    'photo_camera_needed': {
+      AppLanguage.tr: 'Kamera izni veya cihaz kamerası gerekli. Telefonda dene; tarayıcıda genelde galeri çalışır.',
+      AppLanguage.en: 'Camera permission or a device camera is needed. Try on your phone; in a browser the gallery usually works.',
+      AppLanguage.ru: 'Нужны разрешение на камеру или сама камера. Попробуйте на телефоне; в браузере обычно работает галерея.'
+    },
+    'photo_failed': {
+      AppLanguage.tr: 'Fotoğraf alınamadı. Lütfen tekrar dene.',
+      AppLanguage.en: 'Could not get the photo. Please try again.',
+      AppLanguage.ru: 'Не удалось получить фото. Попробуйте ещё раз.'
+    },
+    'camera_insecure': {
+      AppLanguage.tr: 'Tarayıcı, güvenli olmayan bir bağlantıda kameraya izin vermiyor. Şimdilik galeriden fotoğraf seçebilirsin.',
+      AppLanguage.en: 'The browser does not allow the camera on an insecure connection. You can pick a photo from the gallery instead.',
+      AppLanguage.ru: 'Браузер не разрешает камеру при незащищённом соединении. Выберите фото из галереи.'
+    },
+    'camera_denied': {
+      AppLanguage.tr: 'Kamera izni verilmedi. Tarayıcının adres çubuğundaki kamera simgesinden izin verip tekrar dene.',
+      AppLanguage.en: 'Camera permission was not given. Allow it from the camera icon in the address bar and try again.',
+      AppLanguage.ru: 'Доступ к камере не разрешён. Разрешите его через значок камеры в адресной строке и попробуйте снова.'
+    },
+    'camera_not_found': {
+      AppLanguage.tr: 'Bu cihazda kamera bulunamadı.',
+      AppLanguage.en: 'No camera was found on this device.',
+      AppLanguage.ru: 'На этом устройстве не найдена камера.'
+    },
+    'camera_busy': {
+      AppLanguage.tr: 'Kamera başka bir uygulama tarafından kullanılıyor olabilir. Diğer uygulamaları kapatıp tekrar dene.',
+      AppLanguage.en: 'Another app may be using the camera. Close other apps and try again.',
+      AppLanguage.ru: 'Камера может быть занята другим приложением. Закройте другие приложения и попробуйте снова.'
+    },
+    'camera_failed': {
+      AppLanguage.tr: 'Kamera açılamadı.',
+      AppLanguage.en: 'Could not open the camera.',
+      AppLanguage.ru: 'Не удалось открыть камеру.'
+    },
+    'camera_capture': {
+      AppLanguage.tr: 'Fotoğrafı çek',
+      AppLanguage.en: 'Take the photo',
+      AppLanguage.ru: 'Сделать снимок'
+    },
+    'weather_clear': {
+      AppLanguage.tr: 'Açık',
+      AppLanguage.en: 'Clear',
+      AppLanguage.ru: 'Ясно'
+    },
+    'weather_partly_cloudy': {
+      AppLanguage.tr: 'Parçalı bulutlu',
+      AppLanguage.en: 'Partly cloudy',
+      AppLanguage.ru: 'Переменная облачность'
+    },
+    'weather_cloudy': {
+      AppLanguage.tr: 'Bulutlu',
+      AppLanguage.en: 'Cloudy',
+      AppLanguage.ru: 'Облачно'
+    },
+    'weather_fog': {
+      AppLanguage.tr: 'Sisli',
+      AppLanguage.en: 'Foggy',
+      AppLanguage.ru: 'Туман'
+    },
+    'weather_drizzle': {
+      AppLanguage.tr: 'Çiseleyen yağmur',
+      AppLanguage.en: 'Drizzle',
+      AppLanguage.ru: 'Морось'
+    },
+    'weather_rain': {
+      AppLanguage.tr: 'Yağmurlu',
+      AppLanguage.en: 'Rainy',
+      AppLanguage.ru: 'Дождь'
+    },
+    'weather_snow': {
+      AppLanguage.tr: 'Karlı',
+      AppLanguage.en: 'Snowy',
+      AppLanguage.ru: 'Снег'
+    },
+    'weather_showers': {
+      AppLanguage.tr: 'Sağanak yağış',
+      AppLanguage.en: 'Showers',
+      AppLanguage.ru: 'Ливень'
+    },
+    'weather_snow_showers': {
+      AppLanguage.tr: 'Kar sağanağı',
+      AppLanguage.en: 'Snow showers',
+      AppLanguage.ru: 'Снегопад'
+    },
+    'weather_storm': {
+      AppLanguage.tr: 'Gök gürültülü fırtına',
+      AppLanguage.en: 'Thunderstorm',
+      AppLanguage.ru: 'Гроза'
+    },
+    'weather_place': {
+      AppLanguage.tr: 'Girne',
+      AppLanguage.en: 'Kyrenia',
+      AppLanguage.ru: 'Кирения'
+    },
+    'email_status_sent': {
+      AppLanguage.tr: 'E-posta gönderildi',
+      AppLanguage.en: 'Email sent',
+      AppLanguage.ru: 'Письмо отправлено'
+    },
+    'email_status_failed': {
+      AppLanguage.tr: 'E-posta gönderilemedi',
+      AppLanguage.en: 'Email could not be sent',
+      AppLanguage.ru: 'Не удалось отправить письмо'
+    },
+    'email_status_none': {
+      AppLanguage.tr: 'E-posta kaydı yok',
+      AppLanguage.en: 'No email record',
+      AppLanguage.ru: 'Нет записи о письме'
+    },
+    'mod_title_suspended': {
+      AppLanguage.tr: 'Hesabın askıya alındı',
+      AppLanguage.en: 'Your account is suspended',
+      AppLanguage.ru: 'Ваша учётная запись приостановлена'
+    },
+    'mod_title_held': {
+      AppLanguage.tr: 'İncelemeye alındı',
+      AppLanguage.en: 'Sent for review',
+      AppLanguage.ru: 'Отправлено на проверку'
+    },
+    'mod_title_blocked': {
+      AppLanguage.tr: 'Bu içerik paylaşılamadı',
+      AppLanguage.en: 'This content could not be shared',
+      AppLanguage.ru: 'Этот контент нельзя опубликовать'
+    },
+    'mod_image_rules': {
+      AppLanguage.tr: 'Çıplaklık, cinsel içerik, şiddet, kan, nefret söylemi ve taciz içeren görseller ARUVERSE’te paylaşılamaz. Paylaşmadan önce içeriğini kontrol et.',
+      AppLanguage.en: 'Images with nudity, sexual content, violence, gore, hate speech or harassment cannot be shared on ARUVERSE. Check your content before sharing.',
+      AppLanguage.ru: 'Изображения с наготой, сексуальным контентом, насилием, кровью, языком вражды или травлей нельзя публиковать в ARUVERSE. Проверьте контент перед публикацией.'
+    },
+    'map_route_note': {
+      AppLanguage.tr: 'Harita rotası doğrulanmış bina girişine gider. 360° düğmesi seçtiğiniz oda veya hizmet noktasını açar.',
+      AppLanguage.en: 'The map route goes to the verified building entrance. The 360° button opens the room or service point you chose.',
+      AppLanguage.ru: 'Маршрут ведёт к проверенному входу в здание. Кнопка 360° открывает выбранную аудиторию или пункт обслуживания.'
+    },
+    'food_no_menu_today': {
+      AppLanguage.tr: 'Bugün için menü henüz girilmedi.',
+      AppLanguage.en: 'No menu has been added for today yet.',
+      AppLanguage.ru: 'Меню на сегодня пока не добавлено.'
+    },
+    'density_unknown': {
+      AppLanguage.tr: 'Bilinmiyor',
+      AppLanguage.en: 'Unknown',
+      AppLanguage.ru: 'Неизвестно'
+    },
+    'place_active_count': {
+      AppLanguage.tr: '{count} aktif',
+      AppLanguage.en: '{count} active',
+      AppLanguage.ru: 'Активных: {count}'
+    },
+    'place_photos_count': {
+      AppLanguage.tr: '{count} foto',
+      AppLanguage.en: '{count} photos',
+      AppLanguage.ru: 'Фото: {count}'
+    },
+    'place_no_photos': {
+      AppLanguage.tr: 'Foto yok',
+      AppLanguage.en: 'No photos',
+      AppLanguage.ru: 'Нет фото'
+    },
+    'place_checkins_count': {
+      AppLanguage.tr: '{count} check-in',
+      AppLanguage.en: '{count} check-ins',
+      AppLanguage.ru: 'Отметок: {count}'
+    },
+    'chat_story_reply_in': {
+      AppLanguage.tr: 'Hikâyene yanıt verdi',
+      AppLanguage.en: 'Replied to your story',
+      AppLanguage.ru: 'Ответ на вашу историю'
+    },
+    'chat_story_reply_out': {
+      AppLanguage.tr: 'Hikâyesine yanıt verdin',
+      AppLanguage.en: 'You replied to their story',
+      AppLanguage.ru: 'Вы ответили на историю'
+    },
+    'chat_story_expired': {
+      AppLanguage.tr: 'Hikâye artık mevcut değil',
+      AppLanguage.en: 'Story no longer available',
+      AppLanguage.ru: 'История больше недоступна'
+    },
+    'story_reply_hint': {
+      AppLanguage.tr: 'Mesaj gönder',
+      AppLanguage.en: 'Send message',
+      AppLanguage.ru: 'Отправить сообщение'
+    },
+    'story_reply_sent': {
+      AppLanguage.tr: 'Gönderildi',
+      AppLanguage.en: 'Sent',
+      AppLanguage.ru: 'Отправлено'
+    },
+    'story_reply_failed': {
+      AppLanguage.tr: 'Gönderilemedi. Lütfen tekrar dene.',
+      AppLanguage.en: 'Could not send. Please try again.',
+      AppLanguage.ru: 'Не удалось отправить. Попробуйте ещё раз.'
+    },
+    'story_react': {
+      AppLanguage.tr: 'Tepki gönder',
+      AppLanguage.en: 'Send a reaction',
+      AppLanguage.ru: 'Отправить реакцию'
+    },
+    'story_more': {
+      AppLanguage.tr: 'Daha fazla',
+      AppLanguage.en: 'More',
+      AppLanguage.ru: 'Ещё'
+    },
+    'story_report': {
+      AppLanguage.tr: 'Hikâyeyi şikâyet et',
+      AppLanguage.en: 'Report story',
+      AppLanguage.ru: 'Пожаловаться на историю'
+    },
+    // Place categories (normalizeCategory), shown in the student's language.
+    'place_cat_entrance': {
+      AppLanguage.tr: 'Giriş',
+      AppLanguage.en: 'Entrance',
+      AppLanguage.ru: 'Вход'
+    },
+    'place_cat_workshop': {
+      AppLanguage.tr: 'Atölye',
+      AppLanguage.en: 'Workshop',
+      AppLanguage.ru: 'Мастерская'
+    },
+    'place_cat_gallery': {
+      AppLanguage.tr: 'Galeri',
+      AppLanguage.en: 'Gallery',
+      AppLanguage.ru: 'Галерея'
+    },
+    'place_cat_library': {
+      AppLanguage.tr: 'Kütüphane',
+      AppLanguage.en: 'Library',
+      AppLanguage.ru: 'Библиотека'
+    },
+    'place_cat_social': {
+      AppLanguage.tr: 'Sosyal Alan',
+      AppLanguage.en: 'Social space',
+      AppLanguage.ru: 'Общая зона'
+    },
+    'place_cat_accommodation': {
+      AppLanguage.tr: 'Konaklama',
+      AppLanguage.en: 'Accommodation',
+      AppLanguage.ru: 'Проживание'
+    },
+    'place_cat_admin': {
+      AppLanguage.tr: 'İdari',
+      AppLanguage.en: 'Administrative',
+      AppLanguage.ru: 'Администрация'
+    },
+    'place_cat_academic': {
+      AppLanguage.tr: 'Akademik',
+      AppLanguage.en: 'Academic',
+      AppLanguage.ru: 'Учебный корпус'
+    },
+    'place_cat_studio': {
+      AppLanguage.tr: 'Stüdyo',
+      AppLanguage.en: 'Studio',
+      AppLanguage.ru: 'Студия'
+    },
+    'place_cat_stage': {
+      AppLanguage.tr: 'Sahne',
+      AppLanguage.en: 'Stage',
+      AppLanguage.ru: 'Сцена'
+    },
+    'place_cat_campus': {
+      AppLanguage.tr: 'Kampüs',
+      AppLanguage.en: 'Campus',
+      AppLanguage.ru: 'Кампус'
+    },
     'home_campus_pulse': {
       AppLanguage.tr: 'Kampüs Nabzı',
       AppLanguage.en: 'Campus Pulse',
@@ -3289,11 +4880,6 @@ class AppStrings {
       AppLanguage.en: 'Place (registered places only)',
       AppLanguage.ru: 'Место (только зарегистрированные)'
     },
-    'ca_time': {
-      AppLanguage.tr: 'Saat (opsiyonel, örn. 18:00)',
-      AppLanguage.en: 'Time (optional, e.g. 18:00)',
-      AppLanguage.ru: 'Время (необязательно, напр. 18:00)'
-    },
     'ca_place_busy': {
       AppLanguage.tr: 'Bu mekân o gün şu saatlerde dolu:',
       AppLanguage.en: 'This place is already booked that day at:',
@@ -3313,6 +4899,71 @@ class AppStrings {
       AppLanguage.tr: 'Açıklama',
       AppLanguage.en: 'Description',
       AppLanguage.ru: 'Описание'
+    },
+    'ca_intro': {
+      AppLanguage.tr: 'Önerin bölüm başkanının onayına gider. Onaylandığında kampüs takviminde herkese görünür.',
+      AppLanguage.en: 'Your proposal goes to the department head for approval. Once approved, it appears on the campus calendar for everyone.',
+      AppLanguage.ru: 'Предложение уйдёт на утверждение заведующему кафедрой. После одобрения оно появится в календаре кампуса.'
+    },
+    'ca_section_details': {
+      AppLanguage.tr: 'Etkinlik bilgileri',
+      AppLanguage.en: 'Activity details',
+      AppLanguage.ru: 'Детали активности'
+    },
+    'ca_section_place_time': {
+      AppLanguage.tr: 'Yer ve zaman',
+      AppLanguage.en: 'Place and time',
+      AppLanguage.ru: 'Место и время'
+    },
+    'ca_section_approval': {
+      AppLanguage.tr: 'Onay',
+      AppLanguage.en: 'Approval',
+      AppLanguage.ru: 'Утверждение'
+    },
+    'ca_date': {
+      AppLanguage.tr: 'Tarih',
+      AppLanguage.en: 'Date',
+      AppLanguage.ru: 'Дата'
+    },
+    'ca_date_pick': {
+      AppLanguage.tr: 'Tarih seç',
+      AppLanguage.en: 'Choose a date',
+      AppLanguage.ru: 'Выберите дату'
+    },
+    'ca_time_pick': {
+      AppLanguage.tr: 'Saat (isteğe bağlı)',
+      AppLanguage.en: 'Time (optional)',
+      AppLanguage.ru: 'Время (необязательно)'
+    },
+    'ca_time_clear': {
+      AppLanguage.tr: 'Saati kaldır',
+      AppLanguage.en: 'Clear time',
+      AppLanguage.ru: 'Убрать время'
+    },
+    'ca_category': {
+      AppLanguage.tr: 'Kategori',
+      AppLanguage.en: 'Category',
+      AppLanguage.ru: 'Категория'
+    },
+    'ca_submit': {
+      AppLanguage.tr: 'Onaya Gönder',
+      AppLanguage.en: 'Send for approval',
+      AppLanguage.ru: 'Отправить на утверждение'
+    },
+    'ca_submitting': {
+      AppLanguage.tr: 'Gönderiliyor…',
+      AppLanguage.en: 'Sending…',
+      AppLanguage.ru: 'Отправка…'
+    },
+    'ca_required': {
+      AppLanguage.tr: 'Başlık, mekân ve bölüm başkanı seçimi zorunlu.',
+      AppLanguage.en: 'Title, place and department head are required.',
+      AppLanguage.ru: 'Укажите название, место и заведующего кафедрой.'
+    },
+    'ca_failed': {
+      AppLanguage.tr: 'Gönderilemedi. Lütfen tekrar dene.',
+      AppLanguage.en: 'Could not send. Please try again.',
+      AppLanguage.ru: 'Не удалось отправить. Попробуйте ещё раз.'
     },
 
     'bd_use_map': {
@@ -3892,6 +5543,147 @@ class AppStrings {
       AppLanguage.tr: 'Check-in yaparsan +30 XP kazanırsın',
       AppLanguage.en: 'Check in to earn +30 XP',
       AppLanguage.ru: 'Отметьтесь и получите +30 XP'
+    },
+
+    // Event and club categories (activityCategoryKey).
+    'act_cat_event': {
+      AppLanguage.tr: 'Etkinlik',
+      AppLanguage.en: 'Event',
+      AppLanguage.ru: 'Мероприятие'
+    },
+    'act_cat_academic': {
+      AppLanguage.tr: 'Akademik',
+      AppLanguage.en: 'Academic',
+      AppLanguage.ru: 'Учёба'
+    },
+    'act_cat_student_event': {
+      AppLanguage.tr: 'Öğrenci Etkinliği',
+      AppLanguage.en: 'Student event',
+      AppLanguage.ru: 'Студенческое мероприятие'
+    },
+    'act_cat_creative': {
+      AppLanguage.tr: 'Yaratıcı',
+      AppLanguage.en: 'Creative',
+      AppLanguage.ru: 'Творчество'
+    },
+    'act_cat_film': {
+      AppLanguage.tr: 'Film',
+      AppLanguage.en: 'Film',
+      AppLanguage.ru: 'Кино'
+    },
+    'act_cat_digital': {
+      AppLanguage.tr: 'Dijital',
+      AppLanguage.en: 'Digital',
+      AppLanguage.ru: 'Цифровое'
+    },
+    'act_cat_art': {
+      AppLanguage.tr: 'Sanat',
+      AppLanguage.en: 'Art',
+      AppLanguage.ru: 'Искусство'
+    },
+    'act_cat_performance': {
+      AppLanguage.tr: 'Sahne',
+      AppLanguage.en: 'Performance',
+      AppLanguage.ru: 'Сцена'
+    },
+    'act_cat_community': {
+      AppLanguage.tr: 'Topluluk',
+      AppLanguage.en: 'Community',
+      AppLanguage.ru: 'Сообщество'
+    },
+    'act_cat_design': {
+      AppLanguage.tr: 'Tasarım',
+      AppLanguage.en: 'Design',
+      AppLanguage.ru: 'Дизайн'
+    },
+    'act_cat_sports': {
+      AppLanguage.tr: 'Spor',
+      AppLanguage.en: 'Sports',
+      AppLanguage.ru: 'Спорт'
+    },
+    'act_cat_culture': {
+      AppLanguage.tr: 'Kültür',
+      AppLanguage.en: 'Culture',
+      AppLanguage.ru: 'Культура'
+    },
+    'act_cat_club': {
+      AppLanguage.tr: 'Kulüp',
+      AppLanguage.en: 'Club',
+      AppLanguage.ru: 'Клуб'
+    },
+    // Errors the app words itself (ApiClientException.displayMessage).
+    'err_session_expired': {
+      AppLanguage.tr: 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.',
+      AppLanguage.en: 'Your session has expired. Please sign in again.',
+      AppLanguage.ru: 'Сеанс истёк. Пожалуйста, войдите снова.'
+    },
+    'err_account_suspended': {
+      AppLanguage.tr: 'Bu hesap askıya alındı. Lütfen öğrenci işleri ile iletişime geç.',
+      AppLanguage.en: 'This account has been suspended. Please contact Student Affairs.',
+      AppLanguage.ru: 'Этот аккаунт заблокирован. Обратитесь в студенческий отдел.'
+    },
+    'err_forbidden': {
+      AppLanguage.tr: 'Bu işlem için yetkin yok.',
+      AppLanguage.en: "You don't have permission to do this.",
+      AppLanguage.ru: 'У вас нет прав на это действие.'
+    },
+    'err_rate_limited': {
+      AppLanguage.tr: 'Çok fazla istek gönderildi. Lütfen biraz sonra tekrar dene.',
+      AppLanguage.en: 'Too many requests. Please try again in a moment.',
+      AppLanguage.ru: 'Слишком много запросов. Попробуйте чуть позже.'
+    },
+    'err_server': {
+      AppLanguage.tr: 'Sunucu hatası. Lütfen daha sonra tekrar dene.',
+      AppLanguage.en: 'Server error. Please try again later.',
+      AppLanguage.ru: 'Ошибка сервера. Попробуйте позже.'
+    },
+    'err_invalid_credentials': {
+      AppLanguage.tr: 'E-posta veya şifre hatalı.',
+      AppLanguage.en: 'Incorrect email or password.',
+      AppLanguage.ru: 'Неверный адрес электронной почты или пароль.'
+    },
+    'err_domain_not_allowed': {
+      AppLanguage.tr: 'Bu e-posta adresiyle giriş yapılamaz. Kurumsal hesabınla giriş yap.',
+      AppLanguage.en: "This email address can't be used to sign in. Use your institutional account.",
+      AppLanguage.ru: 'С этим адресом войти нельзя. Используйте корпоративный аккаунт.'
+    },
+    'err_credentials_required': {
+      AppLanguage.tr: 'Geçerli bir e-posta (veya öğrenci no) ve şifre gerekli.',
+      AppLanguage.en: 'Enter a valid email (or student number) and password.',
+      AppLanguage.ru: 'Введите действительный адрес электронной почты (или студенческий номер) и пароль.'
+    },
+    'err_network_unreachable': {
+      AppLanguage.tr: 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.',
+      AppLanguage.en: "Couldn't reach the server. Check your internet connection and try again.",
+      AppLanguage.ru: 'Не удалось связаться с сервером. Проверьте подключение к интернету и повторите попытку.'
+    },
+    'err_service_unavailable': {
+      AppLanguage.tr: 'ARUVERSE hizmeti şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
+      AppLanguage.en: 'ARUVERSE is unavailable right now. Please try again later.',
+      AppLanguage.ru: 'Сервис ARUVERSE сейчас недоступен. Попробуйте позже.'
+    },
+    'err_server_slow': {
+      AppLanguage.tr: 'Sunucu şu anda yoğun, yanıt gecikti. Lütfen biraz sonra tekrar deneyin.',
+      AppLanguage.en: 'The server is busy and took too long to respond. Please try again in a moment.',
+      AppLanguage.ru: 'Сервер перегружен и не ответил вовремя. Попробуйте чуть позже.'
+    },
+    'err_host_lookup': {
+      AppLanguage.tr: 'ARUVERSE hizmetine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.',
+      AppLanguage.en: "Couldn't connect to ARUVERSE. Check your internet connection and try again.",
+      AppLanguage.ru: 'Не удалось подключиться к ARUVERSE. Проверьте подключение к интернету и повторите попытку.'
+    },
+    'location_needs_https': {
+      AppLanguage.tr:
+          "Tarayıcılar konumu yalnızca güvenli (HTTPS) bağlantıda paylaşır. Site HTTPS'e geçene kadar yakınındaki yerler, canlı konum ve check-in doğrulaması çalışmaz.",
+      AppLanguage.en:
+          "Browsers share your location only over a secure (HTTPS) connection. Until the site moves to HTTPS, nearby places, live location and check-in verification won't work.",
+      AppLanguage.ru:
+          'Браузеры передают местоположение только по защищённому соединению (HTTPS). Пока сайт не перейдёт на HTTPS, места рядом, текущее местоположение и подтверждение отметок не работают.'
+    },
+    'location_permission_denied': {
+      AppLanguage.tr: 'Konum izni verilmedi — yakınındaki yerler, canlı harita, navigasyon ve check-in doğrulaması kısıtlı çalışacak.',
+      AppLanguage.en: 'Location permission was not granted — nearby places, the live map, navigation and check-in verification will be limited.',
+      AppLanguage.ru: 'Доступ к геолокации не предоставлен — места рядом, карта в реальном времени, навигация и подтверждение отметок будут ограничены.'
     },
   };
 

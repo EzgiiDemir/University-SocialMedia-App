@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/core/theme/campus_density.dart';
@@ -24,11 +25,13 @@ CampusPlace _place(String id, String density) => CampusPlace(
 void main() {
   test('crowd colours are red / yellow / campus green, never lilac', () {
     expect(campusDensityInfo(_place('a', 'busy')).$1, ArucadColors.danger);
-    expect(campusDensityInfo(_place('a', 'High activity')).$2, 'Yoğun');
+    // A key now, so each screen shows it in the student's language.
+    const tr = AppStrings(AppLanguage.tr);
+    expect(tr.t(campusDensityInfo(_place('a', 'High activity')).$2), 'Yoğun');
     expect(campusDensityInfo(_place('b', 'moderate')).$1, ArucadColors.yellow);
-    expect(campusDensityInfo(_place('b', 'Orta')).$2, 'Orta yoğunluk');
+    expect(tr.t(campusDensityInfo(_place('b', 'Orta')).$2), 'Orta');
     expect(campusDensityInfo(_place('c', 'quiet')).$1, ArucadColors.campusGreen);
-    expect(campusDensityInfo(_place('c', 'Sakin')).$2, 'Sakin');
+    expect(tr.t(campusDensityInfo(_place('c', 'Sakin')).$2), 'Sakin');
   });
 
   test('presence count never invents activity from a density label', () {

@@ -70,6 +70,22 @@ class HostTest extends TestCase
         $this->assertDoesNotMatchRegularExpression($pattern, 'production-api.example.com.evil.com');
     }
 
+    public function test_configured_sibling_hosts_are_trusted_exactly(): void
+    {
+        config([
+            'app.url' => 'https://api-aruverse.arucad.edu.tr',
+            'app.trusted_hosts' => 'admin-aruverse.arucad.edu.tr, ',
+        ]);
+        $hosts = array_values(array_filter($this->app->make(TrustHosts::class)->hosts()));
+        $matches = fn (string $host) => array_filter($hosts, fn ($p) => preg_match('#'.$p.'#i', $host)) !== [];
+
+        $this->assertTrue($matches('admin-aruverse.arucad.edu.tr'));
+        $this->assertTrue($matches('api-aruverse.arucad.edu.tr'));
+        $this->assertFalse($matches('x.admin-aruverse.arucad.edu.tr'));
+        $this->assertFalse($matches('admin-aruverse.arucad.edu.tr.evil.com'));
+        $this->assertFalse($matches('evil.arucad.edu.tr'));
+    }
+
     /**
      * @param  array<int, string|null>  $hosts
      */

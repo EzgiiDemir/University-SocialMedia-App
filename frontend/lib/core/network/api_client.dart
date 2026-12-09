@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
+
 import 'auth_token_adapter.dart';
 
 class ApiClient {
@@ -25,6 +27,10 @@ class ApiClient {
   static void Function(String status, String message)? onModerationNotice;
 
   static const _timeout = Duration(seconds: 20);
+
+  /// A photo or video upload over a phone connection routinely takes longer
+  /// than an ordinary call; timing it out at 20 s failed real uploads.
+  static const _uploadTimeout = Duration(seconds: 120);
 
   /// `php artisan serve` on Windows is a single process (it cannot fork
   /// workers). More than a couple of overlapping GETs after login used to
@@ -65,19 +71,22 @@ class ApiClient {
     });
   }
 
+  /// [timeout] overrides the default for calls the server legitimately
+  /// takes longer to answer (the assistant runs a model).
   Future<Map<String, dynamic>> post(
     String path, {
     Map<String, String>? headers,
     Object? body,
+    Duration? timeout,
   }) {
-    return _guard(() async {
+    return _guard(retry: false, () async {
       return _decodeResponse(await _client
           .post(
             _uri(path),
             headers: await _combinedHeaders(headers),
             body: body == null ? null : jsonEncode(body),
           )
-          .timeout(_timeout));
+          .timeout(timeout ?? _timeout));
     });
   }
 
@@ -101,7 +110,7 @@ class ApiClient {
     String fieldName = 'file',
     Map<String, String>? fields,
   }) {
-    return _guard(() async {
+    return _guard(retry: false, () async {
       final request = http.MultipartRequest('POST', _uri(path));
       request.headers.addAll(await _combinedHeaders(null, json: false));
       if (fields != null) request.fields.addAll(fields);
@@ -110,7 +119,7 @@ class ApiClient {
         bytes,
         filename: fileName,
       ));
-      final streamed = await _client.send(request).timeout(_timeout);
+      final streamed = await _client.send(request).timeout(_uploadTimeout);
       return _decodeResponse(await http.Response.fromStream(streamed));
     });
   }
@@ -132,8 +141,13 @@ class ApiClient {
     }
   }
 
+  /// [retry] repeats a request once after a network failure. Only safe for
+  /// reads: a POST that timed out may still have been processed, so
+  /// repeating it created the post or comment twice and ran the assistant's
+  /// model twice for one question.
   Future<Map<String, dynamic>> _guard(
-      Future<Map<String, dynamic>> Function() run) async {
+      Future<Map<String, dynamic>> Function() run,
+      {bool retry = true}) async {
     return _limitConcurrency(() async {
       Object? last;
       for (var attempt = 0; attempt < 2; attempt++) {
@@ -143,7 +157,7 @@ class ApiClient {
           rethrow;
         } catch (e) {
           last = e;
-          final retryable = isNetworkFailure(e) && attempt == 0;
+          final retryable = retry && isNetworkFailure(e) && attempt == 0;
           if (!retryable) {
             if (isNetworkFailure(e)) {
               throw ApiClientException.network(e, baseUrl: baseUrl);
@@ -227,12 +241,14 @@ class ApiClient {
 }
 
 class ApiClientException implements Exception {
-  ApiClientException(this.message, {this.code, this.statusCode, this.details});
+  ApiClientException(this.message,
+      {this.code, this.statusCode, this.details, this.messageKey});
 
   factory ApiClientException.network(Object error, {String? baseUrl}) =>
       ApiClientException(
         describeNetworkFailure(error, baseUrl: baseUrl),
         code: 'NETWORK_UNREACHABLE',
+        messageKey: networkFailureKey(error),
       );
 
   final String message;
@@ -240,7 +256,19 @@ class ApiClientException implements Exception {
   final int? statusCode;
   final Map<String, dynamic>? details;
 
-  String get displayMessage {
+  /// Translation key for a failure the app itself describes (network
+  /// problems, the sign-in form's own checks), so [displayMessage] can say
+  /// it in the student's language. [message] keeps the Turkish wording for
+  /// logs and for screens that still show it verbatim.
+  final String? messageKey;
+
+  /// [message] in the language of [strings] wherever the app knows the
+  /// failure well enough to word it itself. Server text that carries
+  /// specifics (a suspension's end date, a moderation reason, a field's
+  /// validation error) is shown as sent.
+  String displayMessage(AppStrings strings) {
+    final key = messageKey;
+    if (key != null) return strings.t(key);
     switch (code) {
       case 'ACCOUNT_BANNED':
       case 'ACCOUNT_SUSPENDED':
@@ -249,7 +277,7 @@ class ApiClientException implements Exception {
         // back to a generic line if the server sent nothing.
         return message.trim().isNotEmpty
             ? message
-            : 'Bu hesap askıya alındı. Lütfen öğrenci işleri ile iletişime geç.';
+            : strings.t('err_account_suspended');
       case 'CONTENT_BLOCKED':
       case 'MODERATION_PENDING':
       case 'MODERATION_UNAVAILABLE':
@@ -262,26 +290,28 @@ class ApiClientException implements Exception {
         // review status) — always show them verbatim so the user knows why.
         return message;
       case 'INVALID_CREDENTIALS':
+        return strings.t('err_invalid_credentials');
       case 'DOMAIN_NOT_ALLOWED':
+        return strings.t('err_domain_not_allowed');
       case 'NETWORK_UNREACHABLE':
         return message;
       case 'AUTH_REQUIRED':
-        return 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.';
+        return strings.t('err_session_expired');
     }
     if (statusCode == 401) {
-      return 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.';
+      return strings.t('err_session_expired');
     }
     if (statusCode == 403) {
-      return 'Bu işlem için yetkin yok.';
+      return strings.t('err_forbidden');
     }
     if (statusCode == 422) {
       return message;
     }
     if (statusCode == 429) {
-      return 'Çok fazla istek gönderildi. Lütfen biraz sonra tekrar dene.';
+      return strings.t('err_rate_limited');
     }
     if (statusCode != null && statusCode! >= 500) {
-      return 'Sunucu hatası. Lütfen daha sonra tekrar dene.';
+      return strings.t('err_server');
     }
     return message;
   }
@@ -307,25 +337,36 @@ bool isNetworkFailure(Object error) {
       s.contains('XMLHttpRequest');
 }
 
-String describeNetworkFailure(Object error, {String? baseUrl}) {
+/// Translation key explaining a failed connection, without the raw
+/// socket error (addresses, errno) a student cannot act on.
+String networkFailureKey(Object error) {
   final s = error.toString();
   if (s.contains('No route to host') ||
       s.contains('errno = 113') ||
       s.contains('Network is unreachable') ||
       s.contains('errno = 101')) {
-    return 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+    return 'err_network_unreachable';
   }
   if (s.contains('Connection refused') || s.contains('errno = 111')) {
-    return 'ARUVERSE hizmeti şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.';
+    return 'err_service_unavailable';
   }
   if (s.contains('timed out') ||
       s.contains('TimeoutException') ||
       s.contains('errno = 110') ||
       s.contains('ERR_NETWORK')) {
-    return 'Sunucu zamanında yanıt vermedi. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+    // A timeout means the server was slow, not that the connection is bad:
+    // blaming the student's internet sent them checking a working network.
+    return 'err_server_slow';
   }
   if (s.contains('Failed host lookup')) {
-    return 'ARUVERSE hizmetine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+    return 'err_host_lookup';
   }
-  return 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+  return 'err_network_unreachable';
 }
+
+String describeNetworkFailure(
+  Object error, {
+  String? baseUrl,
+  AppStrings strings = const AppStrings(AppLanguage.tr),
+}) =>
+    strings.t(networkFailureKey(error));

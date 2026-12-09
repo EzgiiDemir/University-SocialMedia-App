@@ -362,6 +362,21 @@ class GreetingCard extends StatelessWidget {
   /// [compact] when the row cannot afford the long form: the chip then shows
   /// the temperature alone. The icon already says what the sky is doing, and
   /// "Girne" is not news to someone standing in it.
+  /// WMO code → string-table key. The server's `summary` is Turkish-only, so
+  /// the label is chosen here, in the student's language.
+  static String _weatherKey(int code) => switch (code) {
+        0 => 'weather_clear',
+        <= 2 => 'weather_partly_cloudy',
+        3 => 'weather_cloudy',
+        <= 48 => 'weather_fog',
+        <= 57 => 'weather_drizzle',
+        <= 67 => 'weather_rain',
+        <= 77 => 'weather_snow',
+        <= 82 => 'weather_showers',
+        <= 86 => 'weather_snow_showers',
+        _ => 'weather_storm',
+      };
+
   Widget _weatherChip(AppStrings strings, DateTime at,
       {required bool compact}) {
     final text = weatherLoading
@@ -370,7 +385,7 @@ class GreetingCard extends StatelessWidget {
             ? strings.t('home_weather_unavailable')
             : compact
                 ? '${weather!.temperatureC.round()}°C'
-                : 'Girne · ${weather!.summary} · ${weather!.temperatureC.round()}°C';
+                : '${strings.t('weather_place')} · ${strings.t(_weatherKey(weather!.code))} · ${weather!.temperatureC.round()}°C';
 
     return _SmokyPanel(
       radius: 999,

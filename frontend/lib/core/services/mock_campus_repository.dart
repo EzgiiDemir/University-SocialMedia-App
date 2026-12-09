@@ -2068,7 +2068,8 @@ class MockCampusRepository implements CampusRepository {
       ChatStore.messages(_user.name, peer);
 
   @override
-  Future<ChatMessage> sendChatMessage(String peer, String text) async {
+  Future<ChatMessage> sendChatMessage(String peer, String text,
+      {String? storyId}) async {
     final saved = await ChatStore.send(_user.name, peer, text);
     InMemoryChatConnector.instance.publish({
       'id': saved.id,
@@ -2079,7 +2080,8 @@ class MockCampusRepository implements CampusRepository {
       'peer': peer,
       'conversationId': 'mock',
     });
-    return saved.copyWith(conversationId: 'mock', sender: _user.name);
+    return saved.copyWith(
+        conversationId: 'mock', sender: _user.name, storyId: storyId);
   }
 
   @override

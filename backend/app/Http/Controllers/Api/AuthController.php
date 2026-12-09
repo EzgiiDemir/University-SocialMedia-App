@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\Concerns\ApiResponds;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateSessionRequest;
 use App\Models\User;
+use App\Services\ActiveDirectoryAuthenticator;
+use App\Services\AuthMethodPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -24,7 +26,11 @@ class AuthController extends Controller
 {
     use ApiResponds;
 
-    public function session(CreateSessionRequest $request): JsonResponse
+    public function session(
+        CreateSessionRequest $request,
+        AuthMethodPolicy $policy,
+        ActiveDirectoryAuthenticator $activeDirectory,
+    ): JsonResponse
     {
         $email = (string) $request->input('email');
         $password = (string) $request->input('password');
@@ -37,9 +43,38 @@ class AuthController extends Controller
                 "Yalnızca $list uzantılı hesaplar giriş yapabilir.");
         }
 
-        $user = User::where('email', $email)->first();
+        if ($policy->activeDirectoryEnabled()) {
+            if (! $activeDirectory->configured()) {
+                return $this->fail(503, 'ACTIVE_DIRECTORY_NOT_CONFIGURED', 'Active Directory is enabled but not fully configured.');
+            }
+            try {
+                $identity = $activeDirectory->authenticate($email, $password);
+            } catch (\RuntimeException) {
+                return $this->fail(
+                    503,
+                    'ACTIVE_DIRECTORY_UNAVAILABLE',
+                    'Kurumsal dizin şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
+                );
+            }
+            if ($identity === null) {
+                return $this->fail(401, 'INVALID_CREDENTIALS', 'E-posta veya şifre hatalı.');
+            }
+            $user = User::firstOrCreate(
+                ['email' => $identity['email']],
+                ['name' => $identity['name'], 'password' => Str::password(48), 'role' => 'student'],
+            );
+        } else {
+            if (! $policy->localPasswordEnabled()) {
+                return $this->fail(
+                    403,
+                    'PASSWORD_LOGIN_DISABLED',
+                    'Parola ile giriş devre dışı. Microsoft ile giriş yapın.',
+                );
+            }
 
-        if ($user === null) {
+            $user = User::where('email', $email)->first();
+
+            if ($user === null) {
             // A typed campus email is not proof of identity. Public deployments
             // provision accounts through verified SSO or an administrator.
             if (! app()->environment(['local', 'testing'])) {
@@ -57,8 +92,9 @@ class AuthController extends Controller
                 'password' => $password,
                 'role' => 'student',
             ]);
-        } elseif (! Hash::check($password, (string) $user->password)) {
-            return $this->fail(401, 'INVALID_CREDENTIALS', 'E-posta veya şifre hatalı.');
+            } elseif (! Hash::check($password, (string) $user->password)) {
+                return $this->fail(401, 'INVALID_CREDENTIALS', 'E-posta veya şifre hatalı.');
+            }
         }
 
         // EnsureNotBanned guards every authenticated route, but this one is

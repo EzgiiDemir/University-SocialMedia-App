@@ -89,7 +89,7 @@ Route::prefix('v1')->middleware(['throttle:api', 'sentry-context'])->group(funct
 
     // The one endpoint that can't require a token, because it's what hands
     // one out. Everything else in the API is behind `auth:sanctum` below.
-    Route::post('/auth/session', [AuthController::class, 'session']);
+    Route::post('/auth/session', [AuthController::class, 'session'])->middleware('throttle:login');
     Route::get('/auth/entra/config', [EntraAuthController::class, 'config']);
     Route::post('/auth/entra', [EntraAuthController::class, 'session']);
 });

@@ -1,0 +1,9 @@
+# Laravel scheduler: knowledge crawl, embeddings, 360 directory sync, story
+# expiry, moderation health and the purge the privacy notice promises.
+# Without this line none of them run.
+#
+#   sudo install -m644 deploy/systemd/aruverse.cron /etc/cron.d/aruverse
+#
+# Installed WITHOUT the extension: cron ignores /etc/cron.d names containing a dot.
+
+* * * * * www-data cd /var/www/aruverse-api && php artisan schedule:run >> /dev/null 2>&1

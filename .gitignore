@@ -67,3 +67,9 @@ package-lock.json
 tools/ffmpeg-*/
 tools/ffmpeg*.zip
 frontend/.widget_preview/
+
+# Release packages built by deploy/scripts/package-release.sh.
+/dist/
+
+# Ephemeral deployment access key used only for the live server handoff.
+/.ssh-temp/

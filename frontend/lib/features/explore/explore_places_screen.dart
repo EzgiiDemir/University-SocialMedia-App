@@ -308,7 +308,6 @@ class _ExplorePlacesScreenState extends State<ExplorePlacesScreen>
                               return LoadMoreButton(
                                 shown: shown,
                                 total: filtered.length,
-                                itemLabel: 'yer',
                                 onTap: () =>
                                     setState(() => _visible += kPageSize),
                               );
@@ -365,7 +364,6 @@ class _ExplorePlacesScreenState extends State<ExplorePlacesScreen>
                               return LoadMoreButton(
                                 shown: shown,
                                 total: filtered.length,
-                                itemLabel: 'yer',
                                 onTap: () =>
                                     setState(() => _visible += kPageSize),
                               );
@@ -418,14 +416,14 @@ class _BuildingDirectoryEntryCard extends StatelessWidget {
                   color: ArucadColors.primary),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Binalar & 360° Tur',
+                  Text(AppLocale.of(context).t('places_buildings_tour'),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
                   SizedBox(height: 2),
-                  Text('Bina, kat ve odalara göz at',
+                  Text(AppLocale.of(context).t('places_buildings_tour_sub'),
                       style: TextStyle(color: ArucadColors.muted, fontSize: 12)),
                 ],
               ),

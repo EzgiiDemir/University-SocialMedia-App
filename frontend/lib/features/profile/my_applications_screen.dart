@@ -34,17 +34,16 @@ class _MyApplicationsScreenState extends State<MyApplicationsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Başvurunu iptal et'),
-        content:
-            Text('“$label” başvurun iptal edilsin mi? Bu işlem geri alınamaz, '
-                'ancak sonra tekrar başvurabilirsin.'),
+        title: Text(AppLocale.of(context).t('apps_cancel_title')),
+        content: Text(
+            AppLocale.of(context).t('apps_cancel_body', {'label': label})),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Vazgeç')),
+              child: Text(AppLocale.of(context).t('apps_keep'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('İptal et')),
+              child: Text(AppLocale.of(context).t('apps_cancel_confirm'))),
         ],
       ),
     );
@@ -209,7 +208,9 @@ class _ApplicationCard extends StatelessWidget {
             ]),
             if (application.responsibleStaffName != null) ...[
               const SizedBox(height: 8),
-              Text('Sorumlu: ${application.responsibleStaffName}',
+              Text(
+                  AppLocale.of(context).t('apps_responsible',
+                      {'name': application.responsibleStaffName}),
                   style:
                       const TextStyle(color: ArucadColors.muted, fontSize: 12)),
             ],
@@ -230,9 +231,8 @@ class _ApplicationCard extends StatelessWidget {
             ],
             if (application.awaitingStudentDetail) ...[
               const SizedBox(height: 8),
-              const Text(
-                'Detaylı başvuru formu e-posta adresine gönderildi. '
-                'Başvurunun ilerlemesi için formu doldurman gerekiyor.',
+              Text(
+                AppLocale.of(context).t('apps_detail_form_sent'),
                 style: TextStyle(fontSize: 12.5, height: 1.4),
               ),
             ],
@@ -243,7 +243,7 @@ class _ApplicationCard extends StatelessWidget {
                   onPressed: onCancel,
                   style: TextButton.styleFrom(
                       foregroundColor: ArucadColors.primary),
-                  child: const Text('İptal'),
+                  child: Text(AppLocale.of(context).t('apps_cancel')),
                 ),
               )
             else

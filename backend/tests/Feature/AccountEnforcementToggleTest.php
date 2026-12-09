@@ -149,17 +149,20 @@ class AccountEnforcementToggleTest extends TestCase
     }
 
     /**
-     * A posting restriction is the 3-point rung and must not behave like
+     * A posting restriction is the 4-point rung and must not behave like
      * a suspension: the account keeps working, it just cannot submit.
+     * Two `serious` violations (2 points each) reach it.
      */
     public function test_a_posting_restriction_is_not_a_suspension(): void
     {
         config(['moderation.enforcement.enabled' => true]);
         $user = $this->makeUser();
 
-        app(AccountEnforcementPolicy::class)->recordConfirmedViolation(
-            $user, 'harassment', 'serious', 'idem-'.uniqid(),
-        );
+        foreach (['a', 'b'] as $n) {
+            app(AccountEnforcementPolicy::class)->recordConfirmedViolation(
+                $user, 'harassment', 'serious', 'idem-'.$n.uniqid(),
+            );
+        }
 
         $user->refresh();
         $this->assertNotNull($user->posting_restricted_until);

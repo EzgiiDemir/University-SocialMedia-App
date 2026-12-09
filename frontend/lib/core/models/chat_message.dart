@@ -1,3 +1,5 @@
+import '../network/media_url.dart';
+
 /// One entry in `GET /chat/threads` — the peer's display name plus their
 /// real `avatarUrl` when they've set one (`users.avatar_url`), so the
 /// thread list/header can show an actual photo instead of always falling
@@ -166,6 +168,13 @@ class ChatMessage {
   final String? sender;
   final String? conversationId;
 
+  /// Set when this message answers a story (a reply or a quick reaction).
+  final String? storyId;
+
+  /// What the story showed, while it still exists; null once it expired.
+  final String? storyText;
+  final String? storyImageUrl;
+
   ChatMessage({
     required this.id,
     required this.fromMe,
@@ -173,11 +182,15 @@ class ChatMessage {
     DateTime? sentAt,
     this.sender,
     this.conversationId,
+    this.storyId,
+    this.storyText,
+    this.storyImageUrl,
   }) : sentAt = sentAt ?? DateTime.now();
 
   factory ChatMessage.fromJson(Map<String, dynamic> json, {String? myName}) {
     final sender = json['sender'] as String? ?? '';
     final fromMe = myName != null ? sender == myName : json['fromMe'] as bool;
+    final story = json['story'] is Map ? json['story'] as Map : null;
     return ChatMessage(
       id: json['id'] as String,
       fromMe: fromMe,
@@ -185,6 +198,9 @@ class ChatMessage {
       sentAt: DateTime.parse(json['sentAt'] as String),
       sender: sender.isEmpty ? null : sender,
       conversationId: json['conversationId']?.toString(),
+      storyId: json['storyId'] as String?,
+      storyText: story?['text'] as String?,
+      storyImageUrl: MediaUrl.resolve(story?['imageUrl'] as String?),
     );
   }
 
@@ -195,6 +211,7 @@ class ChatMessage {
         'sentAt': sentAt.toIso8601String(),
         if (sender != null) 'sender': sender,
         if (conversationId != null) 'conversationId': conversationId,
+        if (storyId != null) 'storyId': storyId,
       };
 
   ChatMessage copyWith({
@@ -204,6 +221,7 @@ class ChatMessage {
     DateTime? sentAt,
     String? sender,
     String? conversationId,
+    String? storyId,
   }) =>
       ChatMessage(
         id: id ?? this.id,
@@ -212,5 +230,8 @@ class ChatMessage {
         sentAt: sentAt ?? this.sentAt,
         sender: sender ?? this.sender,
         conversationId: conversationId ?? this.conversationId,
+        storyId: storyId ?? this.storyId,
+        storyText: storyText,
+        storyImageUrl: storyImageUrl,
       );
 }

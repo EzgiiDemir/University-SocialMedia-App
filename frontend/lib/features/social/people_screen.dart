@@ -223,16 +223,16 @@ class _PeopleScreenState extends State<PeopleScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           children: [
             for (final entry in const [
-              (_SearchFilter.all, 'Tümü'),
-              (_SearchFilter.people, 'Kişiler'),
-              (_SearchFilter.courses, 'Dersler'),
-              (_SearchFilter.groups, 'Gruplar'),
+              (_SearchFilter.all, 'category_all'),
+              (_SearchFilter.people, 'people_filter_people'),
+              (_SearchFilter.courses, 'social_type_courses'),
+              (_SearchFilter.groups, 'chat_groups'),
               (_SearchFilter.hashtags, '#Hashtag'),
             ])
               Padding(
                 padding: const EdgeInsets.only(right: 7),
                 child: _SearchCategoryChip(
-                  label: entry.$2,
+                  label: AppLocale.of(context).t(entry.$2),
                   selected: _filter == entry.$1,
                   onTap: () => setState(() {
                     _filter = entry.$1;
@@ -258,7 +258,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
                     children: [
                       if (showHashtags && visibleHashtags.isNotEmpty) ...[
-                        const _SearchSectionTitle(title: 'Hashtagler'),
+                        _SearchSectionTitle(title: AppLocale.of(context).t('people_hashtags')),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -279,7 +279,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
                         const SizedBox(height: 16),
                       ],
                       if (showCourses && visibleCourses.isNotEmpty) ...[
-                        const _SearchSectionTitle(title: 'Dersler'),
+                        _SearchSectionTitle(title: AppLocale.of(context).t('social_type_courses')),
                         for (final entry in visibleCourses)
                           _SearchResultCard(
                             icon: Icons.menu_book_rounded,
@@ -295,12 +295,13 @@ class _PeopleScreenState extends State<PeopleScreen> {
                         const SizedBox(height: 10),
                       ],
                       if (showGroups && visibleGroups.isNotEmpty) ...[
-                        const _SearchSectionTitle(title: 'Gruplar'),
+                        _SearchSectionTitle(title: AppLocale.of(context).t('chat_groups')),
                         for (final group in visibleGroups)
                           _SearchResultCard(
                             icon: Icons.groups_rounded,
                             title: group.name,
-                            subtitle: '${group.members.length} üye',
+                            subtitle: AppLocale.of(context)
+                                .t('chat_members', {'count': group.members.length}),
                             accent: ArucadColors.campusGreen,
                             onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -381,7 +382,6 @@ class _PeopleScreenState extends State<PeopleScreen> {
                           LoadMoreButton(
                             shown: shown,
                             total: visible.length,
-                            itemLabel: 'kişi',
                             onTap: () =>
                                 setState(() => _visibleCount += kPageSize),
                           ),

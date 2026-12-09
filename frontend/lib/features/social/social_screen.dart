@@ -17,6 +17,7 @@ import 'package:arucad_campus_prototype/core/theme/arucad_theme.dart';
 import 'package:arucad_campus_prototype/core/utils/relative_time.dart';
 import 'package:arucad_campus_prototype/core/models/report_reason.dart';
 import 'package:arucad_campus_prototype/features/widgets/report_sheet.dart';
+import 'package:arucad_campus_prototype/features/widgets/moderation_notice.dart';
 import 'package:arucad_campus_prototype/features/place/place_detail_screen.dart';
 import 'package:arucad_campus_prototype/features/social/compose_post_sheet.dart';
 import 'package:arucad_campus_prototype/core/models/story_framing.dart';
@@ -169,8 +170,8 @@ class _SocialScreenState extends State<SocialScreen> {
         _loading = false;
         _loadingMore = false;
         _loadError = e is ApiClientException
-            ? e.displayMessage
-            : 'Sosyal akış yüklenemedi.';
+            ? e.displayMessage(AppLocale.of(context))
+            : AppLocale.of(context).t('social_load_failed');
       });
     }
   }
@@ -486,7 +487,7 @@ class _SocialScreenState extends State<SocialScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kaydetme işlemi tamamlanamadı.')),
+        SnackBar(content: Text(AppLocale.of(context).t('post_save_failed'))),
       );
     }
   }
@@ -509,8 +510,9 @@ class _SocialScreenState extends State<SocialScreen> {
       final place = placeMatchingLocationTag(places, tag);
       if (!context.mounted) return;
       if (place == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('"$tag" için eşleşen mekân bulunamadı.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                AppLocale.of(context).t('social_tag_no_place', {'tag': tag}))));
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
@@ -564,7 +566,8 @@ class _SocialScreenState extends State<SocialScreen> {
         }
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Takip işlemi tamamlanamadı.')),
+        SnackBar(
+            content: Text(AppLocale.of(context).t('social_follow_failed'))),
       );
     }
   }
@@ -606,7 +609,7 @@ class _SocialScreenState extends State<SocialScreen> {
         }
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Engelleme işlemi tamamlanamadı.')),
+        SnackBar(content: Text(AppLocale.of(context).t('social_block_failed'))),
       );
     }
   }
@@ -633,8 +636,9 @@ class _SocialScreenState extends State<SocialScreen> {
                       ..._viewedStories.where((id) => id != story.id),
                     });
                 ScaffoldMessenger.of(this.context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Hikâye görüntülenmesi kaydedilemedi.')),
+                  SnackBar(
+                      content: Text(
+                          AppLocale.of(this.context).t('story_view_failed'))),
                 );
               }
             }),
@@ -667,7 +671,7 @@ class _SocialScreenState extends State<SocialScreen> {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hikâye paylaşılamadı.')),
+        SnackBar(content: Text(AppLocale.of(context).t('story_share_failed'))),
       );
       return;
     }
@@ -758,7 +762,7 @@ class _SocialScreenState extends State<SocialScreen> {
                             id: 'tmp-${DateTime.now().millisecondsSinceEpoch}',
                             author: _myName ?? '',
                             text: text,
-                            meta: 'şimdi',
+                            meta: AppLocale.of(context).t('clm_just_now'),
                           ),
                         ];
                       });
@@ -783,7 +787,9 @@ class _SocialScreenState extends State<SocialScreen> {
                         setSheetState(() => comments = previous);
                         if (!ctx.mounted) return;
                         ScaffoldMessenger.of(ctx).showSnackBar(
-                          const SnackBar(content: Text('Yorum kaydedilemedi.')),
+                          SnackBar(
+                              content: Text(AppLocale.of(context)
+                                  .t('post_comment_failed'))),
                         );
                       }
                     },
@@ -853,7 +859,7 @@ class _SocialScreenState extends State<SocialScreen> {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gönderi güncellenemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('post_update_failed'))),
       );
     }
   }
@@ -870,7 +876,7 @@ class _SocialScreenState extends State<SocialScreen> {
               child: Text(AppLocale.of(context).t('act_cancel'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Sil')),
+              child: Text(AppLocale.of(context).t('common_delete'))),
         ],
       ),
     );
@@ -882,7 +888,7 @@ class _SocialScreenState extends State<SocialScreen> {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gönderi silinemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('post_delete_failed'))),
       );
     }
   }
@@ -896,7 +902,7 @@ class _SocialScreenState extends State<SocialScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hikâye silinemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('story_delete_failed'))),
       );
       rethrow;
     }
@@ -920,7 +926,7 @@ class _SocialScreenState extends State<SocialScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Pin işlemi başarısız: $e')),
+        SnackBar(content: Text(AppLocale.of(context).t('post_pin_failed'))),
       );
     }
   }
@@ -932,12 +938,12 @@ class _FeedControls extends StatelessWidget {
 
   const _FeedControls({required this.selected, required this.onSelected});
 
-  String get _categoryLabel => switch (selected) {
-        _FeedFilter.official => 'Resmî',
-        _FeedFilter.campus => 'Kampüs',
-        _FeedFilter.courses => 'Dersler',
-        _FeedFilter.events => 'Etkinlikler',
-        _ => 'Tümü',
+  String get _categoryKey => switch (selected) {
+        _FeedFilter.official => 'social_type_official',
+        _FeedFilter.campus => 'social_type_campus',
+        _FeedFilter.courses => 'social_type_courses',
+        _FeedFilter.events => 'social_type_events',
+        _ => 'category_all',
       };
 
   @override
@@ -952,14 +958,16 @@ class _FeedControls extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
           ),
           child: Row(children: [
-            _segment('Akış', _FeedFilter.forYou),
-            _segment('Takip Ettiklerim', _FeedFilter.following),
+            _segment(
+                AppLocale.of(context).t('social_feed_tab'), _FeedFilter.forYou),
+            _segment(AppLocale.of(context).t('social_filter_following'),
+                _FeedFilter.following),
           ]),
         ),
       ),
       const SizedBox(width: 10),
       PopupMenuButton<_FeedFilter>(
-        tooltip: 'İçerik türü',
+        tooltip: AppLocale.of(context).t('social_content_type'),
         style: ButtonStyle(
           overlayColor: WidgetStateProperty.all(Colors.transparent),
           splashFactory: NoSplash.splashFactory,
@@ -976,11 +984,19 @@ class _FeedControls extends StatelessWidget {
         onSelected: onSelected,
         itemBuilder: (_) => [
           for (final entry in const [
-            (_FeedFilter.forYou, 'Tümü', Icons.grid_view_rounded),
-            (_FeedFilter.official, 'Resmî', Icons.verified_rounded),
-            (_FeedFilter.campus, 'Kampüs', Icons.apartment_rounded),
-            (_FeedFilter.courses, 'Dersler', Icons.menu_book_rounded),
-            (_FeedFilter.events, 'Etkinlikler', Icons.event_rounded),
+            (_FeedFilter.forYou, 'category_all', Icons.grid_view_rounded),
+            (
+              _FeedFilter.official,
+              'social_type_official',
+              Icons.verified_rounded
+            ),
+            (_FeedFilter.campus, 'social_type_campus', Icons.apartment_rounded),
+            (
+              _FeedFilter.courses,
+              'social_type_courses',
+              Icons.menu_book_rounded
+            ),
+            (_FeedFilter.events, 'social_type_events', Icons.event_rounded),
           ])
             PopupMenuItem(
               value: entry.$1,
@@ -991,7 +1007,7 @@ class _FeedControls extends StatelessWidget {
                         ? ArucadColors.primary
                         : ArucadColors.muted),
                 const SizedBox(width: 10),
-                Text(entry.$2,
+                Text(AppLocale.of(context).t(entry.$2),
                     style: TextStyle(
                       color: ArucadColors.ink,
                       fontWeight: selected == entry.$1
@@ -1010,7 +1026,7 @@ class _FeedControls extends StatelessWidget {
             border: Border.all(color: ArucadColors.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(_categoryLabel,
+            Text(AppLocale.of(context).t(_categoryKey),
                 style: const TextStyle(
                     color: ArucadColors.ink,
                     fontSize: 13,
@@ -1109,7 +1125,7 @@ class _StoriesBar extends StatelessWidget {
                         ),
             ),
           _StoryBubble(
-            label: 'Trendler',
+            label: AppLocale.of(context).t('social_trends'),
             onTap: onOpenTrends,
             child: Container(
               decoration: BoxDecoration(
@@ -1223,6 +1239,7 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) _next();
       });
+    _replyFocus.addListener(_onReplyFocus);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _markCurrentViewed();
       _restartProgress();
@@ -1277,7 +1294,9 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Görenler (${viewers.length})',
+              Text(
+                  AppLocale.of(context)
+                      .t('story_viewers', {'count': viewers.length}),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               const SizedBox(height: 12),
               if (viewers.isEmpty)
@@ -1319,6 +1338,10 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
 
   @override
   void dispose() {
+    _replyFocus
+      ..removeListener(_onReplyFocus)
+      ..dispose();
+    _replyC.dispose();
     _progress.dispose();
     _controller.dispose();
     super.dispose();
@@ -1339,8 +1362,387 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
         duration: const Duration(milliseconds: 250), curve: Curves.ease);
   }
 
+  /// Quick reactions, in the order the reference design shows them.
+  static const _reactions = ['❤️', '😍', '🔥', '👏', '😂'];
+
+  final _replyC = TextEditingController();
+  final _replyFocus = FocusNode();
+  bool _sending = false;
+
+  /// The emoji that just flew up, for a moment after a reaction is sent.
+  String? _burst;
+
+  bool get _canReply =>
+      widget.repository != null &&
+      !_isOwnCurrent &&
+      widget.stories[_index].authorId.isNotEmpty;
+
+  /// Typing holds the story; leaving the field lets it move on again.
+  void _onReplyFocus() => _replyFocus.hasFocus ? _pause() : _resume();
+
+  /// A reply or a reaction goes to the author as a direct message that
+  /// remembers the story, so their chat shows what it answers.
+  Future<void> _sendToAuthor(String text, {bool reaction = false}) async {
+    final repo = widget.repository;
+    final message = text.trim();
+    if (repo == null || message.isEmpty || _sending) return;
+    final story = widget.stories[_index];
+    final strings = AppLocale.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() {
+      _sending = true;
+      if (reaction) _burst = message;
+    });
+    try {
+      await repo.sendChatMessage(story.authorId, message, storyId: story.id);
+      if (!mounted) return;
+      _replyC.clear();
+      _replyFocus.unfocus();
+      messenger.showSnackBar(SnackBar(
+        content: Text(strings.t('story_reply_sent')),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      if (await showModerationNoticeFor(context, e)) return;
+      messenger.showSnackBar(SnackBar(
+        content: Text(strings.t('story_reply_failed')),
+        behavior: SnackBarBehavior.floating,
+      ));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+      if (reaction) {
+        Future<void>.delayed(const Duration(milliseconds: 900), () {
+          if (mounted) setState(() => _burst = null);
+        });
+      }
+    }
+  }
+
+  Future<void> _reportCurrent() async {
+    final repo = widget.repository;
+    if (repo == null) return;
+    final story = widget.stories[_index];
+    ReportReason? chosen;
+    _pause();
+    final sent = await showReportSheet(
+      context,
+      targetLabel: (story.text ?? '').trim().isNotEmpty
+          ? story.text!.trim()
+          : story.authorName,
+      onSubmit: (submission) async {
+        chosen = submission.reason;
+        await repo.reportStory(story.id, submission.description,
+            reasonCode: submission.reason.code);
+      },
+    );
+    if (!mounted) return;
+    _resume();
+    if (sent && chosen != null) showReportSentMessage(context, chosen!);
+  }
+
+  /// The "…" menu: your own story's viewers and delete, someone else's report.
+  Future<void> _openMore() async {
+    final strings = AppLocale.of(context);
+    _pause();
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 8),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+                color: ArucadColors.border,
+                borderRadius: BorderRadius.circular(2)),
+          ),
+          if (_isOwnCurrent && widget.repository != null)
+            ListTile(
+              leading: const Icon(Icons.visibility_outlined),
+              title: Text(strings.t('sf_viewers')),
+              onTap: () => Navigator.pop(ctx, 'viewers'),
+            ),
+          if (_isOwnCurrent && widget.onDelete != null)
+            ListTile(
+              leading:
+                  const Icon(Icons.delete_outline, color: ArucadColors.danger),
+              title: Text(strings.t('common_delete'),
+                  style: const TextStyle(color: ArucadColors.danger)),
+              onTap: () => Navigator.pop(ctx, 'delete'),
+            ),
+          if (!_isOwnCurrent && widget.repository != null)
+            ListTile(
+              leading:
+                  const Icon(Icons.flag_outlined, color: ArucadColors.danger),
+              title: Text(strings.t('story_report'),
+                  style: const TextStyle(color: ArucadColors.danger)),
+              onTap: () => Navigator.pop(ctx, 'report'),
+            ),
+          ListTile(
+            leading: const Icon(Icons.close),
+            title: Text(strings.t('act_cancel')),
+            onTap: () => Navigator.pop(ctx),
+          ),
+        ]),
+      ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'viewers':
+        await _showViewers();
+        if (mounted) _resume();
+      case 'delete':
+        await _confirmDeleteCurrent();
+      case 'report':
+        await _reportCurrent();
+      default:
+        _resume();
+    }
+  }
+
+  Widget _storyContent(CampusStory story) {
+    final overlays = StoryOverlay.listFromStyle(story.style);
+    // Rendered the way the author framed it. A story published by an older
+    // build carries no framing and falls back to fill-and-crop, which is
+    // what it was published as.
+    return story.imageBytes != null || story.imageUrl != null
+        ? SizedBox.expand(
+            child: Stack(fit: StackFit.expand, children: [
+              FramedStoryImage(
+                framing: StoryFraming.fromStyle(story.style),
+                bytes: story.imageBytes,
+                url: story.imageUrl,
+              ),
+              StoryOverlayLayer(overlays: overlays),
+            ]),
+          )
+        : Container(
+            decoration: storyBackgroundDecoration(
+              backgroundColorValue: story.backgroundColorValue,
+              style: story.style,
+            ),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(32),
+            child: Text(
+              story.text ?? '',
+              textAlign: TextAlign.center,
+              style: storyTextStyleFromMap(story.style),
+            ),
+          );
+  }
+
+  Widget _progressBars() => Row(children: [
+        for (var i = 0; i < widget.stories.length; i++)
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              height: 3,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .35),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              // Segments before this one are done, after it are untouched,
+              // and this one fills as the story plays — so the bar says how
+              // long is left rather than only which story is showing.
+              child: AnimatedBuilder(
+                animation: _progress,
+                builder: (context, _) {
+                  final fill = i < _index
+                      ? 1.0
+                      : i > _index
+                          ? 0.0
+                          : _progress.value;
+                  return FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: fill,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+      ]);
+
+  Widget _header(CampusStory story) {
+    final strings = AppLocale.of(context);
+    final style = story.style;
+    final location = style?['locationTag'] as String?;
+    final tagged =
+        (style?['taggedPeople'] as List?)?.whereType<String>().toList() ??
+            const <String>[];
+    const shadow = [Shadow(color: Colors.black45, blurRadius: 6)];
+    final details = [
+      if (location != null && location.trim().isNotEmpty) location.trim(),
+      if (tagged.isNotEmpty)
+        strings.t('story_with', {'names': tagged.join(', ')}),
+    ].join(' · ');
+    return Row(children: [
+      Container(
+        padding: const EdgeInsets.all(2),
+        decoration:
+            const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        child: CampusAvatar(
+            name: story.authorName,
+            avatarUrl: story.authorAvatarUrl,
+            radius: 18),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text.rich(
+            TextSpan(children: [
+              TextSpan(
+                  text: story.authorName,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                      shadows: shadow)),
+              TextSpan(
+                text:
+                    '  ${formatRelativeTime(story.createdAt, language: strings.language)}',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: .75),
+                    fontSize: 13,
+                    shadows: shadow),
+              ),
+            ]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white),
+          ),
+          if (details.isNotEmpty)
+            Text(details,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: Colors.white70, fontSize: 12, shadows: shadow)),
+        ]),
+      ),
+      IconButton(
+        tooltip: strings.t('story_more'),
+        onPressed: _openMore,
+        icon: const Icon(Icons.more_horiz, color: Colors.white, size: 28),
+      ),
+      IconButton(
+        tooltip: strings.t('common_close'),
+        onPressed: () => Navigator.of(context).pop(),
+        icon: const Icon(Icons.close, color: Colors.white, size: 28),
+      ),
+    ]);
+  }
+
+  Widget _replyBar() {
+    final strings = AppLocale.of(context);
+    final outline = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: Colors.white.withValues(alpha: .7)),
+    );
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          for (final emoji in _reactions)
+            Tooltip(
+              message: strings.t('story_react'),
+              child: InkResponse(
+                onTap: _sending
+                    ? null
+                    : () => _sendToAuthor(emoji, reaction: true),
+                radius: 30,
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .16),
+                    shape: BoxShape.circle,
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: .18)),
+                  ),
+                  child: Text(emoji, style: const TextStyle(fontSize: 26)),
+                ),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      Row(children: [
+        Expanded(
+          child: TextField(
+            controller: _replyC,
+            focusNode: _replyFocus,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (v) => _sendToAuthor(v),
+            style: const TextStyle(color: Colors.white),
+            cursorColor: Colors.white,
+            decoration: InputDecoration(
+              hintText: strings.t('story_reply_hint'),
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: .8)),
+              filled: true,
+              fillColor: Colors.black.withValues(alpha: .25),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              border: outline,
+              enabledBorder: outline,
+              focusedBorder: outline.copyWith(
+                  borderSide:
+                      const BorderSide(color: Colors.white, width: 1.4)),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        IconButton(
+          tooltip: strings.t('social_send'),
+          onPressed: _sending ? null : () => _sendToAuthor(_replyC.text),
+          icon: _sending
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white))
+              : const Icon(Icons.send_rounded, color: Colors.white, size: 28),
+        ),
+      ]),
+    ]);
+  }
+
+  Widget _ownStoryBar() {
+    final strings = AppLocale.of(context);
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () async {
+          _pause();
+          await _showViewers();
+          if (mounted) _resume();
+        },
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: Colors.black.withValues(alpha: .25),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        ),
+        icon: const Icon(Icons.visibility_outlined),
+        label: Text(strings.t('sf_viewers')),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final story = widget.stories[_index];
+    final showBottom =
+        _canReply || (_isOwnCurrent && widget.repository != null);
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(children: [
@@ -1349,15 +1751,17 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
           itemCount: widget.stories.length,
           onPageChanged: (i) {
             setState(() => _index = i);
+            _replyC.clear();
             _markCurrentViewed();
             _restartProgress();
           },
-          itemBuilder: (context, i) {
-            final story = widget.stories[i];
-            final overlays = StoryOverlay.listFromStyle(story.style);
-
-            return GestureDetector(
+          itemBuilder: (context, i) => GestureDetector(
               onTapUp: (details) {
+              // With the keyboard up, a tap closes it instead of skipping.
+              if (_replyFocus.hasFocus) {
+                _replyFocus.unfocus();
+                return;
+              }
                 final half = MediaQuery.of(context).size.width / 2;
                 if (details.globalPosition.dx < half) {
                   _prev();
@@ -1369,46 +1773,63 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
               onLongPressStart: (_) => _pause(),
               onLongPressEnd: (_) => _resume(),
               onLongPressCancel: _resume,
-              child: ClipRect(
-                // Rendered the way the author framed it. A story published
-                // by an older build carries no framing and falls back to
-                // fill-and-crop, which is what it was published as.
-                child: story.imageBytes != null || story.imageUrl != null
-                    ? SizedBox.expand(
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            FramedStoryImage(
-                              framing: StoryFraming.fromStyle(story.style),
-                              bytes: story.imageBytes,
-                              url: story.imageUrl,
-                            ),
-                            StoryOverlayLayer(overlays: overlays),
-                          ],
-                        ),
-                      )
-                    : Container(
-                            decoration: storyBackgroundDecoration(
-                              backgroundColorValue: story.backgroundColorValue,
-                              style: story.style,
-                            ),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.all(32),
-                            child: Text(
-                              story.text ?? '',
-                              textAlign: TextAlign.center,
-                              style: storyTextStyleFromMap(story.style),
+            child: ClipRect(child: _storyContent(widget.stories[i])),
                             ),
                           ),
+        // Scrims keep the white controls readable on a white photo.
+        const Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 170,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x99000000), Color(0x00000000)],
+                ),
               ),
-            );
-          },
+            ),
+          ),
+        ),
+        if (showBottom)
+          const Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 260,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Color(0xB3000000), Color(0x00000000)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 4, 0),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: _progressBars(),
+              ),
+              const SizedBox(height: 10),
+              _header(story),
+            ]),
+          ),
         ),
         // Says out loud that the story is held, so a long press reads as
         // something the app is doing rather than as it having frozen.
-        if (_paused)
+        if (_paused && !_replyFocus.hasFocus)
           Positioned(
-            bottom: 96,
+            bottom: showBottom ? 190 : 96,
             left: 0,
             right: 0,
             child: Center(
@@ -1428,116 +1849,32 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
               ),
             ),
           ),
+        if (showBottom)
         Positioned(
-          top: 50,
-          left: 12,
-          right: 12,
-          child: Row(children: [
-            for (var i = 0; i < widget.stories.length; i++)
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  // Segments before this one are done, after it are
-                  // untouched, and this one fills as the story plays — so
-                  // the bar says how long is left rather than only which
-                  // story is showing.
-                  child: AnimatedBuilder(
-                    animation: _progress,
-                    builder: (context, _) {
-                      final fill = i < _index
-                          ? 1.0
-                          : i > _index
-                              ? 0.0
-                              : _progress.value;
-
-                      return FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: fill,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 10, 14),
+                child: _canReply ? _replyBar() : _ownStoryBar(),
               ),
-          ]),
         ),
-        Positioned(
-          top: 64,
-          left: 16,
-          right: 72,
-          child: Builder(builder: (context) {
-            final story = widget.stories[_index];
-            final style = story.style;
-            final location = style?['locationTag'] as String?;
-            final tagged = (style?['taggedPeople'] as List?)
-                    ?.whereType<String>()
-                    .toList() ??
-                const <String>[];
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(story.authorName,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14)),
-                if (location != null && location.trim().isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Row(children: [
-                    const Icon(Icons.place, color: Colors.white70, size: 14),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(location,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white70, fontSize: 12)),
                     ),
-                  ]),
-                ],
-                if (tagged.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text('ile · ${tagged.join(', ')}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          const TextStyle(color: Colors.white70, fontSize: 12)),
-                ],
-              ],
-            );
-          }),
-        ),
-        Positioned(
-          top: 56,
-          right: 8,
-          child: Row(children: [
-            if (_isOwnCurrent && widget.repository != null)
-              IconButton(
-                tooltip: AppLocale.of(context).t('sf_viewers'),
-                onPressed: _showViewers,
-                icon:
-                    const Icon(Icons.visibility_outlined, color: Colors.white),
+        if (_burst != null)
+          IgnorePointer(
+            child: Center(
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey(_burst),
+                tween: Tween(begin: .4, end: 1.3),
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.easeOutBack,
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Text(_burst!, style: const TextStyle(fontSize: 96)),
               ),
-            if (widget.onDelete != null && _isOwnCurrent)
-              IconButton(
-                onPressed: () => _confirmDeleteCurrent(),
-                icon: const Icon(Icons.delete_outline, color: Colors.white),
-              ),
-            IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close, color: Colors.white),
             ),
-          ]),
         ),
       ]),
     );
@@ -1547,14 +1884,14 @@ class _StoryViewerScreenState extends State<_StoryViewerScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hikaye silinsin mi?'),
+        title: Text(AppLocale.of(context).t('story_delete_confirm')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(AppLocale.of(context).t('act_cancel'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Sil')),
+              child: Text(AppLocale.of(context).t('common_delete'))),
         ],
       ),
     );
@@ -1756,9 +2093,10 @@ class _PostCard extends StatelessWidget {
                         PopupMenuItem(
                             value: 'edit',
                             child: Text(AppLocale.of(context).t('act_edit'))),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                             value: 'delete',
-                            child: Text('Sil',
+                            child: Text(
+                                AppLocale.of(context).t('common_delete'),
                                 style: TextStyle(color: ArucadColors.danger))),
                       ] else
                         PopupMenuItem(
@@ -1831,7 +2169,7 @@ class _PostCard extends StatelessWidget {
                   icon: saved
                       ? Icons.bookmark_rounded
                       : Icons.bookmark_border_rounded,
-                  label: 'Kaydet',
+                  label: AppLocale.of(context).t('common_save'),
                   color: saved ? _socialBlue : null,
                 ),
               ]),

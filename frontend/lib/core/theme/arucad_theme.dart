@@ -341,14 +341,20 @@ class ArucadTheme {
         iconColor: ink,
         textColor: ink,
       ),
+      // Surface fill plus a hairline border. The fill used to be [mist],
+      // which is the same #F2F2F2 as the [canvas] every screen sits on, so a
+      // field placed straight on a screen (no card behind it) was invisible.
+      // Only `border` is themed, not enabledBorder: fields that draw their
+      // own pill with BorderSide.none (search bars, chat composers) keep it,
+      // because Flutter leaves a none-sided border untouched.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: mist,
+        fillColor: surface,
         contentPadding: const EdgeInsets.symmetric(
             horizontal: ArucadSpacing.md, vertical: ArucadSpacing.sm),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(ArucadRadius.compact),
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(ArucadRadius.compact),

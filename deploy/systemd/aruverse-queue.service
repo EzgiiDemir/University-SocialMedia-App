@@ -1,0 +1,21 @@
+# Laravel queue worker (push notifications, e-mail). Without it queued jobs
+# sit in the `jobs` table forever. `php artisan queue:restart` after a deploy
+# makes the worker exit; systemd then starts it on the new release.
+#
+#   sudo install -m644 deploy/systemd/aruverse-queue.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aruverse-queue
+
+[Unit]
+Description=ARUVERSE queue worker
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/aruverse-api
+ExecStart=/usr/bin/php artisan queue:work --tries=3 --backoff=10 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

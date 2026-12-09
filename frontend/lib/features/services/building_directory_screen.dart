@@ -132,8 +132,8 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
   void _openEntryNavigation(DirectoryEntry entry) {
     final place = _placeNearBuilding(entry.building);
     if (place == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Bu bina için doğrulanmış harita koordinatı bulunamadı.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocale.of(context).t('bd_no_coords')),
       ));
       return;
     }
@@ -188,7 +188,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
             ? '$_building · $_floor'
             : _building != null
                 ? _building!
-                : 'Binalar ve 360° Tur'),
+                : AppLocale.of(context).t('bd_title')),
         leading: _building != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back),
@@ -208,7 +208,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                     : _placeNearBuilding(_building!)?.id;
                 _openCampusMap(focusPlaceId: focus);
               },
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.all(16),
                 child: Row(children: [
                   Icon(Icons.map_outlined, color: ArucadColors.primary),
@@ -217,10 +217,10 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Kampüs Haritası',
+                        Text(AppLocale.of(context).t('bd_campus_map'),
                             style: TextStyle(fontWeight: FontWeight.w900)),
                         SizedBox(height: 4),
-                        Text('Binanın kampüsteki konumunu gör',
+                        Text(AppLocale.of(context).t('bd_campus_map_sub'),
                             style: TextStyle(
                                 color: ArucadColors.muted, fontSize: 12)),
                       ],
@@ -233,18 +233,18 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            _building == null
-                ? 'Bir bina bul. Turu aç veya kat ve odaları incele.'
+            AppLocale.of(context).t(_building == null
+                ? 'bd_hint_find'
                 : _floor == null
-                    ? 'Odaları görmek için bir kat seç.'
-                    : 'Odaya yol tarifi al veya varsa 360° turunu aç.',
+                    ? 'bd_hint_floor'
+                    : 'bd_hint_room'),
             style: const TextStyle(color: ArucadColors.muted, fontSize: 13),
           ),
           if (_building == null) ...[
             const SizedBox(height: 12),
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Bina, oda, birim veya personel ara',
+              decoration: InputDecoration(
+                hintText: AppLocale.of(context).t('bd_search_hint'),
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
@@ -266,7 +266,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Oda ve birim sonuçları',
+                    Text(AppLocale.of(context).t('bd_room_results'),
                         style: TextStyle(fontWeight: FontWeight.w900)),
                     const SizedBox(height: 8),
                     for (final entry in matches)
@@ -291,7 +291,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                               (entry.tourUrl ?? entry.splatSceneUrl) == null
                                   ? const Icon(Icons.directions_outlined)
                                   : IconButton(
-                                      tooltip: 'Bu odayı 360° aç',
+                                      tooltip: AppLocale.of(context).t('bd_room_360'),
                                       icon: const Icon(Icons.threesixty),
                                       onPressed: () => open360Tour(
                                         context,
@@ -305,7 +305,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                     const SizedBox(height: 16),
                     const Divider(),
                     const SizedBox(height: 8),
-                    const Text('Binalar',
+                    Text(AppLocale.of(context).t('bd_buildings'),
                         style: TextStyle(fontWeight: FontWeight.w900)),
                     const SizedBox(height: 8),
                   ],
@@ -317,7 +317,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
               future: _roomsFuture,
               builder: (context, snap) {
                 if (snap.hasError) {
-                  return Text('Kat bulunamadı: ${snap.error}',
+                  return Text(AppLocale.of(context).t('bd_floors_failed'),
                       style: const TextStyle(color: ArucadColors.danger));
                 }
                 if (!snap.hasData) {
@@ -325,7 +325,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                 }
                 final rooms = snap.data!;
                 if (rooms.isEmpty) {
-                  return const Text('Bu katta oda kaydı yok.',
+                  return Text(AppLocale.of(context).t('bd_no_rooms'),
                       style: TextStyle(color: ArucadColors.muted));
                 }
                 return Column(
@@ -346,7 +346,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                             Row(mainAxisSize: MainAxisSize.min, children: [
                           if ((room.tourUrl ?? room.splatSceneUrl) != null)
                             IconButton(
-                              tooltip: '360° Tur',
+                              tooltip: AppLocale.of(context).t('common_tour_360'),
                               icon: const Icon(Icons.threesixty),
                               onPressed: () => open360Tour(
                                 context,
@@ -354,7 +354,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                                 tourTarget: room.tourTarget,
                                 title: room.occupantName.isNotEmpty
                                     ? room.occupantName
-                                    : '360° Tur',
+                                    : AppLocale.of(context).t('common_tour_360'),
                               ),
                             ),
                           const Icon(Icons.directions_walk),
@@ -367,9 +367,9 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                             _openNavigation(room.title, match.lat, match.lng);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text(
-                                        'Bu oda için koordinat yok — kampüs haritasını aç.')));
+                                SnackBar(
+                                    content: Text(AppLocale.of(context)
+                                        .t('bd_room_no_coords'))));
                           }
                         },
                       ),
@@ -382,7 +382,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
               future: _floorsFuture,
               builder: (context, snap) {
                 if (snap.hasError) {
-                  return Text('Bina bulunamadı: ${snap.error}',
+                  return Text(AppLocale.of(context).t('bd_building_failed'),
                       style: const TextStyle(color: ArucadColors.danger));
                 }
                 if (!snap.hasData) {
@@ -406,7 +406,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
               future: _buildingsFuture,
               builder: (context, snap) {
                 if (snap.hasError) {
-                  return Text('Dizin yüklenemedi: ${snap.error}',
+                  return Text(AppLocale.of(context).t('bd_directory_failed'),
                       style: const TextStyle(color: ArucadColors.danger));
                 }
                 if (!snap.hasData) {
@@ -417,7 +417,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                         (b) => _searchKey(b.name).contains(_searchKey(_query)))
                     .toList();
                 if (buildings.isEmpty) {
-                  return const Text('Bina bulunamadı.',
+                  return Text(AppLocale.of(context).t('bd_not_found'),
                       style: TextStyle(color: ArucadColors.muted));
                 }
                 // stretch, not the default centre: a Card sizes to its
@@ -445,7 +445,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                                     case final place?)
                                   FilledButton.icon(
                                     icon: const Icon(Icons.threesixty),
-                                    label: const Text('360° Turu aç'),
+                                    label: Text(AppLocale.of(context).t('bd_open_tour')),
                                     onPressed: () {
                                       final tour = resolvePlaceTour(place);
                                       open360Tour(context, tour.url,
@@ -455,7 +455,7 @@ class _BuildingDirectoryScreenState extends State<BuildingDirectoryScreen> {
                                   ),
                                 OutlinedButton.icon(
                                   icon: const Icon(Icons.meeting_room_outlined),
-                                  label: const Text('Katlar ve odalar'),
+                                  label: Text(AppLocale.of(context).t('bd_floors_rooms')),
                                   onPressed: () => _selectBuilding(b.name),
                                 ),
                               ]),

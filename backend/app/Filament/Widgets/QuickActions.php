@@ -35,6 +35,14 @@ class QuickActions extends Widget
      */
     public function getActions(): array
     {
+        return static::availableActions();
+    }
+
+    /**
+     * @return list<array{label: string, icon: string, url: string}>
+     */
+    private static function availableActions(): array
+    {
         $candidates = [
             [EventResource::class, 'panel.events.section', 'heroicon-o-calendar-days'],
             [PlaceResource::class, 'panel.places.section', 'heroicon-o-map-pin'],
@@ -44,7 +52,7 @@ class QuickActions extends Widget
         $actions = [];
 
         foreach ($candidates as [$resource, $label, $icon]) {
-            if (! $this->isAvailable($resource)) {
+            if (! static::isAvailable($resource)) {
                 continue;
             }
 
@@ -67,7 +75,7 @@ class QuickActions extends Widget
      *
      * @param  class-string  $resource
      */
-    private function isAvailable(string $resource): bool
+    private static function isAvailable(string $resource): bool
     {
         if (! in_array($resource, Filament::getCurrentOrDefaultPanel()?->getResources() ?? [], true)) {
             return false;
@@ -81,8 +89,15 @@ class QuickActions extends Widget
         return $resource::canCreate();
     }
 
+    /**
+     * Hidden when the account may create none of them. Decided here rather
+     * than with an @if in the view: a widget's view must always start with
+     * its root element, and the comment Blade emits for an @if made
+     * Livewire attach the component to the inner <section> instead, which
+     * broke the dashboard with "Snapshot missing on Livewire component".
+     */
     public static function canView(): bool
     {
-        return true;
+        return filled(static::availableActions());
     }
 }

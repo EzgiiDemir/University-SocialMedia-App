@@ -1,0 +1,36 @@
+# Self-hosted classifier (image-moderation-service): image and text
+# moderation plus Ask ARUVERSE's semantic-search embeddings. While it is down,
+# uploads fail closed (503). Loopback only; Laravel reaches it on :8801.
+#
+# Expects the service in /opt/aruverse-classifier with its own venv:
+#   sudo mkdir -p /opt/aruverse-classifier
+#   sudo cp -r image-moderation-service/app image-moderation-service/requirements.txt /opt/aruverse-classifier/
+#   sudo python3 -m venv /opt/aruverse-classifier/.venv
+#   # CPU-only torch first: plain pip on Linux pulls the CUDA build, several GB
+#   # of GPU libraries this server never uses.
+#   sudo /opt/aruverse-classifier/.venv/bin/pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
+#   sudo /opt/aruverse-classifier/.venv/bin/pip install -r /opt/aruverse-classifier/requirements.txt
+#   sudo chown -R www-data:www-data /opt/aruverse-classifier
+#   sudo install -m644 deploy/systemd/aruverse-classifier.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aruverse-classifier
+#
+# The first start downloads the pinned weights from huggingface.co (about
+# 1.4 GB) and takes a few minutes; /health answers 503 until they are loaded.
+
+[Unit]
+Description=ARUVERSE moderation classifier
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/aruverse-classifier
+# www-data's home (/var/www) is not writable, so keep the weights next to the service.
+Environment=HF_HOME=/opt/aruverse-classifier/hf-cache
+ExecStart=/opt/aruverse-classifier/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8801
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use App\Http\Middleware\SetPanelLocale;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -92,6 +93,7 @@ class CampusPanel
             ->brandLogo(asset('images/aruverse-logo.png'))
             ->brandLogoHeight('1.9rem')
             ->favicon(asset('images/aruverse-logo.png'))
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->navigationGroups(self::navigationGroups())
             // Collapsible on desktop: these tables are wide, and a sidebar
             // that cannot get out of the way costs a column of data on a

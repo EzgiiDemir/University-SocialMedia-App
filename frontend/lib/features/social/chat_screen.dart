@@ -16,6 +16,7 @@ import 'package:arucad_campus_prototype/features/social/chat_group_screen.dart';
 import 'package:arucad_campus_prototype/features/social/social_profile_screen.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_avatar.dart';
 import 'package:arucad_campus_prototype/features/widgets/campus_back_button.dart';
+import 'package:arucad_campus_prototype/features/widgets/campus_network_image.dart';
 import 'package:arucad_campus_prototype/features/widgets/report_sheet.dart';
 
 /// Message threads list — REST is the history source of truth.
@@ -165,7 +166,7 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mesaj ayarı kaydedilemedi.')),
+        SnackBar(content: Text(AppLocale.of(context).t('chat_setting_failed'))),
       );
     }
   }
@@ -257,7 +258,7 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
               .where((p) => p.toLowerCase().contains(memberQuery.toLowerCase()))
               .toList();
           return AlertDialog(
-            title: Text('Grup kur'),
+            title: Text(AppLocale.of(context).t('chat_create_group')),
             content: SizedBox(
               width: 360,
               child: Column(
@@ -334,7 +335,9 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
       await _loadPrefsAndGroups();
       if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"${group.name}" grubu oluşturuldu')));
+          SnackBar(
+              content: Text(AppLocale.of(context)
+                  .t('chat_group_created', {'name': group.name}))));
       await Navigator.of(context).push(MaterialPageRoute(
           builder: (_) =>
               ChatGroupScreen(repository: widget.repository, group: group)));
@@ -361,12 +364,13 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
         title: widget.titleInShell ? null : Text(s.t('chat_title')),
         actions: [
           IconButton(
-            tooltip: 'Grup oluştur',
+            tooltip: AppLocale.of(context).t('chat_create_group'),
             onPressed: _createGroup,
             icon: const Icon(Icons.group_add_outlined),
           ),
           IconButton(
-            tooltip: _showArchived ? 'Gelen kutusu' : 'Arşiv',
+            tooltip: AppLocale.of(context)
+                .t(_showArchived ? 'chat_inbox' : 'chat_archive_title'),
             onPressed: () => setState(() => _showArchived = !_showArchived),
             icon: Icon(
                 _showArchived ? Icons.inbox_outlined : Icons.archive_outlined),
@@ -400,7 +404,7 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value.trim()),
             decoration: InputDecoration(
-              hintText: 'Mesajlarda ara...',
+              hintText: AppLocale.of(context).t('chat_search_hint'),
               prefixIcon:
                   const Icon(Icons.search_rounded, color: ArucadColors.muted),
               suffixIcon: _query.isEmpty
@@ -429,17 +433,17 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Row(children: [
             _ChatFilterChip(
-                label: 'Tümü',
+                label: AppLocale.of(context).t('category_all'),
                 selected: _filter == _ChatListFilter.all,
                 onTap: () => setState(() => _filter = _ChatListFilter.all)),
             const SizedBox(width: 8),
             _ChatFilterChip(
-                label: 'Okunmamış',
+                label: AppLocale.of(context).t('chat_unread'),
                 selected: _filter == _ChatListFilter.unread,
                 onTap: () => setState(() => _filter = _ChatListFilter.unread)),
             const SizedBox(width: 8),
             _ChatFilterChip(
-                label: 'Gruplar',
+                label: AppLocale.of(context).t('chat_groups'),
                 selected: _filter == _ChatListFilter.groups,
                 onTap: () => setState(() => _filter = _ChatListFilter.groups)),
           ]),
@@ -477,7 +481,7 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
                       const Icon(Icons.forum_outlined,
                           size: 40, color: ArucadColors.muted),
                       const SizedBox(height: 10),
-                      Text(_showArchived ? 'Arşiv boş' : s.t('chat_empty'),
+                      Text(s.t(_showArchived ? 'chat_archive_empty' : 'chat_empty'),
                           style: const TextStyle(color: ArucadColors.muted)),
                       if (!_showArchived) ...[
                         const SizedBox(height: 14),
@@ -499,7 +503,8 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
                     final group = groups[i];
                     return _ConversationCard(
                       name: group.name,
-                      preview: '${group.members.length} üye',
+                      preview: AppLocale.of(context)
+                          .t('chat_members', {'count': group.members.length}),
                       group: true,
                       onTap: () async {
                         await Navigator.of(context).push(MaterialPageRoute(
@@ -516,7 +521,8 @@ class _ChatThreadsScreenState extends State<ChatThreadsScreen>
                     avatarUrl: peer.avatarUrl,
                     preview: muted
                         ? '${peer.lastMessage ?? ''} · Sessizde'
-                        : (peer.lastMessage ?? 'Sohbeti aç'),
+                        : (peer.lastMessage ??
+                            AppLocale.of(context).t('chat_open')),
                     time: _threadTime(peer.lastMessageAt),
                     unreadCount: peer.unreadCount,
                     onMenu: (value) => _threadAction(peer, value),
@@ -676,7 +682,7 @@ class _ConversationCard extends StatelessWidget {
               ),
               if (onMenu != null)
                 PopupMenuButton<String>(
-                  tooltip: 'Sohbet seçenekleri',
+                  tooltip: AppLocale.of(context).t('chat_options'),
                   style: ButtonStyle(
                     overlayColor: WidgetStateProperty.all(Colors.transparent),
                     splashFactory: NoSplash.splashFactory,
@@ -684,9 +690,9 @@ class _ConversationCard extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                   onSelected: onMenu,
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'mute', child: Text('Sessize al')),
-                    PopupMenuItem(value: 'archive', child: Text('Arşivle')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'mute', child: Text(AppLocale.of(context).t('chat_mute'))),
+                    PopupMenuItem(value: 'archive', child: Text(AppLocale.of(context).t('chat_archive'))),
                   ],
                 ),
             ]),
@@ -932,14 +938,16 @@ class _ChatThreadScreenState extends State<ChatThreadScreen>
                   if (on != null && mounted && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content:
-                            Text(on ? 'Sessize alındı' : 'Sessiz kaldırıldı')));
+                            Text(AppLocale.of(context)
+                                .t(on ? 'chat_muted' : 'chat_unmuted'))));
                   }
                 case 'archive':
                   final on = await toggleField('archive');
                   if (on != null && mounted && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content:
-                            Text(on ? 'Arşive alındı' : 'Arşivden çıkarıldı')));
+                            Text(AppLocale.of(context)
+                                .t(on ? 'chat_archived' : 'chat_unarchived'))));
                     if (on) Navigator.of(context).pop();
                   }
                 case 'restrict':
@@ -947,7 +955,8 @@ class _ChatThreadScreenState extends State<ChatThreadScreen>
                   if (on != null && mounted && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content:
-                            Text(on ? 'Kısıtlandı' : 'Kısıtlama kaldırıldı')));
+                            Text(AppLocale.of(context)
+                                .t(on ? 'chat_restricted' : 'chat_unrestricted'))));
                   }
                 case 'block':
                   await widget.repository.toggleBlock(widget.peer);
@@ -1047,13 +1056,27 @@ class _ChatThreadScreenState extends State<ChatThreadScreen>
                                           Radius.circular(m.fromMe ? 4 : 16),
                                     ),
                                   ),
-                                  child: Text(m.text,
-                                      style: TextStyle(
-                                          color: m.fromMe
-                                              ? Colors.white
-                                              : Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface)),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (m.storyId != null ||
+                                          m.storyText != null ||
+                                          m.storyImageUrl != null)
+                                        _StoryReplyHeader(message: m),
+                                      Text(m.text,
+                                          style: TextStyle(
+                                              fontSize: _isOnlyEmoji(m.text)
+                                                  ? 30
+                                                  : null,
+                                              color: m.fromMe
+                                                  ? Colors.white
+                                                  : Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurface)),
+                                    ],
+                                  ),
                                 ),
                               ),
                               Padding(
@@ -1102,16 +1125,84 @@ class _ChatThreadScreenState extends State<ChatThreadScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _send,
-                style: FilledButton.styleFrom(
-                    backgroundColor: ArucadColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: const CircleBorder(),
-                    padding: const EdgeInsets.all(12)),
-                child: const Icon(Icons.send, size: 18),
+              Tooltip(
+                message: AppLocale.of(context).t('social_send'),
+                child: FilledButton(
+                  onPressed: _send,
+                  style: FilledButton.styleFrom(
+                      backgroundColor: ArucadColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: const CircleBorder(),
+                      padding: const EdgeInsets.all(12)),
+                  child: const Icon(Icons.send, size: 18),
+                ),
               ),
             ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// A quick reaction (a lone emoji) is shown large, the way it was sent.
+bool _isOnlyEmoji(String text) {
+  final t = text.trim();
+  if (t.isEmpty || t.runes.length > 4) return false;
+  return !RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(t);
+}
+
+/// "Replied to your story", with a thumbnail of the story while it exists.
+class _StoryReplyHeader extends StatelessWidget {
+  final ChatMessage message;
+  const _StoryReplyHeader({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocale.of(context);
+    final onBubble = message.fromMe
+        ? Colors.white.withValues(alpha: .85)
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    final hasPreview = message.storyImageUrl != null || message.storyText != null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 34,
+          height: 48,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: .18),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: message.storyImageUrl != null
+              ? CampusNetworkImage(message.storyImageUrl!,
+                  width: 34, height: 48, fit: BoxFit.cover)
+              : Icon(Icons.auto_stories_outlined, size: 18, color: onBubble),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                strings.t(message.fromMe
+                    ? 'chat_story_reply_out'
+                    : 'chat_story_reply_in'),
+                style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: onBubble),
+              ),
+              if (!hasPreview)
+                Text(strings.t('chat_story_expired'),
+                    style: TextStyle(fontSize: 11, color: onBubble))
+              else if ((message.storyText ?? '').trim().isNotEmpty)
+                Text(message.storyText!.trim(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: onBubble)),
+            ],
           ),
         ),
       ]),

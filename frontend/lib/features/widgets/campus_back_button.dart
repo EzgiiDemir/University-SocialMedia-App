@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// Shared back control: pops the current route when there is history,
 /// otherwise runs [onFallback] or a safe no-op. Never dumps the user on
@@ -21,7 +22,7 @@ class CampusBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'Geri',
+      tooltip: AppLocale.of(context).t('common_back'),
       icon: Icon(Icons.arrow_back, color: color),
       onPressed: () => go(context, onFallback: onFallback),
     );

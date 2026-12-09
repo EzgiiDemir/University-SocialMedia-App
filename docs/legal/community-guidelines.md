@@ -61,7 +61,7 @@ Yaptırım kararlarında davranışın bağlamı, ağırlığı, sıklığı ve 
 
 ## 8. İtiraz
 
-İçeriğiniz veya hesabınız hakkında bir işlem yapıldıysa [itiraz yöntemi veya e-posta] üzerinden inceleme talep edebilirsiniz. İtiraz başvurusu, kararın değişeceği anlamına gelmez.
+İçeriğiniz veya hesabınız hakkında bir işlem yapıldıysa uygulamada kararın bildiriminde yer alan **Karara itiraz et** seçeneğiyle veya support@arucad.edu.tr adresine e-posta göndererek inceleme talep edebilirsiniz. İtiraz başvurusu, kararın değişeceği anlamına gelmez.
 
 ## 9. Güncellemeler
 
@@ -71,8 +71,8 @@ Bu kurallar; uygulamadaki değişiklikler, topluluk ihtiyaçları, üniversite y
 
 Bir güvenlik endişesini bildirmek veya bu kurallar hakkında soru sormak için:
 
-**E-posta:** [support@arucad.edu.tr]
+**E-posta:** support@arucad.edu.tr
 
-**Bildirim sayfası:** [Bağlantı]
+**Bildirim:** uygulamada her gönderi, yorum, hikâye ve profilde bulunan **Şikâyet et** seçeneği
 
 **Üniversite birimi:** [Sorumlu birim]

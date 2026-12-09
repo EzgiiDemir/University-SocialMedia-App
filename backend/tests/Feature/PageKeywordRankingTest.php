@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\CrawlKnowledgeUrlJob;
 use App\Models\CrawlSource;
 use App\Models\KnowledgeDocument;
 use App\Models\PageKeyword;
@@ -9,6 +10,7 @@ use App\Services\Knowledge\KnowledgeBase;
 use App\Services\Knowledge\SiteKnowledgeCrawler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
@@ -155,10 +157,11 @@ class PageKeywordRankingTest extends TestCase
     // ------------------------------------------- on-demand refresh guards
 
     /**
-     * A question about a curated page re-reads that page before answering.
+     * A question about a curated page queues a re-read of that page.
      *
      * This is the difference between today's exam timetable and whatever the
-     * last scheduled crawl captured.
+     * last scheduled crawl captured. Queued rather than fetched inline: the
+     * student's answer must not wait on a fetch and re-index (~10 s).
      */
     public function test_a_rare_keyword_refreshes_its_page(): void
     {
@@ -168,13 +171,30 @@ class PageKeywordRankingTest extends TestCase
             'keywords' => 'erasmus, degisim programi',
         ]);
         Cache::flush();
-
-        $crawler = \Mockery::mock(SiteKnowledgeCrawler::class);
-        $crawler->shouldReceive('refreshUrl')->once()
-            ->with('https://arucad.edu.tr/erasmus/')->andReturnTrue();
-        $this->app->instance(SiteKnowledgeCrawler::class, $crawler);
+        Queue::fake();
+        $this->crawlerMustNotBeCalled();
 
         app(KnowledgeBase::class)->refreshFor('erasmus başvurusu nasıl yapılır');
+
+        Queue::assertPushed(CrawlKnowledgeUrlJob::class, 1);
+        Queue::assertPushed(CrawlKnowledgeUrlJob::class, fn (CrawlKnowledgeUrlJob $job) => $job->url === 'https://arucad.edu.tr/erasmus/' && $job->force === false);
+    }
+
+    /** A class asking the same thing at once queues one fetch, not thirty. */
+    public function test_a_repeated_question_queues_its_refresh_once(): void
+    {
+        config(['knowledge.on_demand_enabled' => true]);
+        PageKeyword::create([
+            'url' => 'https://arucad.edu.tr/erasmus/',
+            'keywords' => 'erasmus',
+        ]);
+        Cache::flush();
+        Queue::fake();
+
+        app(KnowledgeBase::class)->refreshFor('erasmus');
+        app(KnowledgeBase::class)->refreshFor('erasmus başvurusu');
+
+        Queue::assertPushed(CrawlKnowledgeUrlJob::class, 1);
     }
 
     /**
@@ -191,12 +211,11 @@ class PageKeywordRankingTest extends TestCase
             ]);
         }
         Cache::flush();
-
-        $crawler = \Mockery::mock(SiteKnowledgeCrawler::class);
-        $crawler->shouldNotReceive('refreshUrl');
-        $this->app->instance(SiteKnowledgeCrawler::class, $crawler);
+        Queue::fake();
 
         app(KnowledgeBase::class)->refreshFor('arucad universite hakkinda');
+
+        Queue::assertNotPushed(CrawlKnowledgeUrlJob::class);
     }
 
     /** One question cannot fan out into an unbounded number of fetches. */
@@ -214,12 +233,11 @@ class PageKeywordRankingTest extends TestCase
             ]);
         }
         Cache::flush();
-
-        $crawler = \Mockery::mock(SiteKnowledgeCrawler::class);
-        $crawler->shouldReceive('refreshUrl')->twice()->andReturnTrue();
-        $this->app->instance(SiteKnowledgeCrawler::class, $crawler);
+        Queue::fake();
 
         app(KnowledgeBase::class)->refreshFor('burs');
+
+        Queue::assertPushed(CrawlKnowledgeUrlJob::class, 2);
     }
 
     /** Disabled by configuration means no outbound request at all. */
@@ -231,12 +249,19 @@ class PageKeywordRankingTest extends TestCase
             'keywords' => 'erasmus',
         ]);
         Cache::flush();
+        Queue::fake();
+        $this->crawlerMustNotBeCalled();
 
+        app(KnowledgeBase::class)->refreshFor('erasmus');
+
+        Queue::assertNotPushed(CrawlKnowledgeUrlJob::class);
+    }
+
+    private function crawlerMustNotBeCalled(): void
+    {
         $crawler = \Mockery::mock(SiteKnowledgeCrawler::class);
         $crawler->shouldNotReceive('refreshUrl');
         $this->app->instance(SiteKnowledgeCrawler::class, $crawler);
-
-        app(KnowledgeBase::class)->refreshFor('erasmus');
     }
 
     /** Short noise is not a keyword: a two-letter term would match anything. */

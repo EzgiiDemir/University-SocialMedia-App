@@ -15,6 +15,7 @@ use App\Models\ChatThreadPref;
 use App\Models\Conversation;
 use App\Models\Notification as InboxNotification;
 use App\Models\SocialBlock;
+use App\Models\Story;
 use App\Models\User;
 use App\Services\ConversationService;
 use App\Support\MediaPublicUrl;
@@ -357,7 +358,7 @@ class ChatController extends Controller
             return $this->fail(403, 'FORBIDDEN', 'You are not a participant in this conversation.');
         }
 
-        $rows = $conversation->messages()->with('sender')->orderBy('created_at')->orderBy('id')->get();
+        $rows = $conversation->messages()->with(['sender', 'story'])->orderBy('created_at')->orderBy('id')->get();
 
         ChatThreadPref::query()->updateOrCreate(
             ['user_id' => $me->id, 'peer_user_id' => $target->id],
@@ -381,12 +382,25 @@ class ChatController extends Controller
             return $this->fail(403, 'BLOCKED', 'You cannot message this user.');
         }
 
+        // A story reply must answer a story by this peer that the sender can
+        // still open. Anything else is answered as if the story did not exist,
+        // so the endpoint cannot be used to probe private or expired stories.
+        $storyId = $request->input('storyId');
+        $storyId = is_string($storyId) && $storyId !== '' ? $storyId : null;
+        if ($storyId !== null && ! Story::query()
+            ->visibleTo($me)
+            ->whereKey($storyId)
+            ->where('author_id', $target->id)
+            ->exists()) {
+            return $this->fail(404, 'STORY_NOT_FOUND', 'Story not found.');
+        }
+
         $text = (string) $request->input('text');
         if ($blocked = $this->moderationBlock($me, $text, 'direct_message', 'chat.send')) {
             return $blocked;
         }
 
-        $message = DB::transaction(function () use ($me, $target, $text) {
+        $message = DB::transaction(function () use ($me, $target, $text, $storyId) {
             $conversation = $this->conversations->findOrCreatePair($me, $target);
             $created = ChatMessage::create([
                 'id' => 'msg-'.Str::uuid(),
@@ -394,6 +408,7 @@ class ChatController extends Controller
                 'sender_id' => $me->id,
                 'body' => $text,
                 'moderation_status' => 'approved',
+                'story_id' => $storyId,
             ]);
             $created->setRelation('sender', $me);
 
@@ -404,8 +419,10 @@ class ChatController extends Controller
             $target,
             $me,
             'message',
-            'Yeni mesaj',
-            "{$me->name} sana bir mesaj gönderdi.",
+            $storyId === null ? 'Yeni mesaj' : 'Hikâyene yanıt',
+            $storyId === null
+                ? "{$me->name} sana bir mesaj gönderdi."
+                : "{$me->name} hikâyene yanıt verdi.",
             [
                 'conversationId' => (string) $message->conversation_id,
                 'messageId' => $message->id,

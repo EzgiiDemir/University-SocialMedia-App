@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:arucad_campus_prototype/core/models/story_framing.dart';
 import 'package:arucad_campus_prototype/core/services/web_camera.dart';
+import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 
 /// One picture the author has chosen, with how they want it shown.
 ///
@@ -113,14 +114,13 @@ class PhotoPickerService {
         child: Wrap(children: [
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Kameradan çek'),
+            title: Text(AppLocale.of(context).t('photo_camera')),
             // Browsers only expose a camera over HTTPS or on localhost.
             // Reaching a dev server at http://192.168.x.x has neither, so
             // the reason is stated here rather than after a tap that could
             // only ever fail.
             subtitle: kIsWeb && !webContextIsSecure
-                ? const Text(
-                    'Bu bağlantıda kullanılamaz — https:// veya localhost gerekli',
+                ? Text(AppLocale.of(context).t('photo_camera_insecure'),
                     style: TextStyle(fontSize: 11.5))
                 : null,
             enabled: !kIsWeb || webContextIsSecure,
@@ -128,7 +128,7 @@ class PhotoPickerService {
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Galeriden fotoğraf'),
+            title: Text(AppLocale.of(context).t('photo_gallery')),
             onTap: () => Navigator.of(ctx).pop('photo'),
           ),
         ]),
@@ -167,9 +167,10 @@ class PhotoPickerService {
       return PickedPostMedia(bytes: bytes, fileName: name);
     } catch (e) {
       if (!context.mounted) return null;
-      final hint = e.toString().contains('camera') || e.toString().contains('Camera')
-          ? 'Kamera izni veya cihaz kamerası gerekli. Telefonda dene; tarayıcıda genelde galeri çalışır.'
-          : 'Medya alınamadı: $e';
+      final hint = AppLocale.of(context).t(
+          e.toString().toLowerCase().contains('camera')
+              ? 'photo_camera_needed'
+              : 'photo_failed');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(hint)));
       return null;
     }

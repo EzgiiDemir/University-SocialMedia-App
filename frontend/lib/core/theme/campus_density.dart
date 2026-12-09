@@ -25,16 +25,18 @@ CampusCrowd campusCrowdLevel(String density) {
 }
 
 /// 🔴 busy · 🟡 moderate · 🟢 calm
+/// The crowd colour and the string-table key of its label, so each screen
+/// shows the label in the student's language.
 (Color, String) campusDensityInfo(CampusPlace? place) {
   switch (campusCrowdLevel(place?.density ?? '')) {
     case CampusCrowd.busy:
-      return (ArucadColors.danger, 'Yoğun');
+      return (ArucadColors.danger, 'clm_busy');
     case CampusCrowd.moderate:
-      return (ArucadColors.yellow, 'Orta yoğunluk');
+      return (ArucadColors.yellow, 'clm_moderate');
     case CampusCrowd.quiet:
-      return (ArucadColors.campusGreen, 'Sakin');
+      return (ArucadColors.campusGreen, 'clm_quiet');
     case CampusCrowd.unknown:
-      return (ArucadColors.slate, 'Bilinmiyor');
+      return (ArucadColors.slate, 'density_unknown');
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:arucad_campus_prototype/core/config/content_categories.dart';
 import 'package:arucad_campus_prototype/core/l10n/app_strings.dart';
 import 'package:arucad_campus_prototype/core/models/campus_models.dart';
 import 'package:arucad_campus_prototype/core/models/staff_application.dart';
@@ -102,7 +103,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             decoration: BoxDecoration(
                 color: ArucadColors.primary.withValues(alpha: .1),
                 borderRadius: BorderRadius.circular(ArucadRadius.pill)),
-            child: Text(event.category,
+            child: Text(
+                localizedActivityCategory(
+                    AppLocale.of(context), event.category),
                 style: const TextStyle(
                     color: ArucadColors.primary, fontWeight: FontWeight.w700)),
           ),
@@ -193,7 +196,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                               style: const TextStyle(fontWeight: FontWeight.w800)),
                           const SizedBox(height: 3),
                           Text(
-                              '⭐ ${_venue!.rating} · ${campusDensityInfo(_venue).$2} · ${s.t('event_venue_sub')}',
+                              '⭐ ${_venue!.rating} · ${s.t(campusDensityInfo(_venue).$2)} · ${s.t('event_venue_sub')}',
                               style: TextStyle(
                                   color: scheme.onSurfaceVariant, fontSize: 12)),
                         ],

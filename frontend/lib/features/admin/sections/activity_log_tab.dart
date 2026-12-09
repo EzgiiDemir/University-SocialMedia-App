@@ -95,7 +95,6 @@ class _ActivityLogTabState extends State<_ActivityLogTab> {
             return LoadMoreButton(
               shown: _entries.length,
               total: _total,
-              itemLabel: strings.t('admin_record_noun'),
               onTap: _hasMore && !_loadingMore ? _loadMore : () {},
             );
           }

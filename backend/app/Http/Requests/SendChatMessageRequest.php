@@ -24,6 +24,8 @@ class SendChatMessageRequest extends FormRequest
             'text' => [
                 0 => 'required',
             ],
+            // Set when the message answers a story (reply or quick reaction).
+            'storyId' => ['nullable', 'string', 'max:64'],
         ];
     }
 }

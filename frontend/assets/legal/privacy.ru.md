@@ -85,6 +85,6 @@ ARUCAD уважает вашу конфиденциальность и обяз�
 
 **Эл. почта:** [privacy@arucad.edu.tr]
 
-**Адрес:** [Адрес университета]
+**Адрес:** Şair Nedim Sokak No:11, Кирения (через Мерсин 10, Турция), Северный Кипр
 
-**Оператор данных:** [Юридическое наименование учреждения]
+**Оператор данных:** Arkın Yaratıcı Sanatlar ve Tasarım Üniversitesi (Arkin University of Creative Arts and Design, ARUCAD)

@@ -2,6 +2,7 @@
 
 namespace App\Services\Knowledge;
 
+use App\Jobs\CrawlKnowledgeUrlJob;
 use App\Models\CrawlSource;
 use App\Models\KnowledgeDocument;
 use App\Models\PageKeyword;
@@ -89,7 +90,6 @@ class KnowledgeBase
     private float $rankingStarted = 0.0;
 
     public function __construct(
-        private readonly SiteKnowledgeCrawler $crawler,
         private readonly EmbeddingClient $embeddings = new EmbeddingClient,
         private readonly BoilerplateFilter $boilerplate = new BoilerplateFilter,
     ) {}
@@ -369,10 +369,15 @@ class KnowledgeBase
     }
 
     /**
-     * Make sure a high-value page relevant to this question has been read.
+     * Queue a re-read of the high-value pages relevant to this question.
      * Only URLs declared by the server are eligible; user-provided URLs are
      * never fetched. A short cache also prevents a broken upstream page from
      * being hammered repeatedly while it is unavailable.
+     *
+     * Queued, never fetched inline: a fetch plus re-indexing took ~10 s, and
+     * the student waited for all of it before the answer even started. The
+     * answer uses the stored copy (refreshed by the scheduled crawl twice a
+     * day); the queued refresh serves everyone who asks after it.
      */
     public function refreshFor(string $query): void
     {
@@ -389,8 +394,7 @@ class KnowledgeBase
                 continue;
             }
 
-            Cache::remember('knowledge:on-demand:'.sha1($url), now()->addMinutes(5),
-                fn () => $this->crawler->refreshUrl($url));
+            $this->queueRefresh($url, 5);
         }
 
         $this->refreshCuratedPages($query);
@@ -402,10 +406,10 @@ class KnowledgeBase
      * The config list above is a handful of hand-written keyword/URL pairs.
      * The keyword table is the same idea at the scale it needs to be: 852
      * pages, each with the words a person said it is about. When a question
-     * carries those words, the page answering it is worth reading NOW rather
-     * than serving whatever the last scheduled crawl happened to capture —
-     * which is the difference between an exam timetable from today and one
-     * from three weeks ago.
+     * carries those words, the page answering it is worth re-reading soon
+     * rather than waiting for the next scheduled crawl — which is the
+     * difference between an exam timetable from today and one from three
+     * weeks ago.
      *
      * Three guards, because this is the only path where a question causes an
      * outbound fetch:
@@ -458,11 +462,19 @@ class KnowledgeBase
         }
 
         foreach (array_slice(array_keys($targets), 0, $maxPages) as $url) {
-            Cache::remember(
-                'knowledge:on-demand:'.sha1($url),
-                now()->addMinutes((int) config('knowledge.on_demand_cache_minutes', 10)),
-                fn () => $this->crawler->refreshUrl($url),
-            );
+            $this->queueRefresh($url, (int) config('knowledge.on_demand_cache_minutes', 10));
+        }
+    }
+
+    /**
+     * Cache::add is atomic, so of a class asking the same thing at once one
+     * request queues the fetch and the rest skip it. Not forced: the
+     * crawler still skips a page that was read recently.
+     */
+    private function queueRefresh(string $url, int $minutes): void
+    {
+        if (Cache::add('knowledge:on-demand:'.sha1($url), true, now()->addMinutes($minutes))) {
+            CrawlKnowledgeUrlJob::dispatch($url, force: false);
         }
     }
 
